@@ -34,7 +34,7 @@ export function Gallery({ images, title }: GalleryProps) {
 
     if (images.length === 0) {
         return (
-            <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 rounded-card border border-line bg-surface-sunken text-ink-subtle sm:aspect-[16/9]">
+            <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 rounded-card border border-line bg-surface-sunken text-ink-muted sm:aspect-[16/9]">
                 <ImageOff aria-hidden="true" className="size-10" />
                 <span className="text-base">{t('discovery.gallery.none')}</span>
             </div>

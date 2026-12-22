@@ -227,7 +227,7 @@ export default function AdminProperties({
                                                 className="size-full object-cover"
                                             />
                                         ) : (
-                                            <div className="flex size-full items-center justify-center text-sm text-ink-subtle">
+                                            <div className="flex size-full items-center justify-center text-sm text-ink-muted">
                                                 {t('property.noPhoto')}
                                             </div>
                                         )}

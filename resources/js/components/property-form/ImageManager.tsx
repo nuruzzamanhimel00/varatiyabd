@@ -263,7 +263,10 @@ export function ImageManager({
                             className="rounded-control border border-line bg-surface px-3 py-2"
                         >
                             <div className="flex items-center justify-between gap-3 text-sm">
-                                <span className="min-w-0 truncate font-medium text-ink">
+                                <span
+                                    className="line-clamp-2 min-w-0 font-medium break-all text-ink"
+                                    title={item.name}
+                                >
                                     {item.name}
                                 </span>
                                 <span

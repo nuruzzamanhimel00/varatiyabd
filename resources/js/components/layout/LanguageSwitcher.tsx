@@ -60,7 +60,7 @@ export function LanguageSwitcher({
                                 hrefLang={option.locale}
                                 aria-current={current ? 'true' : undefined}
                                 className={cn(
-                                    'inline-flex min-h-10 min-w-11 items-center justify-center rounded-pill px-3 text-sm font-medium transition-colors duration-150',
+                                    'inline-flex min-h-11 min-w-11 items-center justify-center rounded-pill px-3 text-sm font-medium transition-colors duration-150',
                                     dark && 'focus-visible:outline-white',
                                     current
                                         ? 'bg-brand-600 text-white'

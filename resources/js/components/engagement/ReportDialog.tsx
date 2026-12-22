@@ -1,5 +1,5 @@
 import { useHttp } from '@inertiajs/react';
-import { useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -7,6 +7,7 @@ import { FormField } from '@/components/ui/FormField';
 import { Select } from '@/components/ui/Select';
 import { Textarea } from '@/components/ui/Textarea';
 import { useT } from '@/hooks/useT';
+import { focusFirstInvalidSoon } from '@/lib/a11y';
 import { store } from '@/routes/reports';
 import type { ReportReason } from '@/types/engagement';
 import { readProblem } from './httpFeedback';
@@ -48,6 +49,15 @@ export function ReportDialog({ propertyId, open, onClose }: ReportDialogProps) {
     });
     const [done, setDone] = useState(false);
     const [problem, setProblem] = useState<string | null>(null);
+    const closeButton = useRef<HTMLButtonElement>(null);
+    const hintId = useId();
+    const needsReason = form.data.reason === '';
+
+    useEffect(() => {
+        if (done) {
+            closeButton.current?.focus();
+        }
+    }, [done]);
 
     const close = () => {
         onClose();
@@ -62,6 +72,7 @@ export function ReportDialog({ propertyId, open, onClose }: ReportDialogProps) {
 
         form.post(localize(store(propertyId).url), {
             onSuccess: () => setDone(true),
+            onError: () => focusFirstInvalidSoon(),
             onHttpException: (response) => {
                 setProblem(
                     readProblem(response).status === 429
@@ -86,19 +97,30 @@ export function ReportDialog({ propertyId, open, onClose }: ReportDialogProps) {
             dismissible={!form.processing}
             footer={
                 done ? (
-                    <Button onClick={close}>{t('common.close')}</Button>
+                    <Button ref={closeButton} onClick={close}>
+                        {t('common.close')}
+                    </Button>
                 ) : (
                     <>
+                        {needsReason ? (
+                            <p
+                                id={hintId}
+                                className="basis-full text-end text-sm text-ink-muted"
+                            >
+                                {t('engagement.report.submitHint')}
+                            </p>
+                        ) : null}
                         <Button
                             variant="outline"
                             onClick={close}
-                            disabled={form.processing}
+                            aria-disabled={form.processing || undefined}
                         >
                             {t('engagement.report.cancel')}
                         </Button>
                         <Button
                             loading={form.processing}
-                            disabled={form.data.reason === ''}
+                            aria-disabled={needsReason || undefined}
+                            aria-describedby={needsReason ? hintId : undefined}
                             onClick={submit}
                         >
                             {t('engagement.report.submit')}

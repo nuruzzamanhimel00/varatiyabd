@@ -87,7 +87,7 @@ export function PropertyCard({
                         className="size-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.03]"
                     />
                 ) : (
-                    <div className="flex size-full flex-col items-center justify-center gap-1 text-ink-subtle">
+                    <div className="flex size-full flex-col items-center justify-center gap-1 text-ink-muted">
                         <ImageOff aria-hidden="true" className="size-8" />
                         <span className="text-sm">{t('property.noPhoto')}</span>
                     </div>

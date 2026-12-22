@@ -94,12 +94,13 @@ export default function Home({
             <section className="border-b border-line bg-brand-50">
                 <div className="mx-auto max-w-page px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-16">
                     <div className="max-w-3xl">
-                        <h1 className="text-3xl leading-tight font-bold text-ink md:text-5xl">
+                        <h1 className="text-3xl leading-snug font-bold text-ink md:text-5xl">
                             {t('discovery.home.heading')}
                         </h1>
                         <p className="mt-3 text-lg leading-8 text-ink-muted">
                             {publicTotal > 0
                                 ? t('discovery.home.subheadingCount', {
+                                      plural: publicTotal,
                                       count: formatNumber(publicTotal, locale),
                                   })
                                 : t('discovery.home.subheading')}
@@ -149,6 +150,7 @@ export default function Home({
                                         </span>
                                         <span className="text-sm text-ink-muted">
                                             {t('discovery.home.categoryCount', {
+                                                plural: tile.count,
                                                 count: formatNumber(
                                                     tile.count,
                                                     locale,

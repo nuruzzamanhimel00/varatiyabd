@@ -178,5 +178,7 @@
     "engagement.adminReports.action.resolveConfirm.body": "রিপোর্টকারীকে জানানো হবে যে ব্যবস্থা নেওয়া হয়েছে।",
     "engagement.adminReports.action.dismissConfirm.title": "রিপোর্টটি খারিজ করবেন?",
     "engagement.adminReports.action.dismissConfirm.body": "রিপোর্টকারীকে জানানো হবে যে কোনো লঙ্ঘন পাওয়া যায়নি।",
-    "engagement.adminReports.action.closed": "এই রিপোর্টটি বন্ধ করা হয়েছে।"
+    "engagement.adminReports.action.closed": "এই রিপোর্টটি বন্ধ করা হয়েছে।",
+    "engagement.report.submitHint": "রিপোর্ট পাঠাতে একটি কারণ বেছে নিন।",
+    "engagement.contact.form.sendHint": "বার্তা পাঠাতে অন্তত :min অক্ষর লিখুন।"
 }

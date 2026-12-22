@@ -1,11 +1,19 @@
 import { useForm, usePage } from '@inertiajs/react';
-import { ArrowLeft, ArrowRight, Check, Save, Send } from 'lucide-react';
+import {
+    ArrowLeft,
+    ArrowRight,
+    Check,
+    CircleAlert,
+    Save,
+    Send,
+} from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { useLocale } from '@/hooks/useLocale';
 import { useT } from '@/hooks/useT';
+import { focusFirstInvalidSoon } from '@/lib/a11y';
 import { localizeDigits } from '@/lib/format';
 import { localizedHref } from '@/lib/locale';
 import { cn } from '@/lib/utils';
@@ -84,6 +92,7 @@ export function PropertyWizard(page: PropertyFormPageProps) {
 
                 if (first) {
                     go(STEP_IDS.indexOf(stepForError(first)));
+                    focusFirstInvalidSoon();
                 }
             },
         };
@@ -166,9 +175,23 @@ export function PropertyWizard(page: PropertyFormPageProps) {
                                             localizeDigits(index + 1, locale)
                                         )}
                                     </span>
-                                    <span className="truncate">
+                                    <span
+                                        className="line-clamp-2"
+                                        title={stepName(id)}
+                                    >
                                         {stepName(id)}
                                     </span>
+                                    {hasError ? (
+                                        <>
+                                            <CircleAlert
+                                                aria-hidden="true"
+                                                className="ms-auto size-4 shrink-0 text-danger-fg"
+                                            />
+                                            <span className="sr-only">
+                                                {t('a11y.stepHasErrors')}
+                                            </span>
+                                        </>
+                                    ) : null}
                                 </button>
                             </li>
                         );

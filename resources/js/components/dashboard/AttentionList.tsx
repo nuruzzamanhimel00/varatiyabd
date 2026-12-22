@@ -64,7 +64,10 @@ export function AttentionList({ items, total }: AttentionListProps) {
                         className="flex flex-col gap-3 rounded-control border border-line p-4 sm:flex-row sm:items-center sm:justify-between"
                     >
                         <div className="min-w-0 space-y-1">
-                            <p className="truncate text-base font-semibold text-ink">
+                            <p
+                                className="line-clamp-2 text-base font-semibold text-ink"
+                                title={item.title}
+                            >
                                 {item.title}
                             </p>
                             <Badge tone={reasonTone[item.reason]}>

@@ -178,5 +178,7 @@
     "engagement.adminReports.action.resolveConfirm.body": "The reporter will be notified that action was taken.",
     "engagement.adminReports.action.dismissConfirm.title": "Dismiss this report?",
     "engagement.adminReports.action.dismissConfirm.body": "The reporter will be notified that no violation was found.",
-    "engagement.adminReports.action.closed": "This report is closed."
+    "engagement.adminReports.action.closed": "This report is closed.",
+    "engagement.report.submitHint": "Choose a reason to send your report.",
+    "engagement.contact.form.sendHint": "Write at least :min characters to send your message."
 }

@@ -48,7 +48,7 @@ export function ConfirmDialog({
                     <Button
                         variant="outline"
                         onClick={onClose}
-                        disabled={loading}
+                        aria-disabled={loading || undefined}
                         data-autofocus
                     >
                         {cancelLabel ?? t('common.cancel')}

@@ -44,7 +44,10 @@ export function InquiryList({
                         className="flex min-h-11 flex-col gap-1 rounded-control py-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4"
                     >
                         <span className="min-w-0 space-y-0.5">
-                            <span className="block truncate text-base font-semibold text-ink">
+                            <span
+                                className="line-clamp-2 block text-base font-semibold text-ink"
+                                title={inquiry.property_title}
+                            >
                                 {inquiry.property_title}
                             </span>
                             <span className="block text-sm text-ink-muted">

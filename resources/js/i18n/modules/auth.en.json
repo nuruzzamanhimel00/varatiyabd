@@ -83,13 +83,10 @@
     "auth.password.hint": "At least 8 characters.",
     "auth.password.show": "Show password",
     "auth.register.accountType": "I want to",
-    "auth.register.and": "and",
     "auth.register.emailHint": "We will send a verification link here.",
     "auth.register.haveAccount": "Already have an account?",
     "auth.register.submit": "Create account",
     "auth.register.subtitle": "Join VaratiyaBD to find or list a rental. An admin approves every account before it goes live.",
-    "auth.register.termsPrefix": "I agree to the",
-    "auth.register.termsSuffix": ".",
     "auth.register.title": "Create your account",
     "auth.register.type.both": "Both",
     "auth.register.type.both.hint": "I want to find rentals and list my own.",
@@ -132,5 +129,6 @@
     "profile.passwordTitle": "Change password",
     "profile.removeAvatar": "Remove my current picture",
     "profile.subtitle": "Keep your details up to date so people can trust and reach you.",
-    "profile.title": "My profile"
+    "profile.title": "My profile",
+    "auth.register.terms": "I agree to the :terms and :privacy."
 }

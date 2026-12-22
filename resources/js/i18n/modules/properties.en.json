@@ -44,6 +44,7 @@
     "properties.admin.owner": "Owner: :name",
     "properties.admin.ownerTitle": "Owner",
     "properties.admin.photoCount": ":count photos",
+    "properties.admin.photoCount_one": ":count photo",
     "properties.admin.photos": "Photos (:count)",
     "properties.admin.place": "Place",
     "properties.admin.reasonLabel": "Reason (the owner will see this)",

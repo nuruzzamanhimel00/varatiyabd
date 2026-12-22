@@ -40,6 +40,24 @@ export default function Login() {
                         action={localized(store.url())}
                         method="post"
                         resetOnError={['password']}
+                        onError={() => {
+                            // The password was cleared: put the cursor back on it,
+                            // unless the email itself is what is missing.
+                            window.setTimeout(() => {
+                                const email =
+                                    document.querySelector<HTMLInputElement>(
+                                        'input[name="email"]',
+                                    );
+
+                                if (email && email.value.trim() !== '') {
+                                    document
+                                        .querySelector<HTMLInputElement>(
+                                            'input[name="password"]',
+                                        )
+                                        ?.focus();
+                                }
+                            }, 100);
+                        }}
                         className="space-y-5"
                     >
                         {({ errors, processing }) => (

@@ -73,7 +73,7 @@ export default function StaticPage({
 
                 <div className="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-start">
                     <article className="max-w-narrow min-w-0">
-                        <h1 className="text-3xl leading-tight font-bold text-ink md:text-4xl">
+                        <h1 className="text-3xl leading-snug font-bold text-ink md:text-4xl">
                             {title}
                         </h1>
                         <p className="mt-3 text-lg leading-8 text-ink-muted">
