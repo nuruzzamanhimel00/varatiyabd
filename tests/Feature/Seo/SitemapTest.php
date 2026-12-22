@@ -12,7 +12,7 @@ require_once __DIR__.'/../Discovery/helpers.php';
 /**
  * @return list<string>
  */
-function sitemapLocs(string $xml): array
+function seoSitemapLocs(string $xml): array
 {
     $document = simplexml_load_string($xml);
 
@@ -23,7 +23,7 @@ function sitemapLocs(string $xml): array
     return array_map(strval(...), $document->xpath('//s:url/s:loc') ?: []);
 }
 
-function appUrl(string $path = ''): string
+function seoAppUrl(string $path = ''): string
 {
     return rtrim(config('app.url'), '/').$path;
 }
@@ -34,12 +34,12 @@ it('serves valid xml with the static pages, home, list and map', function () {
     expect($response->headers->get('Content-Type'))->toStartWith('application/xml');
     $response->assertHeaderMissing('Set-Cookie');
 
-    $locs = sitemapLocs($response->getContent());
+    $locs = seoSitemapLocs($response->getContent());
 
-    expect($locs)->toContain(appUrl('/'), appUrl('/en'), appUrl('/properties'), appUrl('/en/properties'), appUrl('/map-search'));
+    expect($locs)->toContain(seoAppUrl('/'), seoAppUrl('/en'), seoAppUrl('/properties'), seoAppUrl('/en/properties'), seoAppUrl('/map-search'));
 
     foreach (array_keys(StaticPages::all()) as $slug) {
-        expect($locs)->toContain(appUrl("/{$slug}"), appUrl("/en/{$slug}"));
+        expect($locs)->toContain(seoAppUrl("/{$slug}"), seoAppUrl("/en/{$slug}"));
     }
 });
 
@@ -52,10 +52,10 @@ it('lists only publicly visible properties, in both languages', function () {
     $lapsed = Property::factory()->lapsed()->create();
     $suspendedOwner = Property::factory()->approved()->create(['user_id' => User::factory()->suspended()]);
 
-    $locs = sitemapLocs($this->get('/sitemap.xml')->getContent());
+    $locs = seoSitemapLocs($this->get('/sitemap.xml')->getContent());
     $segment = fn (Property $property): string => $property->id.'-'.$property->slug;
 
-    expect($locs)->toContain(appUrl('/properties/'.$segment($visible)), appUrl('/en/properties/'.$segment($visible)));
+    expect($locs)->toContain(seoAppUrl('/properties/'.$segment($visible)), seoAppUrl('/en/properties/'.$segment($visible)));
 
     foreach ([$draft, $pending, $rented, $expired, $lapsed, $suspendedOwner] as $hidden) {
         expect(implode("\n", $locs))->not->toContain('/properties/'.$hidden->id.'-');
@@ -70,7 +70,7 @@ it('adds hreflang alternates and lastmod to every url', function () {
     $document->registerXPathNamespace('x', 'http://www.w3.org/1999/xhtml');
 
     $segment = $property->id.'-'.$property->slug;
-    $urls = $document->xpath("//s:url[s:loc='".appUrl('/en/properties/'.$segment)."']");
+    $urls = $document->xpath("//s:url[s:loc='".seoAppUrl('/en/properties/'.$segment)."']");
 
     expect($urls)->toHaveCount(1);
 
@@ -83,9 +83,9 @@ it('adds hreflang alternates and lastmod to every url', function () {
     }
 
     expect($alternates)->toBe([
-        'bn' => appUrl('/properties/'.$segment),
-        'en' => appUrl('/en/properties/'.$segment),
-        'x-default' => appUrl('/properties/'.$segment),
+        'bn' => seoAppUrl('/properties/'.$segment),
+        'en' => seoAppUrl('/en/properties/'.$segment),
+        'x-default' => seoAppUrl('/properties/'.$segment),
     ])->and((string) $url->children('http://www.sitemaps.org/schemas/sitemap/0.9')->lastmod)->not->toBe('');
 });
 
@@ -95,27 +95,27 @@ it('includes active categories and only locations with a public listing', functi
     $listing = publicListing();
     $hidden = Property::factory()->pending()->create();
 
-    $locs = sitemapLocs($this->get('/sitemap.xml')->getContent());
+    $locs = seoSitemapLocs($this->get('/sitemap.xml')->getContent());
 
-    expect($locs)->toContain(appUrl("/category/{$active->slug}"), appUrl("/en/category/{$active->slug}"))
-        ->and($locs)->not->toContain(appUrl("/category/{$inactive->slug}"))
+    expect($locs)->toContain(seoAppUrl("/category/{$active->slug}"), seoAppUrl("/en/category/{$active->slug}"))
+        ->and($locs)->not->toContain(seoAppUrl("/category/{$inactive->slug}"))
         ->and($locs)->toContain(
-            appUrl("/location/district/{$listing->district->slug}"),
-            appUrl("/location/division/{$listing->division->slug}"),
-            appUrl("/location/area/{$listing->area->slug}"),
-            appUrl("/en/location/upazila/{$listing->upazila->slug}"),
+            seoAppUrl("/location/district/{$listing->district->slug}"),
+            seoAppUrl("/location/division/{$listing->division->slug}"),
+            seoAppUrl("/location/area/{$listing->area->slug}"),
+            seoAppUrl("/en/location/upazila/{$listing->upazila->slug}"),
         )
-        ->and($locs)->not->toContain(appUrl("/location/district/{$hidden->district->slug}"));
+        ->and($locs)->not->toContain(seoAppUrl("/location/district/{$hidden->district->slug}"));
 });
 
 it('skips locations that were deactivated', function () {
     $listing = publicListing();
     $listing->district->forceFill(['is_active' => false])->save();
 
-    $locs = sitemapLocs($this->get('/sitemap.xml')->getContent());
+    $locs = seoSitemapLocs($this->get('/sitemap.xml')->getContent());
 
-    expect($locs)->not->toContain(appUrl("/location/district/{$listing->district->slug}"))
-        ->and($locs)->toContain(appUrl("/location/division/{$listing->division->slug}"));
+    expect($locs)->not->toContain(seoAppUrl("/location/district/{$listing->district->slug}"))
+        ->and($locs)->toContain(seoAppUrl("/location/division/{$listing->division->slug}"));
 });
 
 it('never writes titles or free text into the sitemap', function () {
@@ -124,7 +124,7 @@ it('never writes titles or free text into the sitemap', function () {
     $xml = $this->get('/sitemap.xml')->getContent();
 
     expect($xml)->not->toContain('Cozy')->not->toContain('secret description')
-        ->and(sitemapLocs($xml))->toContain(appUrl('/properties/'.$property->id.'-'.$property->slug));
+        ->and(seoSitemapLocs($xml))->toContain(seoAppUrl('/properties/'.$property->id.'-'.$property->slug));
 });
 
 it('keeps the xml valid when a slug contains characters that need escaping', function () {
@@ -156,7 +156,7 @@ it('splits into an index and parts past the url limit', function () {
 
     for ($number = 1; $number <= $partCount; $number++) {
         $part = $this->get("/sitemap-{$number}.xml")->assertOk()->getContent();
-        $locs = sitemapLocs($part);
+        $locs = seoSitemapLocs($part);
 
         expect(count($locs))->toBeLessThanOrEqual(12);
 
@@ -164,7 +164,7 @@ it('splits into an index and parts past the url limit', function () {
     }
 
     expect($all)->toHaveCount(count(array_unique($all)))
-        ->and($all)->toContain(appUrl('/'))
+        ->and($all)->toContain(seoAppUrl('/'))
         ->and(count(array_filter($all, fn (string $loc): bool => str_contains($loc, '/properties/'))))->toBe(6);
 
     $this->get('/sitemap-'.($partCount + 1).'.xml')->assertNotFound();
@@ -176,10 +176,10 @@ it('returns 404 for sitemap parts when the sitemap is not split', function () {
 
 it('caches the sitemap for 15 minutes', function () {
     $first = publicListing();
-    $before = sitemapLocs($this->get('/sitemap.xml')->getContent());
+    $before = seoSitemapLocs($this->get('/sitemap.xml')->getContent());
 
     $second = publicListing();
-    $cached = sitemapLocs($this->get('/sitemap.xml')->getContent());
+    $cached = seoSitemapLocs($this->get('/sitemap.xml')->getContent());
 
     expect($cached)->toBe($before)
         ->and(implode("\n", $cached))->toContain('/properties/'.$first->id.'-')
@@ -187,7 +187,7 @@ it('caches the sitemap for 15 minutes', function () {
 
     $this->travel(16)->minutes();
 
-    expect(implode("\n", sitemapLocs($this->get('/sitemap.xml')->getContent())))->toContain('/properties/'.$second->id.'-');
+    expect(implode("\n", seoSitemapLocs($this->get('/sitemap.xml')->getContent())))->toContain('/properties/'.$second->id.'-');
 
     Cache::flush();
 });

@@ -10,7 +10,7 @@ beforeEach(function () {
     $this->withoutVite();
 });
 
-function appBase(): string
+function seoAppBase(): string
 {
     return rtrim(config('app.url'), '/');
 }
@@ -20,13 +20,13 @@ it('renders canonical, hreflang and Open Graph tags in the server HTML of the ho
 
     expect($html)
         ->toContain('<html lang="bn"')
-        ->toContain('<link data-inertia="canonical" rel="canonical" href="'.appBase().'/">')
-        ->toContain('<link data-inertia="alternate-bn" rel="alternate" hreflang="bn" href="'.appBase().'/">')
-        ->toContain('<link data-inertia="alternate-en" rel="alternate" hreflang="en" href="'.appBase().'/en">')
-        ->toContain('<link data-inertia="alternate-x-default" rel="alternate" hreflang="x-default" href="'.appBase().'/">')
+        ->toContain('<link data-inertia="canonical" rel="canonical" href="'.seoAppBase().'/">')
+        ->toContain('<link data-inertia="alternate-bn" rel="alternate" hreflang="bn" href="'.seoAppBase().'/">')
+        ->toContain('<link data-inertia="alternate-en" rel="alternate" hreflang="en" href="'.seoAppBase().'/en">')
+        ->toContain('<link data-inertia="alternate-x-default" rel="alternate" hreflang="x-default" href="'.seoAppBase().'/">')
         ->toContain('<meta data-inertia="robots" name="robots" content="index,follow">')
         ->toContain('property="og:type" content="website"')
-        ->toContain('property="og:url" content="'.appBase().'/"')
+        ->toContain('property="og:url" content="'.seoAppBase().'/"')
         ->toContain('<meta data-inertia="og:locale" property="og:locale" content="bn_BD">')
         ->toContain('property="og:locale:alternate" content="en_US"')
         ->toContain('name="twitter:card" content="summary"')
@@ -40,7 +40,7 @@ it('renders the English page with lang en and the English canonical', function (
 
     expect($html)
         ->toContain('<html lang="en"')
-        ->toContain('<link data-inertia="canonical" rel="canonical" href="'.appBase().'/en">')
+        ->toContain('<link data-inertia="canonical" rel="canonical" href="'.seoAppBase().'/en">')
         ->toContain('<meta data-inertia="og:locale" property="og:locale" content="en_US">')
         ->toContain('property="og:locale:alternate" content="bn_BD"');
 });
@@ -49,9 +49,9 @@ it('pairs /path with /en/path on every public page', function (string $path, str
     $html = $this->get($path)->assertOk()->getContent();
 
     expect($html)
-        ->toContain('hreflang="bn" href="'.appBase().$path.'"')
-        ->toContain('hreflang="en" href="'.appBase().$english.'"')
-        ->toContain('<link data-inertia="canonical" rel="canonical" href="'.appBase().$path.'">');
+        ->toContain('hreflang="bn" href="'.seoAppBase().$path.'"')
+        ->toContain('hreflang="en" href="'.seoAppBase().$english.'"')
+        ->toContain('<link data-inertia="canonical" rel="canonical" href="'.seoAppBase().$path.'">');
 })->with([
     ['/properties', '/en/properties'],
     ['/map-search', '/en/map-search'],
@@ -66,7 +66,7 @@ it('puts the listing image and structured data in the details page head', functi
     $html = $this->get("/properties/{$segment}")->assertOk()->getContent();
 
     expect($html)
-        ->toContain('<link data-inertia="canonical" rel="canonical" href="'.appBase()."/properties/{$segment}\">")
+        ->toContain('<link data-inertia="canonical" rel="canonical" href="'.seoAppBase()."/properties/{$segment}\">")
         ->toContain('property="og:type" content="article"')
         ->toContain('property="og:image"')
         ->toContain('name="twitter:card" content="summary_large_image"')
