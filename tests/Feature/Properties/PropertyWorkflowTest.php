@@ -233,6 +233,8 @@ it('sends an approved listing back to review when a key field changes', function
     'size' => ['size_sqft', 4321],
     'description' => ['description', 'A rewritten description of the home.'],
     'latitude' => ['latitude', 24.5],
+    'phone' => ['contact_phone', '01899999999'],
+    'address' => ['full_address', 'House 9, Road 2, a new address'],
 ]);
 
 it('keeps approved listings live for non key edits', function (string $field, mixed $value): void {
@@ -243,7 +245,6 @@ it('keeps approved listings live for non key edits', function (string $field, mi
         ->and($property->fresh()->{$field})->toEqual($value);
 })->with([
     'advance' => ['advance_rent', 123456],
-    'phone' => ['contact_phone', '01899999999'],
     'bedrooms' => ['bedrooms', 9],
     'parking' => ['has_parking', true],
 ]);

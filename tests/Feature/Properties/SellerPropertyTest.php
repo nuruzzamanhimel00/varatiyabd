@@ -189,7 +189,8 @@ it('sends an approved listing to review on key edits but not on other edits', fu
         'division_id' => $property->division_id, 'district_id' => $property->district_id,
         'city_id' => null, 'upazila_id' => $property->upazila_id, 'area_id' => $property->area_id,
         'latitude' => $property->latitude, 'longitude' => $property->longitude,
-        'full_address' => $property->full_address,
+        'full_address' => $property->full_address, 'road_address' => $property->road_address,
+        'contact_phone' => $property->contact_phone, 'whatsapp_number' => $property->whatsapp_number,
     ]);
 
     $this->actingAs($this->owner)->put("/my-properties/{$property->id}", [...$payload, 'bedrooms' => 7, 'advance_rent' => 70000])

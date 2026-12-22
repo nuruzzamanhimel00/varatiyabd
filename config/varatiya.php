@@ -72,6 +72,10 @@ return [
             'area_id',
             'latitude',
             'longitude',
+            'road_address',
+            'full_address',
+            'contact_phone',
+            'whatsapp_number',
         ],
     ],
 

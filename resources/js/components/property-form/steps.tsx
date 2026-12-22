@@ -631,6 +631,14 @@ export function ReviewStep({
                     return 'category';
                 }
 
+                if (field === 'road_address' || field === 'full_address') {
+                    return 'address';
+                }
+
+                if (field === 'contact_phone' || field === 'whatsapp_number') {
+                    return 'contact';
+                }
+
                 return field.endsWith('_id') ||
                     field === 'latitude' ||
                     field === 'longitude'
