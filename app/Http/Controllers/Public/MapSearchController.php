@@ -1,0 +1,60 @@
+<?php
+
+namespace App\Http\Controllers\Public;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Public\MapSearchRequest;
+use App\Http\Requests\Public\PropertySearchRequest;
+use App\Http\Resources\Public\MapMarkerResource;
+use App\Http\Resources\Public\PageSeo;
+use App\Services\PropertySearch;
+use App\Services\Search\FilterOptions;
+use Illuminate\Http\JsonResponse;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class MapSearchController extends Controller
+{
+    /**
+     * The map search page (`GET /map-search`). Results load from {@see self::data()}.
+     */
+    public function show(PropertySearchRequest $request, FilterOptions $options): Response
+    {
+        $filters = $request->filters();
+
+        return Inertia::render('public/map-search', [
+            'filters' => $filters->toArray(),
+            'selected' => $options->selected($filters),
+            'options' => $options->lists(),
+            'markerLimit' => PropertySearch::MAP_LIMIT,
+            'seo' => PageSeo::make(
+                title: PageSeo::title(__('discovery.seo.map.title')),
+                description: __('discovery.seo.map.description'),
+                routeName: 'map-search',
+                noindex: $filters->isFiltered(),
+            ),
+        ]);
+    }
+
+    /**
+     * Matching listings as map markers (`GET /map-search/data`, JSON, throttled).
+     * At most {@see PropertySearch::MAP_LIMIT} markers; `meta.truncated` says more exist.
+     */
+    public function data(MapSearchRequest $request, PropertySearch $search): JsonResponse
+    {
+        $filters = $request->filters();
+        $results = $search->mapResults($filters);
+
+        return response()->json([
+            'data' => MapMarkerResource::collection($results['items'])->resolve($request),
+            'meta' => [
+                'total' => $results['total'],
+                'shown' => $results['items']->count(),
+                'limit' => PropertySearch::MAP_LIMIT,
+                'truncated' => $results['total'] > PropertySearch::MAP_LIMIT,
+                'center' => $filters->hasCenter() ? ['lat' => $filters->lat, 'lng' => $filters->lng] : null,
+                'radius_km' => $filters->radius,
+            ],
+        ]);
+    }
+}
