@@ -86,6 +86,9 @@ export type SeoData = {
     type: string;
     alternates: SeoAlternate[];
     json_ld: Record<string, unknown> | null;
+    site_name?: string;
+    og_locale?: string;
+    og_locale_alternates?: string[];
 };
 
 export type RelatedLink = { label: string; url: string };

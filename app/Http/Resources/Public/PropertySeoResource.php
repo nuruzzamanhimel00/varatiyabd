@@ -10,11 +10,13 @@ use Illuminate\Support\Str;
 /**
  * SEO metadata and schema.org JSON-LD for a listing's details page. The
  * structured data only repeats what the page shows.
+ *
+ * @phpstan-import-type SeoPayload from \App\Services\Seo\SeoData
  */
 final class PropertySeoResource
 {
     /**
-     * @return array{title: string, description: string, canonical: string, robots: string, image: string|null, type: string, alternates: list<array{hreflang: string, href: string}>, json_ld: array<string, mixed>|null}
+     * @return SeoPayload
      */
     public static function make(Property $property): array
     {
