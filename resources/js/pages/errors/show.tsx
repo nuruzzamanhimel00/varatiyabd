@@ -22,7 +22,8 @@ export default function ErrorPage({ status }: Props) {
     const key = (KNOWN_STATUSES as readonly number[]).includes(status)
         ? status
         : 500;
-    const Icon = key === 404 ? SearchX : key === 403 ? ShieldAlert : TriangleAlert;
+    const Icon =
+        key === 404 ? SearchX : key === 403 ? ShieldAlert : TriangleAlert;
 
     return (
         <>

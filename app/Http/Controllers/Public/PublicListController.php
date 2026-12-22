@@ -45,7 +45,7 @@ abstract class PublicListController extends Controller
         $thin = $properties->total() === 0 || $page > $properties->lastPage();
 
         $seo = PageSeo::make(
-            title: PageSeo::title($meta['title'].($page > 1 ? __('discovery.seo.pageSuffix', ['page' => $page]) : '')),
+            title: PageSeo::title($meta['title'].($page > 1 ? __('discovery.seo.pageSuffix', ['page' => Locale::digits($page)]) : '')),
             description: $meta['description'],
             routeName: $routeName,
             routeParameters: $routeParameters,

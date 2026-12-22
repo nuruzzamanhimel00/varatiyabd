@@ -65,12 +65,16 @@ function NumberField({
     disabled,
 }: {
     ctx: StepContext;
-    name: keyof PropertyFormData & string;
+    name: Extract<keyof PropertyFormData, string>;
     label: string;
     helper?: string;
     required?: boolean;
     disabled?: boolean;
 }) {
+    const raw: unknown = ctx.data[name];
+    const value =
+        typeof raw === 'string' || typeof raw === 'number' ? String(raw) : '';
+
     return (
         <FormField
             label={label}
@@ -84,7 +88,7 @@ function NumberField({
                 inputMode="numeric"
                 autoComplete="off"
                 disabled={disabled}
-                value={String(ctx.data[name] ?? '')}
+                value={value}
                 onChange={(event) =>
                     ctx.setData(name, event.target.value as never)
                 }
@@ -654,19 +658,6 @@ export function ReviewStep({
             title={t('properties.steps.review')}
             description={t('properties.review.intro')}
         >
-            {page.rejection_reason ? (
-                <Alert
-                    tone="warning"
-                    title={t(
-                        page.status === 'rejected'
-                            ? 'properties.review.rejectedTitle'
-                            : 'properties.review.changesTitle',
-                    )}
-                >
-                    {page.rejection_reason}
-                </Alert>
-            ) : null}
-
             <dl className="grid gap-3 rounded-card border border-line bg-surface p-4 sm:grid-cols-2">
                 <div>
                     <dt className="text-sm text-ink-muted">

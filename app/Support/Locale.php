@@ -67,4 +67,16 @@ final class Locale
 
         return $path === '/' ? '/'.$locale : '/'.$locale.$path;
     }
+
+    /**
+     * Render a number with the digits of the current locale (Bangla digits in `bn`).
+     */
+    public static function digits(int|string $number): string
+    {
+        $text = (string) $number;
+
+        return self::current() === 'bn'
+            ? strtr($text, ['0' => '০', '1' => '১', '2' => '২', '3' => '৩', '4' => '৪', '5' => '৫', '6' => '৬', '7' => '৭', '8' => '৮', '9' => '৯'])
+            : $text;
+    }
 }

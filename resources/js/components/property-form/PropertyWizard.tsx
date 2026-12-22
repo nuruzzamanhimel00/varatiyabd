@@ -242,6 +242,18 @@ export function PropertyWizard(page: PropertyFormPageProps) {
                     </ul>
                 </Alert>
             ) : null}
+            {page.rejection_reason ? (
+                <Alert
+                    tone="warning"
+                    title={t(
+                        page.status === 'rejected'
+                            ? 'properties.review.rejectedTitle'
+                            : 'properties.review.changesTitle',
+                    )}
+                >
+                    {page.rejection_reason}
+                </Alert>
+            ) : null}
             {lockedHint ? (
                 <Alert tone="info">
                     {t('properties.form.lockedKeyFields')}

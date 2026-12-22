@@ -347,3 +347,13 @@ it('escapes LIKE wildcards with a portable character so MySQL accepts the SQL', 
 
     expect($sql)->toContain("ESCAPE '!'")->not->toContain("ESCAPE '\\'");
 });
+
+it('writes the page number of a later list page with Bangla digits in the title', function () {
+    foreach (range(1, 14) as $i) {
+        publicListing();
+    }
+
+    $this->get('/properties?page=2')->assertInertia(
+        fn ($page) => $page->where('seo.title', fn ($title) => str_contains($title, '২')),
+    );
+});
