@@ -86,7 +86,7 @@ export function ActivityFeed({ entries }: ActivityFeedProps) {
                             {href ? (
                                 <AppLink
                                     href={href}
-                                    className="inline-flex min-h-11 items-center font-semibold text-brand-700 underline-offset-4 hover:underline"
+                                    className="inline-flex min-h-11 min-w-11 items-center justify-center font-semibold text-brand-700 underline-offset-4 hover:underline"
                                 >
                                     {t('admin.dashboard.activity.view')}
                                 </AppLink>

@@ -214,6 +214,8 @@ export function LocationPicker({
                     {point ? (
                         <Marker
                             position={point}
+                            title={t('map.pickedLocation')}
+                            alt={t('map.pickedLocation')}
                             draggable={!disabled}
                             eventHandlers={{
                                 dragend(event) {

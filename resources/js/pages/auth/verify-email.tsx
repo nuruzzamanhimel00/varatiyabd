@@ -37,7 +37,11 @@ export default function VerifyEmail({ email }: VerifyEmailProps) {
                         </p>
                     </div>
 
-                    <Form action={localized(send.url())} method="post">
+                    <Form
+                        noValidate
+                        action={localized(send.url())}
+                        method="post"
+                    >
                         {({ processing }) => (
                             <Button
                                 type="submit"
@@ -50,7 +54,11 @@ export default function VerifyEmail({ email }: VerifyEmailProps) {
                         )}
                     </Form>
 
-                    <Form action={localized(logout.url())} method="post">
+                    <Form
+                        noValidate
+                        action={localized(logout.url())}
+                        method="post"
+                    >
                         {({ processing }) => (
                             <Button
                                 type="submit"

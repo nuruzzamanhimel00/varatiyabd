@@ -162,7 +162,7 @@ export default function UsersIndex({
                         role="region"
                         aria-label={t('admin.users.title')}
                         tabIndex={0}
-                        className="overflow-x-auto rounded-card border border-line bg-surface shadow-card"
+                        className="relative overflow-x-auto rounded-card border border-line bg-surface shadow-card"
                     >
                         <table className="w-full min-w-176 text-left text-base">
                             <thead className="border-b border-line bg-surface-sunken text-sm text-ink-muted">
@@ -242,7 +242,7 @@ export default function UsersIndex({
                                         <td className="px-4 py-3 text-right">
                                             <AppLink
                                                 href={show.url(user.id)}
-                                                className="inline-flex min-h-11 items-center font-semibold text-brand-700 underline-offset-4 hover:underline"
+                                                className="inline-flex min-h-11 min-w-11 items-center justify-center font-semibold text-brand-700 underline-offset-4 hover:underline"
                                             >
                                                 {t('admin.users.view')}
                                                 <span className="sr-only">

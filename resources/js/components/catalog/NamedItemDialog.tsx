@@ -121,28 +121,31 @@ function NamedItemForm({
                     error={form.errors.icon}
                     optional
                 >
-                    <div className="flex items-center gap-3">
-                        <span className="flex size-11 shrink-0 items-center justify-center rounded-control bg-brand-50 text-brand-700">
-                            <CategoryIcon name={form.data.icon} />
-                        </span>
-                        <Select
-                            name="icon"
-                            wrapperClassName="flex-1"
-                            value={form.data.icon}
-                            onChange={(event) =>
-                                form.setData('icon', event.target.value)
-                            }
-                        >
-                            <option value="">
-                                {t('catalog.common.noIcon')}
-                            </option>
-                            {categoryIconNames.map((name) => (
-                                <option key={name} value={name}>
-                                    {name}
+                    {(control) => (
+                        <div className="flex items-center gap-3">
+                            <span className="flex size-11 shrink-0 items-center justify-center rounded-control bg-brand-50 text-brand-700">
+                                <CategoryIcon name={form.data.icon} />
+                            </span>
+                            <Select
+                                {...control}
+                                name="icon"
+                                wrapperClassName="flex-1"
+                                value={form.data.icon}
+                                onChange={(event) =>
+                                    form.setData('icon', event.target.value)
+                                }
+                            >
+                                <option value="">
+                                    {t('catalog.common.noIcon')}
                                 </option>
-                            ))}
-                        </Select>
-                    </div>
+                                {categoryIconNames.map((name) => (
+                                    <option key={name} value={name}>
+                                        {t(`catalog.icon.${name}`)}
+                                    </option>
+                                ))}
+                            </Select>
+                        </div>
+                    )}
                 </FormField>
 
                 {mode === 'edit' ? (

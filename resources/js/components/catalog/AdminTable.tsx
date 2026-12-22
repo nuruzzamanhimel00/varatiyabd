@@ -41,7 +41,7 @@ export function AdminTable<T>({
             role="region"
             aria-label={caption}
             tabIndex={0}
-            className="overflow-x-auto rounded-card border border-line bg-surface shadow-card"
+            className="relative overflow-x-auto rounded-card border border-line bg-surface shadow-card"
         >
             <table
                 className="block w-full border-collapse text-left md:table"

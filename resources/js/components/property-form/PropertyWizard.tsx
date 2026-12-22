@@ -54,6 +54,8 @@ function initialStep(url: string): number {
  * authority on validity (errors send the seller to the right step). "Save
  * draft" never submits for approval; "Submit" saves and then submits.
  */
+const REQUIRED_BASICS = ['title', 'category_id', 'description'] as const;
+
 export function PropertyWizard(page: PropertyFormPageProps) {
     const t = useT();
     const { locale } = useLocale();
@@ -80,6 +82,38 @@ export function PropertyWizard(page: PropertyFormPageProps) {
     function go(index: number): void {
         setStepIndex(index);
         requestAnimationFrame(() => heading.current?.focus());
+    }
+
+    /**
+     * Light client-side check of the required fields on step 1 before "Next".
+     * The server stays the source of truth (it validates everything on save).
+     */
+    function next(): void {
+        if (step === 'basics') {
+            const missing = REQUIRED_BASICS.filter(
+                (field) => String(form.data[field] ?? '').trim() === '',
+            );
+
+            form.clearErrors(...REQUIRED_BASICS);
+
+            if (missing.length > 0) {
+                form.setError(
+                    Object.fromEntries(
+                        missing.map((field) => [
+                            field,
+                            t('a11y.fieldRequired'),
+                        ]),
+                    ) as Partial<
+                        Record<(typeof REQUIRED_BASICS)[number], string>
+                    >,
+                );
+                focusFirstInvalidSoon();
+
+                return;
+            }
+        }
+
+        go(stepIndex + 1);
     }
 
     function send(submit: boolean): void {
@@ -139,7 +173,7 @@ export function PropertyWizard(page: PropertyFormPageProps) {
                         }}
                     />
                 </div>
-                <ol className="hidden gap-2 md:flex">
+                <ol className="hidden flex-wrap gap-2 md:flex">
                     {STEP_IDS.map((id, index) => {
                         const active = index === stepIndex;
                         const hasError = errorMessages.some(
@@ -147,7 +181,7 @@ export function PropertyWizard(page: PropertyFormPageProps) {
                         );
 
                         return (
-                            <li key={id} className="flex-1">
+                            <li key={id} className="min-w-32 flex-1">
                                 <button
                                     type="button"
                                     onClick={() => go(index)}
@@ -266,7 +300,7 @@ export function PropertyWizard(page: PropertyFormPageProps) {
                     </Button>
                     {stepIndex < STEP_IDS.length - 1 ? (
                         <Button
-                            onClick={() => go(stepIndex + 1)}
+                            onClick={next}
                             trailingIcon={
                                 <ArrowRight
                                     aria-hidden="true"

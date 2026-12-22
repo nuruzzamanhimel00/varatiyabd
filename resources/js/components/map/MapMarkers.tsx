@@ -74,6 +74,7 @@ export function MapMarkers({
                         }
                     }}
                     position={[property.latitude, property.longitude]}
+                    alt={property.title}
                     icon={
                         property.id === highlightedId
                             ? highlightedIcon

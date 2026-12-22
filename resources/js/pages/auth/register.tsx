@@ -64,6 +64,7 @@ export default function Register() {
                     </div>
 
                     <Form
+                        noValidate
                         action={localized(store.url())}
                         method="post"
                         resetOnError={['password', 'password_confirmation']}

@@ -179,7 +179,7 @@
     "properties.map.outsideBangladesh": "This point is outside Bangladesh. Choose a place inside Bangladesh.",
     "properties.map.unavailable": "Your device could not find its location. Click the map or type the coordinates instead.",
     "properties.map.useMyLocation": "Use my location",
-    "properties.photos.intro": "Good photos get far more inquiries. The first photo is the cover.",
+    "properties.photos.intro": "Good photos get far more inquiries. The photo marked Cover is the one shown on listing cards; use \"Make cover\" to change it.",
     "properties.photos.saveFirstBody": "Photos are attached to a saved listing. Save the draft and you can add photos right away.",
     "properties.photos.saveFirstTitle": "Save your draft first",
     "properties.pricing.advance": "Advance (৳)",

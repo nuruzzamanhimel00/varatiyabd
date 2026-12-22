@@ -15,7 +15,12 @@ import { Textarea } from '@/components/ui/Textarea';
 import { useLocale } from '@/hooks/useLocale';
 import { useT } from '@/hooks/useT';
 import { AdminLayout } from '@/layouts';
-import { formatDate, formatNumber, formatTaka } from '@/lib/format';
+import {
+    formatDate,
+    formatNumber,
+    formatTaka,
+    localizeDigits,
+} from '@/lib/format';
 import { localizedHref } from '@/lib/locale';
 import {
     approve,
@@ -484,8 +489,15 @@ export default function ReviewProperty({
                                                 target="_blank"
                                                 rel="noopener noreferrer"
                                             >
-                                                {property.latitude},{' '}
-                                                {property.longitude}
+                                                {localizeDigits(
+                                                    property.latitude,
+                                                    locale,
+                                                )}
+                                                ,{' '}
+                                                {localizeDigits(
+                                                    property.longitude,
+                                                    locale,
+                                                )}
                                             </a>
                                         ) : (
                                             t('properties.admin.noCoordinates')

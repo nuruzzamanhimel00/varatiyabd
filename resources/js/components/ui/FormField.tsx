@@ -1,7 +1,18 @@
 import { CircleAlert } from 'lucide-react';
 import { cloneElement, isValidElement, useId } from 'react';
 import type { ReactElement, ReactNode } from 'react';
+import { useLocale } from '@/hooks/useLocale';
+import { localizeDigits } from '@/lib/format';
 import { cn } from '@/lib/utils';
+
+/** Server messages carry ASCII digits ("42 seconds"); show Bangla digits in bn. */
+function useLocalizedMessage(message: ReactNode): ReactNode {
+    const { locale } = useLocale();
+
+    return typeof message === 'string'
+        ? localizeDigits(message, locale)
+        : message;
+}
 import { Label } from './Label';
 
 /** Props injected into the control so label, helper and error stay wired. */
@@ -49,6 +60,7 @@ export function FormField({
     children,
 }: FormFieldProps) {
     const generatedId = useId();
+    const localizedError = useLocalizedMessage(error);
     const controlId = id ?? generatedId;
     const helperId = helper ? `${controlId}-helper` : undefined;
     const errorId = error ? `${controlId}-error` : undefined;
@@ -89,7 +101,7 @@ export function FormField({
                         aria-hidden="true"
                         className="mt-1 size-4 shrink-0"
                     />
-                    <span>{error}</span>
+                    <span>{localizedError}</span>
                 </p>
             ) : null}
         </div>
@@ -113,6 +125,7 @@ export function FieldGroup({
     children,
 }: FieldGroupProps) {
     const id = useId();
+    const localizedError = useLocalizedMessage(error);
     const helperId = helper ? `${id}-helper` : undefined;
     const errorId = error ? `${id}-error` : undefined;
 
@@ -140,7 +153,7 @@ export function FieldGroup({
                         aria-hidden="true"
                         className="mt-1 size-4 shrink-0"
                     />
-                    <span>{error}</span>
+                    <span>{localizedError}</span>
                 </p>
             ) : null}
         </fieldset>

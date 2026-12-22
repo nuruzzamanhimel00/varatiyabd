@@ -32,6 +32,7 @@ export default function ResetPassword({ token, email }: ResetPasswordProps) {
                     </div>
 
                     <Form
+                        noValidate
                         action={localized(store.url())}
                         method="post"
                         transform={(data) => ({ ...data, token })}
