@@ -7,7 +7,7 @@ Rule: update this file after every task (files touched, decisions, tests, open i
 
 - **Name:** VaratiyaBD — Bangladesh rental-property marketplace (Bangla first, English second).
 - **Stack:** Laravel 13.48, PHP 8.3, Inertia v3 + React 19 + TypeScript, Tailwind v4, Wayfinder, vite-plus, Pest 4, Larastan, Pint. Dev DB MySQL (Laragon); tests SQLite in-memory.
-- **Status (2026-12-22):** Lean MVP in progress on branch `mvp/integration` (not merged to `master`). **Wave 0 (Foundation) done and verified; Wave 1 (modules) not started.** Plan: `C:\Users\IC 20\.claude\plans\d-laragon-www-varatiyabd-demo-purring-rivest-of-03eb8fbc-3093-4af7-8b3c-a2cacc61abbf.md`.
+- **Status (2026-12-22):** Lean MVP in progress on branch `mvp/integration` (not merged to `master`). **Wave 0 (Foundation) and Wave 1 (modules A-E) done and verified; Wave 2 not started.** Plan: `C:\Users\IC 20\.claude\plans\d-laragon-www-varatiyabd-demo-purring-rivest-of-03eb8fbc-3093-4af7-8b3c-a2cacc61abbf.md`.
 - **Design reference:** `demo/*.png` (brand in mockups is "Basa Lagbe"; product name is VaratiyaBD).
 
 ## Audit summary (2026-12-22)
@@ -42,10 +42,20 @@ Rule: update this file after every task (files touched, decisions, tests, open i
 - [x] CI branch trigger fixed (`main` -> `master`)
 - [ ] MySQL dev: migrations only checked with `migrate --pretend`; **not applied** (needs user go-ahead)
 
-### Wave 1-3 (pending, one phase at a time; wait for user go-ahead between phases)
+### Lean MVP — Wave 1 Modules (done 2026-12-22, branch `mvp/integration`)
 
-- [ ] Wave 1: A Auth, B Catalog/locations, C Properties, D Discovery, E Engagement
-- [ ] Wave 2: admin dashboard + integration, SEO + i18n
+Five parallel agents in git worktrees, merged A -> B -> C -> D -> E, each branch reviewed by a read-only code-reviewer agent; review findings fixed (see Bugs found).
+
+- [x] A Auth & accounts: register/login/logout/reset/email-verify, admin approval of every account, status screen, `approved` + `role:` middleware, admin login, admin user queue, `varatiya:create-admin`, profile + password
+- [x] B Catalog & locations: idempotent seeders (8 divisions, 64 districts, curated Dhaka/Chattogram/Khulna places, categories, attributes), admin CRUD, cached `/reference/*` endpoints, `LocationCascade`/`CategorySelect` components
+- [x] C Properties: seller wizard + images (WebP, thumbs), `PropertyWorkflow` status machine + history, re-approval rules, renew/expiry command, admin moderation, notifications
+- [x] D Discovery: home, filtered list, radius (bbox + Haversine) + Leaflet map search, details page (JSON-LD, canonical), category/location landing pages, view recorder
+- [x] E Engagement: contact reveal -> inquiry (rate limited), inbox, favourites, reports + admin review, notification centre, `SellerStats`; exported `ContactActions`, `FavouriteToggle`, `ReportDialog` (not yet mounted on the details page: Wave 2)
+- [ ] Not browser-verified yet (Wave 3). Only D's agent ran a Playwright smoke test (home, details, map render).
+
+### Wave 2-3 (pending, one phase at a time; wait for user go-ahead between phases)
+
+- [ ] Wave 2: admin dashboard + integration (mount E's components on details page and cards, seller dashboard, `/settings`, `/admin/dashboard`), SEO + i18n (`lang/bn` validation, sitemap, robots, hreflang, SSR evaluation), `DatabaseSeeder` calls the three catalog seeders
 - [ ] Wave 3: verification (security review, code review, browser pass, a11y)
 
 ### Remaining of the original checklist (superseded by the waves above)
@@ -78,6 +88,8 @@ Rule: update this file after every task (files touched, decisions, tests, open i
 
 ## Bugs found / fixed
 
+- Wave 1 review fixes: MySQL-invalid `LIKE ... ESCAPE '\'` in keyword search (every `q` search would 500 on MySQL); contact/report rate limits bypassable by parallel requests; `wa.me` link missing after a same-day call reveal; guest `?redirect=` ignored (now safe relative paths only); no per-IP login throttle; view counts inflatable without cookies; canonical redirect dropped the query string; approval did not re-check completeness; typed decimals lost in map picker; Bangla digits rejected in numeric attributes; inactive attribute values deleted on edit; array input to select attribute caused 500; inactive/mismatched locations accepted; expiry command aborted on first failure; submit authorised after saving; image pixel cap lowered, orphan files cleaned.
+
 - Found (not fixed, out of setup scope): shared Inertia `auth.user` exposes the full model; CI branch mismatch; no Bangla-capable font.
 - Fixed: skill enum-name inconsistency (`Role`/`AccountStatus` → `UserRole`/`UserStatus`) in `authentication-security`.
 
@@ -100,6 +112,12 @@ Design rules and token proposal only (in `ui-ux-design`). No UI built.
 ## Security progress
 
 Checklist and target rules documented; no hardening applied yet.
+
+## Test results (2026-12-22, end of Wave 1)
+
+- `php artisan test --compact`: 753 passed (5910 assertions); `pint --test` pass; `phpstan analyse` 0 errors (PowerShell); `npm run types:check` pass; `npm run build` pass.
+- `npm run check` fails only on formatting of `demo/VaratiyaBD_SRS_v2.2_Updated.md` (user's document, untouched).
+- Known gap: tests run on SQLite only. A MySQL-only SQL bug (`ESCAPE '\'`) was caught by review, not tests. Wave 3 must exercise search on real MySQL.
 
 ## Test results (2026-12-22, end of Wave 0)
 
@@ -131,4 +149,4 @@ Resolve the blocking product questions (roles/owner model, phone visibility, lis
 
 ## Last updated
 
-2026-12-22 — Wave 0 (Foundation) complete.
+2026-12-22 — Wave 1 (Modules A-E) complete and merged on `mvp/integration`; Wave 2 awaiting go-ahead.
