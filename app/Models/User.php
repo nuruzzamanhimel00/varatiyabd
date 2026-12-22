@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -38,7 +39,7 @@ use Illuminate\Notifications\Notifiable;
  */
 #[Fillable(['name', 'email', 'password', 'phone', 'locale', 'bio', 'address', 'avatar_path'])]
 #[Hidden(['password', 'remember_token', 'status_reason', 'approved_by'])]
-class User extends Authenticatable
+class User extends Authenticatable implements HasLocalePreference
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
@@ -68,6 +69,14 @@ class User extends Authenticatable
             'status' => UserStatus::class,
             'password' => 'hashed',
         ];
+    }
+
+    /**
+     * Locale used for queued notifications and emails sent to this user.
+     */
+    public function preferredLocale(): string
+    {
+        return $this->locale;
     }
 
     /**

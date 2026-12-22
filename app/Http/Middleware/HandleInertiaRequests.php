@@ -2,7 +2,10 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
+use App\Models\UserRoleAssignment;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -29,18 +32,58 @@ class HandleInertiaRequests extends Middleware
     /**
      * Define the props that are shared by default.
      *
+     * Only an explicit, trimmed user is shared: never the full model.
+     *
      * @see https://inertiajs.com/shared-data
      *
      * @return array<string, mixed>
      */
     public function share(Request $request): array
     {
+        /** @var User|null $user */
+        $user = $request->user();
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'locale' => app()->getLocale(),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $user === null ? null : $this->sharedUser($user),
             ],
+            'flash' => fn (): array => array_filter([
+                'success' => $request->session()->get('success'),
+                'error' => $request->session()->get('error'),
+                'info' => $request->session()->get('info'),
+            ]),
+            'unreadNotifications' => fn (): int => $user?->unreadNotifications()->count() ?? 0,
+            'config' => [
+                'currency' => config('varatiya.currency.symbol'),
+                'radiusOptions' => config('varatiya.search.radius_options'),
+                'defaultRadius' => config('varatiya.search.default_radius'),
+                'map' => [
+                    'tileUrl' => config('varatiya.map.tile_url'),
+                    'attribution' => config('varatiya.map.attribution'),
+                    'center' => config('varatiya.map.center'),
+                    'zoom' => config('varatiya.map.zoom'),
+                ],
+            ],
+        ];
+    }
+
+    /**
+     * @return array{id: int, name: string, email: string, roles: list<string>, status: string, avatar_url: string|null}
+     */
+    private function sharedUser(User $user): array
+    {
+        return [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'roles' => array_values($user->roles->map(fn (UserRoleAssignment $assignment): string => $assignment->role->value)->all()),
+            'status' => $user->status->value,
+            'avatar_url' => $user->avatar_path === null
+                ? null
+                : Storage::disk(config('varatiya.uploads.disk'))->url($user->avatar_path),
         ];
     }
 }

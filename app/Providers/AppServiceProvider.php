@@ -2,7 +2,13 @@
 
 namespace App\Providers;
 
+use App\Models\ActivityLog;
+use App\Models\Inquiry;
+use App\Models\Property;
+use App\Models\PropertyReport;
+use App\Models\User;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
@@ -24,6 +30,22 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureMorphMap();
+    }
+
+    /**
+     * Store stable aliases instead of class names in polymorphic columns
+     * (activity_logs.subject_type, notifications.notifiable_type).
+     */
+    protected function configureMorphMap(): void
+    {
+        Relation::enforceMorphMap([
+            'user' => User::class,
+            'property' => Property::class,
+            'inquiry' => Inquiry::class,
+            'property_report' => PropertyReport::class,
+            'activity_log' => ActivityLog::class,
+        ]);
     }
 
     /**
