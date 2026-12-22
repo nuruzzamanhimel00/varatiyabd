@@ -11,6 +11,7 @@ use App\Models\User;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\TooManyRequestsHttpException;
@@ -32,6 +33,27 @@ class PropertyReportController extends Controller
 
         Gate::authorize('create', [PropertyReport::class, $property]);
 
+        $lock = Cache::lock("report:user:{$user->getKey()}", 10);
+
+        if (! $lock->get()) {
+            throw new TooManyRequestsHttpException(2, __('engagement.contact.busy'));
+        }
+
+        try {
+            $this->createReport($request, $property, $user, $limiter);
+        } finally {
+            $lock->release();
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json(['reported' => true, 'message' => __('engagement.report.submitted')], 201);
+        }
+
+        return back()->with('success', __('engagement.report.submitted'));
+    }
+
+    private function createReport(StoreReportRequest $request, Property $property, User $user, RateLimiter $limiter): void
+    {
         $alreadyOpen = PropertyReport::query()
             ->where('property_id', $property->getKey())
             ->where('reporter_id', $user->getKey())
@@ -57,11 +79,5 @@ class PropertyReportController extends Controller
         ]);
 
         $limiter->hit($key, self::DAY_IN_SECONDS);
-
-        if ($request->expectsJson()) {
-            return response()->json(['reported' => true, 'message' => __('engagement.report.submitted')], 201);
-        }
-
-        return back()->with('success', __('engagement.report.submitted'));
     }
 }

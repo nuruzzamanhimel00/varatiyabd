@@ -142,3 +142,20 @@ it('keeps English users in English after login and logout', function (): void {
 
     $this->post('/logout')->assertRedirect(route('en.home'));
 });
+
+it('sends a guest back to a safe relative redirect target after signing in', function (): void {
+    $user = User::factory()->approved()->create(['password' => 'password']);
+
+    $this->get('/login?redirect='.urlencode('/properties/5'));
+    $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+        ->assertRedirect(url('/properties/5'));
+});
+
+it('ignores external or protocol-relative redirect targets', function (string $target): void {
+    $user = User::factory()->approved()->create(['password' => 'password']);
+
+    $this->get('/login?redirect='.urlencode($target));
+    $response = $this->post('/login', ['email' => $user->email, 'password' => 'password']);
+
+    expect($response->headers->get('Location'))->not->toContain('evil.test');
+})->with(['https://evil.test/x', '//evil.test/x', '/\\evil.test']);

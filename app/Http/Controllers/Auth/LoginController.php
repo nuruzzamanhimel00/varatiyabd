@@ -14,8 +14,10 @@ use Inertia\Response;
 
 class LoginController extends Controller
 {
-    public function create(): Response
+    public function create(Request $request): Response
     {
+        $this->rememberRedirectTarget($request);
+
         return Inertia::render('auth/login');
     }
 
@@ -33,6 +35,20 @@ class LoginController extends Controller
         }
 
         return redirect()->intended(Locale::route($user->landingRouteName()));
+    }
+
+    /**
+     * Keep a same-site relative `?redirect=` target so the guest lands there after signing in.
+     */
+    private function rememberRedirectTarget(Request $request): void
+    {
+        $target = $request->query('redirect');
+
+        if (! is_string($target) || ! preg_match('#^/(?![/\\\\])[^\\r\\n]*$#', $target)) {
+            return;
+        }
+
+        $request->session()->put('url.intended', url($target));
     }
 
     public function destroy(Request $request): RedirectResponse

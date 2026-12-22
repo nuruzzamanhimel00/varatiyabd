@@ -311,3 +311,14 @@ it('works under the English prefix too', function (): void {
         ->assertCreated()
         ->assertJson(['number' => '01711111111']);
 });
+
+it('still returns a wa.me link when WhatsApp is revealed after a call the same day', function (): void {
+    $buyer = engagementBuyer();
+    $property = engagementListing(['whatsapp_number' => '01655555555']);
+
+    $this->actingAs($buyer)->postJson(route('inquiries.store', $property), ['contact_type' => 'call'])->assertSuccessful();
+
+    $this->postJson(route('inquiries.store', $property), ['contact_type' => 'whatsapp'])
+        ->assertSuccessful()
+        ->assertJson(['number' => '01655555555', 'whatsapp_url' => 'https://wa.me/8801655555555']);
+});

@@ -78,7 +78,7 @@ class ContactReveal
             ]);
         }
 
-        $lock = Cache::lock("contact-reveal:{$buyer->getKey()}:{$property->getKey()}", 10);
+        $lock = Cache::lock("contact-reveal:user:{$buyer->getKey()}", 10);
 
         if (! $lock->get()) {
             throw new TooManyRequestsHttpException(2, __('engagement.contact.busy'));
@@ -116,7 +116,7 @@ class ContactReveal
                 /** @var Inquiry $latest */
                 $latest = $recent->last();
 
-                return $this->result($latest, false, $number);
+                return $this->result($latest, false, $number, $type);
             }
 
             throw new TooManyRequestsHttpException(
@@ -157,15 +157,15 @@ class ContactReveal
             propertyTitle: $property->title,
         ));
 
-        return $this->result($inquiry, true, $number);
+        return $this->result($inquiry, true, $number, $type);
     }
 
     /**
      * @return array{inquiry: Inquiry, created: bool, number: string|null, whatsapp_url: string|null}
      */
-    private function result(Inquiry $inquiry, bool $created, ?string $number): array
+    private function result(Inquiry $inquiry, bool $created, ?string $number, InquiryContactType $requested): array
     {
-        $whatsappUrl = $number !== null && $inquiry->contact_type === InquiryContactType::Whatsapp
+        $whatsappUrl = $number !== null && $requested === InquiryContactType::Whatsapp
             ? $this->whatsappUrl($number)
             : null;
 
