@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\UserRole;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -188,4 +189,38 @@ it('spends hashing time on unknown emails so they cannot be told apart by speed'
     $this->post('/login', ['email' => 'nobody@example.test', 'password' => 'whatever-123']);
 
     Hash::shouldHaveReceived('make')->once();
+});
+
+it('refuses admin accounts on the public login exactly like a wrong password', function (string $url): void {
+    $admin = User::factory()->approved()->admin()->create();
+    $seller = User::factory()->approved()->seller()->create();
+
+    $wrongPortal = $this->post($url, loginPayload($admin));
+    $wrongPassword = $this->post($url, loginPayload($seller, 'wrong-password'));
+
+    $this->assertGuest();
+    $wrongPortal->assertRedirect()->assertSessionHasErrors(['email' => __('account.auth.failed')]);
+    $wrongPassword->assertRedirect()->assertSessionHasErrors(['email' => __('account.auth.failed')]);
+    expect(session('errors')->getBag('default')->all())->toBe([__('account.auth.failed')]);
+})->with(['/login', '/en/login']);
+
+it('treats an admin who also holds another role as an admin on the public login', function (): void {
+    $user = User::factory()->approved()->admin()->create();
+    $user->assignRole(UserRole::Seller);
+
+    $this->post('/login', loginPayload($user))->assertSessionHasErrors('email');
+    $this->assertGuest();
+});
+
+it('counts wrong-portal attempts toward the login throttle', function (): void {
+    $admin = User::factory()->approved()->admin()->create();
+
+    foreach (range(1, 5) as $attempt) {
+        $this->post('/login', loginPayload($admin))->assertSessionHasErrors('email');
+    }
+
+    expect(RateLimiter::attempts(strtolower($admin->email).'|127.0.0.1'))->toBe(5);
+
+    RateLimiter::clear(strtolower($admin->email).'|127.0.0.1');
+    RateLimiter::clear('login-email|'.strtolower($admin->email));
 });

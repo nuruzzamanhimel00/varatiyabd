@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Models\User;
 use Closure;
@@ -15,9 +16,10 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Email + password sign-in with a per email+IP throttle (5 attempts per minute).
+ * Email + password sign-in for non-admin accounts with a per email+IP throttle
+ * (5 attempts per minute). Admin accounts use {@see AdminLoginRequest}.
  *
- * Every failure (unknown email, wrong password, blocked account) returns the
+ * Every failure (unknown email, wrong password, blocked account, wrong portal) returns the
  * same message so nothing about an account can be learned from the response.
  */
 class LoginRequest extends FormRequest
@@ -64,7 +66,8 @@ class LoginRequest extends FormRequest
 
     /**
      * Extra constraints a user must satisfy to sign in through this form.
-     * Blocked accounts never match, so they fail like a wrong password.
+     * Blocked accounts and admin accounts (who sign in through the admin
+     * portal only) never match, so they fail like a wrong password.
      *
      * @return array<int, Closure(Builder<User>): mixed>
      */
@@ -72,6 +75,10 @@ class LoginRequest extends FormRequest
     {
         return [
             fn (Builder $query) => $query->where('status', '!=', UserStatus::Blocked->value),
+            fn (Builder $query) => $query->whereDoesntHave(
+                'roles',
+                fn (Builder $roles) => $roles->where('role', UserRole::Admin->value),
+            ),
         ];
     }
 

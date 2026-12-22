@@ -17,6 +17,7 @@ export type InquiryContactType = 'call' | 'whatsapp' | 'form';
 
 export type InquiryStatus =
     | 'new'
+    | 'viewed'
     | 'contacted'
     | 'interested'
     | 'not_interested'
@@ -33,6 +34,7 @@ export type InquiryRow = {
     message: string | null;
     created_at: string | null;
     contacted_at: string | null;
+    viewed_at: string | null;
     /** Sender's name on "Received", owner's name on "Sent". */
     counterpart_name: string;
     can_close: boolean;

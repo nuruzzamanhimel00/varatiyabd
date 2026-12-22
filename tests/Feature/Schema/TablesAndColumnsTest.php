@@ -43,7 +43,7 @@ it('creates the expected columns', function (string $table, array $columns) {
     'property_views' => ['property_views', ['property_id', 'user_id', 'visitor_hash', 'viewed_at']],
     'favourites' => ['favourites', ['user_id', 'property_id']],
     'inquiries' => ['inquiries', [
-        'property_id', 'buyer_id', 'seller_id', 'contact_type', 'message', 'status', 'contacted_at',
+        'property_id', 'buyer_id', 'seller_id', 'contact_type', 'message', 'status', 'contacted_at', 'viewed_at',
     ]],
     'property_reports' => ['property_reports', [
         'property_id', 'reporter_id', 'reason', 'details', 'status', 'handled_by', 'resolved_at', 'resolution_note',
@@ -75,7 +75,7 @@ it('names the property indexes explicitly', function () {
 });
 
 it('rolls every migration back and forward again', function () {
-    $this->artisan('migrate:rollback', ['--step' => 9])->assertSuccessful();
+    $this->artisan('migrate:rollback')->assertSuccessful();
 
     expect(Schema::hasTable('properties'))->toBeFalse()
         ->and(Schema::hasColumn('users', 'phone'))->toBeFalse();

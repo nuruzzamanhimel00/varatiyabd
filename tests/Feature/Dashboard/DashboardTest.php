@@ -249,7 +249,7 @@ it('lands admins on the overview and everyone else on the dashboard after login'
         ->and($seller->landingRouteName())->toBe('dashboard')
         ->and($pending->landingRouteName())->toBe('account.status');
 
-    $this->post('/login', ['email' => $admin->email, 'password' => 'password'])->assertRedirect(route('admin.dashboard'));
+    $this->post('/admin/login', ['email' => $admin->email, 'password' => 'password'])->assertRedirect(route('admin.dashboard'));
 });
 
 it('keeps the dashboard query count flat as data grows', function (): void {

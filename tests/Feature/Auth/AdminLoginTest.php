@@ -74,3 +74,26 @@ it('regenerates the session on admin login', function (): void {
 
     expect(session()->getId())->not->toBe($before);
 });
+
+it('signs admins in on the English admin portal too', function (): void {
+    $admin = User::factory()->approved()->admin()->create();
+
+    $this->post('/en/admin/login', ['email' => $admin->email, 'password' => 'password'])->assertRedirect();
+
+    $this->assertAuthenticatedAs($admin);
+});
+
+it('answers a wrong-portal attempt like a wrong password and counts it toward the throttle', function (): void {
+    $seller = User::factory()->approved()->seller()->create();
+
+    $wrongPortal = $this->post('/admin/login', ['email' => $seller->email, 'password' => 'password']);
+    $wrongPassword = $this->post('/admin/login', ['email' => $seller->email, 'password' => 'wrong-password']);
+
+    $this->assertGuest();
+    $wrongPortal->assertSessionHasErrors(['email' => __('account.auth.failed')]);
+    $wrongPassword->assertSessionHasErrors(['email' => __('account.auth.failed')]);
+    expect(RateLimiter::attempts('admin|'.strtolower($seller->email).'|127.0.0.1'))->toBe(2);
+
+    RateLimiter::clear('admin|'.strtolower($seller->email).'|127.0.0.1');
+    RateLimiter::clear('login-email|'.strtolower($seller->email));
+});

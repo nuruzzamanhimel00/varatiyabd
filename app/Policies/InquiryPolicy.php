@@ -30,15 +30,20 @@ class InquiryPolicy
     }
 
     /**
-     * The owner works the inquiry through its statuses (never back to New);
-     * the sender may only close their own open inquiry.
+     * The owner works the inquiry through its statuses (never back to New, and
+     * Viewed is only ever set from New); the sender may only close their own
+     * open inquiry.
      */
     public function updateStatus(User $user, Inquiry $inquiry, InquiryStatus $to): Response
     {
         if ($user->getKey() === $inquiry->seller_id) {
-            return $to === InquiryStatus::New
-                ? Response::deny()
-                : Response::allow();
+            return match ($to) {
+                InquiryStatus::New => Response::deny(),
+                InquiryStatus::Viewed => $inquiry->status === InquiryStatus::New
+                    ? Response::allow()
+                    : Response::deny(),
+                default => Response::allow(),
+            };
         }
 
         if ($user->getKey() === $inquiry->buyer_id) {

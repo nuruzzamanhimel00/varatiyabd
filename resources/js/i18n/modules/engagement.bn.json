@@ -104,6 +104,7 @@
     "engagement.inquiries.type.whatsapp": "হোয়াটসঅ্যাপ নম্বর দেখেছেন",
     "engagement.inquiries.type.form": "বার্তা পাঠিয়েছেন",
     "engagement.inquiry.status.new": "নতুন",
+    "engagement.inquiry.status.viewed": "দেখা হয়েছে",
     "engagement.inquiry.status.contacted": "যোগাযোগ হয়েছে",
     "engagement.inquiry.status.interested": "আগ্রহী",
     "engagement.inquiry.status.not_interested": "আগ্রহী নন",
