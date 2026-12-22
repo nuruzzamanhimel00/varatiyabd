@@ -159,3 +159,11 @@ it('ignores external or protocol-relative redirect targets', function (string $t
 
     expect($response->headers->get('Location'))->not->toContain('evil.test');
 })->with(['https://evil.test/x', '//evil.test/x', '/\\evil.test']);
+
+it('sends an already signed-in user away from the English login page to the English dashboard', function (): void {
+    $this->actingAs(User::factory()->approved()->create())
+        ->get('/en/login')
+        ->assertRedirect('/en/dashboard');
+
+    $this->get('/login')->assertRedirect('/dashboard');
+});

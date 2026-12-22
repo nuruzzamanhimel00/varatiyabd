@@ -28,6 +28,11 @@ return Application::configure(basePath: dirname(__DIR__))
             str_starts_with($request->path(), 'en') ? 'en' : Locale::default(),
         ));
 
+        $middleware->redirectUsersTo(fn (Request $request): string => Locale::route(
+            $request->user()?->landingRouteName() ?? 'home',
+            absolute: false,
+        ));
+
         $middleware->web(append: [
             SetLocale::class,
             HandleInertiaRequests::class,

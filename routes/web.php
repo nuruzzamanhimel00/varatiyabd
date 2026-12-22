@@ -23,3 +23,6 @@ $loadModules = static function () use ($modules): void {
 $loadModules();
 
 Route::prefix('en')->name('en.')->group($loadModules);
+
+// Root-only endpoints (robots.txt, sitemap.xml): not duplicated under /en.
+require __DIR__.'/seo.php';
