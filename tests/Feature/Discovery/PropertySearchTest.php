@@ -276,11 +276,9 @@ it('puts listings without coordinates last when sorting by nearest without a rad
 });
 
 it('uses the haversine expression MySQL can run', function () {
-    [$sql, $bindings] = GeoDistance::sql(23.78, 90.41);
-
-    expect($sql)->toContain('asin(sqrt(pow(sin(', 'radians(properties.latitude)')
-        ->and($sql)->not->toContain('least(', 'greatest(', 'ST_Distance')
-        ->and($bindings)->toBe([23.78, 23.78, 90.41]);
+    expect(GeoDistance::SQL)->toContain('asin(sqrt(pow(sin(', 'radians(properties.latitude)')
+        ->and(GeoDistance::SQL)->not->toContain('least(', 'greatest(', 'ST_Distance')
+        ->and(GeoDistance::bindings(23.78, 90.41))->toBe([23.78, 23.78, 90.41]);
 
     $raw = app(PropertySearch::class)
         ->query(new PropertyFilters(lat: 23.78, lng: 90.41, radius: 10))

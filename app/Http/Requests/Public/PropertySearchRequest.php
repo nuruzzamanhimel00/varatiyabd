@@ -9,6 +9,7 @@ use Closure;
 use Illuminate\Contracts\Validation\Validator;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /**
@@ -24,6 +25,13 @@ class PropertySearchRequest extends FormRequest
      * Whether invalid parameters are dropped (true) or rejected with a 422 (false).
      */
     protected bool $lenient = true;
+
+    /**
+     * Top level parameters that failed validation (lenient mode drops them).
+     *
+     * @var list<string>
+     */
+    private array $rejected = [];
 
     /**
      * Numeric parameters that may arrive with Bangla digits or thousands separators.
@@ -113,6 +121,11 @@ class PropertySearchRequest extends FormRequest
         if (! $this->lenient) {
             parent::failedValidation($validator);
         }
+
+        $this->rejected = array_map(
+            fn (int|string $key): string => Str::before((string) $key, '.'),
+            array_keys($validator->errors()->messages()),
+        );
     }
 
     /**
@@ -130,6 +143,6 @@ class PropertySearchRequest extends FormRequest
      */
     protected function validInput(): array
     {
-        return Arr::only($this->getValidatorInstance()->valid(), array_keys($this->rules()));
+        return Arr::except(Arr::only($this->all(), array_keys($this->rules())), $this->rejected);
     }
 }

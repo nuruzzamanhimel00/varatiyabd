@@ -14,9 +14,9 @@ use App\Models\Upazila;
 use App\Models\User;
 use App\Services\Search\GeoDistance;
 use App\Services\Search\PropertyFilters;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 /**
  * The single code path behind the list, map, landing and nearby queries.
@@ -344,9 +344,9 @@ final class PropertySearch
         /** @var float $lng */
         $lng = $filters->lng;
 
-        [$distance, $bindings] = GeoDistance::sql($lat, $lng);
+        $bindings = GeoDistance::bindings($lat, $lng);
 
-        $query->select('properties.*')->selectRaw("{$distance} as distance_km", $bindings);
+        $query->select('properties.*')->selectRaw(GeoDistance::SQL.' as distance_km', $bindings);
 
         if ($filters->radius === null) {
             return;
@@ -355,7 +355,7 @@ final class PropertySearch
         $box = GeoDistance::boundingBox($lat, $lng, $filters->radius);
 
         $query->withinBounds($box['south'], $box['north'], $box['west'], $box['east'])
-            ->whereRaw("{$distance} <= ?", [...$bindings, $filters->radius + GeoDistance::BOUNDARY_TOLERANCE_KM]);
+            ->whereRaw(GeoDistance::SQL.' <= ?', [...$bindings, $filters->radius + GeoDistance::BOUNDARY_TOLERANCE_KM]);
     }
 
     /**

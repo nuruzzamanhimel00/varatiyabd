@@ -20,7 +20,7 @@ final class PropertySeoResource
     {
         $rented = $property->status === PropertyStatus::Rented;
         $image = $property->images->first();
-        $imageUrl = Localized::fileUrl($image?->webp_path ?? $image?->path);
+        $imageUrl = $image === null ? null : Localized::fileUrl($image->webp_path ?? $image->path);
         $location = PropertyCardResource::locationLabel($property);
 
         $description = Str::limit(trim((string) preg_replace('/\s+/u', ' ', strip_tags($property->description))), 155);

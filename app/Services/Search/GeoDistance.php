@@ -28,20 +28,25 @@ final class GeoDistance
     private static ?WeakMap $registered = null;
 
     /**
-     * SQL expression giving the distance in km to a point, with its three bindings.
+     * Haversine distance in km from a point to a row, as a fixed SQL template.
      *
-     * @return array{0: string, 1: list<float>}
+     * The three `?` placeholders take [lat, lat, lng] (see bindings()).
      */
-    public static function sql(float $lat, float $lng, string $latColumn = 'properties.latitude', string $lngColumn = 'properties.longitude'): array
+    public const SQL = '(2 * 6371.0 * asin(sqrt('
+        .'pow(sin((radians(properties.latitude) - radians(?)) / 2), 2) + '
+        .'cos(radians(?)) * cos(radians(properties.latitude)) * pow(sin((radians(properties.longitude) - radians(?)) / 2), 2)'
+        .')))';
+
+    /**
+     * Values for the placeholders of SQL.
+     *
+     * @return list<float>
+     */
+    public static function bindings(float $lat, float $lng): array
     {
         self::ensureSqliteFunctions();
 
-        $expression = '(2 * '.self::EARTH_RADIUS_KM.' * asin(sqrt('
-            ."pow(sin((radians({$latColumn}) - radians(?)) / 2), 2) + "
-            ."cos(radians(?)) * cos(radians({$latColumn})) * pow(sin((radians({$lngColumn}) - radians(?)) / 2), 2)"
-            .')))';
-
-        return [$expression, [$lat, $lat, $lng]];
+        return [$lat, $lat, $lng];
     }
 
     /**
@@ -87,7 +92,7 @@ final class GeoDistance
         $pdo = DB::connection()->getPdo();
         self::$registered ??= new WeakMap;
 
-        if (isset(self::$registered[$pdo]) || ! method_exists($pdo, 'sqliteCreateFunction')) {
+        if (isset(self::$registered[$pdo])) {
             return;
         }
 

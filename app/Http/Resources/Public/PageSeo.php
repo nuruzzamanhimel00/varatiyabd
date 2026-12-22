@@ -57,10 +57,11 @@ final class PageSeo
     }
 
     /**
-     * "Page title | VaratiyaBD".
+     * The page title as sent to the client. The Inertia app appends the app
+     * name (" - VaratiyaBD") itself, so none is added here.
      */
     public static function title(string $title): string
     {
-        return $title.' | '.__('discovery.brand');
+        return $title;
     }
 }

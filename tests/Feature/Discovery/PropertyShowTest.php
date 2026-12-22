@@ -119,7 +119,7 @@ it('gives each page a unique title, description and hreflang alternates', functi
     $seoB = $this->get("/properties/{$b->id}-{$b->slug}")->inertiaProps('seo');
 
     expect($seoA['title'])->not->toBe($seoB['title'])
-        ->and($seoA['title'])->toContain('Flat A', 'VaratiyaBD')
+        ->and($seoA['title'])->toContain('Flat A')
         ->and(array_column($seoA['alternates'], 'hreflang'))->toBe(['bn', 'en', 'x-default'])
         ->and($seoA['alternates'][1]['href'])->toContain("/en/properties/{$a->id}-{$a->slug}");
 });

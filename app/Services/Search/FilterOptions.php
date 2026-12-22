@@ -28,14 +28,24 @@ final class FilterOptions
      */
     public function lists(): array
     {
-        return [
-            'categories' => array_map(fn (array $category): array => [
-                'id' => $category['id'],
-                'slug' => $category['slug'],
+        $categories = [];
+
+        foreach ($this->reference->categories() as $category) {
+            $subcategories = [];
+
+            foreach ($category['subcategories'] as $subcategory) {
+                $subcategories[] = $this->looseOption($subcategory);
+            }
+
+            $categories[] = [
+                ...$this->looseOption($category),
                 'icon' => $category['icon'],
-                'name' => Localized::pick($category['name_bn'], $category['name_en']) ?? $category['slug'],
-                'subcategories' => array_map(fn (array $subcategory): array => $this->option($subcategory), $category['subcategories']),
-            ], $this->reference->categories()),
+                'subcategories' => $subcategories,
+            ];
+        }
+
+        return [
+            'categories' => $categories,
             'divisions' => array_map(fn (array $division): array => $this->option($division), $this->reference->divisions()),
             'furnishing' => array_map(fn (Furnishing $case): string => $case->value, Furnishing::cases()),
             'tenantTypes' => array_map(fn (TenantType $case): string => $case->value, TenantType::cases()),
@@ -53,12 +63,12 @@ final class FilterOptions
         $subcategory = $filters->subcategory === null ? null : PropertySubcategory::query()->where('slug', $filters->subcategory)->first();
 
         $area = $filters->area === null ? null : Area::query()->find($filters->area);
-        $upazila = $area?->upazila_id ?? $filters->upazila;
-        $upazila = $upazila === null ? null : Upazila::query()->find($upazila);
-        $district = $upazila?->district_id ?? $filters->district;
-        $district = $district === null ? null : District::query()->find($district);
-        $division = $district?->division_id ?? $filters->division;
-        $division = $division === null ? null : Division::query()->find($division);
+        $upazilaId = $area === null ? $filters->upazila : $area->upazila_id;
+        $upazila = $upazilaId === null ? null : Upazila::query()->find($upazilaId);
+        $districtId = $upazila === null ? $filters->district : $upazila->district_id;
+        $district = $districtId === null ? null : District::query()->find($districtId);
+        $divisionId = $district === null ? $filters->division : $district->division_id;
+        $division = $divisionId === null ? null : Division::query()->find($divisionId);
 
         return [
             'category' => $category === null ? null : ['slug' => $category->slug, 'name' => Localized::name($category) ?? $category->slug],
@@ -80,6 +90,21 @@ final class FilterOptions
             'id' => $row['id'],
             'slug' => $row['slug'],
             'name' => Localized::pick($row['name_bn'], $row['name_en']) ?? $row['slug'],
+        ];
+    }
+
+    /**
+     * An option built from a loosely typed (cached, nested) reference row.
+     *
+     * @param  array<string, mixed>  $row
+     * @return array{id: int, slug: string, name: string}
+     */
+    private function looseOption(array $row): array
+    {
+        return [
+            'id' => (int) $row['id'],
+            'slug' => (string) $row['slug'],
+            'name' => Localized::pick($row['name_bn'] ?? null, $row['name_en'] ?? null) ?? (string) $row['slug'],
         ];
     }
 

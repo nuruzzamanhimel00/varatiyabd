@@ -85,7 +85,7 @@ class LandingController extends PublicListController
 
         abort_if($place === null, 404);
 
-        $ids = $matches->pluck('id')->map(fn (mixed $id): int => (int) $id)->all();
+        $ids = array_values($matches->pluck('id')->map(fn (mixed $id): int => (int) $id)->all());
         $filters = $request->filters()->withLandingLocation(['kind' => $kind, 'ids' => $ids]);
         $name = Localized::name($place) ?? $slug;
         $count = $this->search->query(new PropertyFilters(landingLocation: ['kind' => $kind, 'ids' => $ids]))->count();
