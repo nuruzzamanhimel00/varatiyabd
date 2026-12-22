@@ -126,6 +126,7 @@
     "activity.property.reactivated": "একটি বিজ্ঞাপন আবার চালু করেছেন",
     "activity.property.renewed": "একটি বিজ্ঞাপন নবায়ন করেছেন",
     "activity.property.expired": "একটি বিজ্ঞাপনের মেয়াদ শেষ হয়েছে",
+    "activity.property.purged": "আর্কাইভ করা বিজ্ঞাপন স্থায়ীভাবে মুছে ফেলা হয়েছে",
     "activity.property.archived": "একটি বিজ্ঞাপন আর্কাইভ করেছেন",
     "activity.property.note_added": "একটি বিজ্ঞাপনে অভ্যন্তরীণ নোট যোগ করেছেন",
     "activity.report.resolved": "একটি রিপোর্টের নিষ্পত্তি করেছেন",

@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
@@ -56,5 +57,15 @@ class PropertySubcategory extends Model
     public function properties(): HasMany
     {
         return $this->hasMany(Property::class, 'subcategory_id');
+    }
+
+    /**
+     * Attribute definitions scoped to this subcategory.
+     *
+     * @return BelongsToMany<PropertyAttributeDefinition, $this>
+     */
+    public function scopedAttributeDefinitions(): BelongsToMany
+    {
+        return $this->belongsToMany(PropertyAttributeDefinition::class, 'property_attribute_definition_subcategory', 'subcategory_id', 'definition_id');
     }
 }

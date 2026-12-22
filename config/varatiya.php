@@ -69,6 +69,10 @@ return [
         'expiry_days' => 60,
         'expiry_reminder_days' => 7,
 
+        // Owner-deleted (archived and soft-deleted) listings are kept this many days, then purged
+        // with their photos by the scheduled `properties:purge-archived` command.
+        'archive_retention_days' => (int) env('LISTING_ARCHIVE_RETENTION_DAYS', 90),
+
         // Editing any of these on an approved listing sends it back to review.
         'reapproval_fields' => [
             'title',

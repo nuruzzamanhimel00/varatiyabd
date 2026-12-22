@@ -35,9 +35,11 @@ $electricityType = [
  * fields already exist there. Types: text, number, select, boolean.
  * `select` options are [value, label_bn, label_en].
  *
- * Each attribute: key, label_bn, label_en, type, filterable, options.
+ * Each attribute: key, label_bn, label_en, type, filterable, options and an
+ * optional `subcategories` list of subcategory slugs of the same category it is
+ * limited to (omit it for an attribute that applies to the whole category).
  *
- * @return array<string, list<array{key: string, label_bn: string, label_en: string, type: string, filterable: bool, options?: list<array{0: string, 1: string, 2: string}>}>>
+ * @return array<string, list<array{key: string, label_bn: string, label_en: string, type: string, filterable: bool, options?: list<array{0: string, 1: string, 2: string}>, subcategories?: list<string>}>>
  */
 return [
     'residential' => [
@@ -63,8 +65,8 @@ return [
         $cctv,
         $internet,
         ['key' => 'pets_allowed', 'label_bn' => 'পোষা প্রাণী অনুমোদিত', 'label_en' => 'Pets allowed', 'type' => 'boolean', 'filterable' => false],
-        ['key' => 'seat_count', 'label_bn' => 'সিট সংখ্যা (মেস/হোস্টেল)', 'label_en' => 'Seat count (mess/hostel)', 'type' => 'number', 'filterable' => false],
-        ['key' => 'meals_included', 'label_bn' => 'খাবার অন্তর্ভুক্ত (মেস/হোস্টেল)', 'label_en' => 'Meals included (mess/hostel)', 'type' => 'boolean', 'filterable' => false],
+        ['key' => 'seat_count', 'label_bn' => 'সিট সংখ্যা (মেস/হোস্টেল)', 'label_en' => 'Seat count (mess/hostel)', 'type' => 'number', 'filterable' => false, 'subcategories' => ['mess', 'hostel']],
+        ['key' => 'meals_included', 'label_bn' => 'খাবার অন্তর্ভুক্ত (মেস/হোস্টেল)', 'label_en' => 'Meals included (mess/hostel)', 'type' => 'boolean', 'filterable' => false, 'subcategories' => ['mess', 'hostel']],
     ],
     'commercial' => [
         ['key' => 'frontage_ft', 'label_bn' => 'সামনের প্রস্থ (ফুট)', 'label_en' => 'Frontage (ft)', 'type' => 'number', 'filterable' => false],

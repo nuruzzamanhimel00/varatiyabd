@@ -108,7 +108,7 @@ class PropertyModerationController extends Controller
 
         $property->load([
             'owner', 'category', 'subcategory', 'division', 'district', 'city', 'upazila', 'area', 'images',
-            'attributeValues.definition', 'statusHistories.changedBy:id,name',
+            'attributeValues.definition.subcategories', 'statusHistories.changedBy:id,name',
         ]);
 
         /** @var User $admin */
@@ -155,13 +155,16 @@ class PropertyModerationController extends Controller
                 'created_at' => $property->created_at?->toIso8601String(),
                 'published_at' => $property->published_at?->toIso8601String(),
                 'expires_at' => $property->expires_at?->toIso8601String(),
-                'attributes' => $property->attributeValues->map(fn (PropertyAttribute $value): array => [
-                    'label_bn' => $value->definition->label_bn,
-                    'label_en' => $value->definition->label_en,
-                    'type' => $value->definition->type,
-                    'value' => $value->value,
-                    'options' => $value->definition->options,
-                ])->all(),
+                'attributes' => $property->attributeValues
+                    ->filter(fn (PropertyAttribute $value): bool => $value->definition->appliesToSubcategory($property->subcategory_id))
+                    ->values()
+                    ->map(fn (PropertyAttribute $value): array => [
+                        'label_bn' => $value->definition->label_bn,
+                        'label_en' => $value->definition->label_en,
+                        'type' => $value->definition->type,
+                        'value' => $value->value,
+                        'options' => $value->definition->options,
+                    ])->all(),
                 'images' => $property->images->map(fn (PropertyImage $image): array => [
                     'id' => $image->id,
                     'is_cover' => $image->is_cover,

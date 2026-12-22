@@ -1,5 +1,6 @@
 import type { Locale } from '@/types/shared';
 import type {
+    AttributeDefinition,
     AttributeOption,
     CategoryRow,
     PropertyFormData,
@@ -28,6 +29,7 @@ export const LOCKED_WHEN_CLOSED = [
     'monthly_rent',
     'division_id',
     'district_id',
+    'city_id',
     'upazila_id',
     'area_id',
     'latitude',
@@ -129,6 +131,38 @@ export function categoryOf(
     id: string,
 ): CategoryRow | undefined {
     return categories.find((category) => String(category.id) === id);
+}
+
+/**
+ * Attribute definitions of the category that apply to the chosen subcategory:
+ * unscoped ones always, scoped ones only for their own subcategories.
+ */
+export function attributesFor(
+    category: CategoryRow | undefined,
+    subcategoryId: string,
+): AttributeDefinition[] {
+    return (category?.attributes ?? []).filter(
+        (definition) =>
+            definition.subcategory_ids.length === 0 ||
+            definition.subcategory_ids.map(String).includes(subcategoryId),
+    );
+}
+
+/** Keep only the attribute values that still apply to the chosen subcategory. */
+export function pruneAttributes(
+    category: CategoryRow | undefined,
+    subcategoryId: string,
+    values: Record<string, string | boolean>,
+): Record<string, string | boolean> {
+    const allowed = new Set(
+        attributesFor(category, subcategoryId).map((definition) =>
+            String(definition.id),
+        ),
+    );
+
+    return Object.fromEntries(
+        Object.entries(values).filter(([id]) => allowed.has(id)),
+    );
 }
 
 export function optionValue(option: AttributeOption | string): string {

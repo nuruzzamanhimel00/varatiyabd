@@ -4,6 +4,8 @@ namespace App\Http\Requests\Property;
 
 use App\Enums\Furnishing;
 use App\Enums\TenantType;
+use App\Models\Area;
+use App\Models\Upazila;
 use App\Services\ReferenceData;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Arr;
@@ -148,6 +150,9 @@ abstract class PropertyFormRequest extends FormRequest
                     $validator->errors()->add('upazila_id', __('properties.errors.upazila_required'));
                 }
 
+                $this->rejectCityMismatch($validator);
+                $this->rejectInapplicableAttributes($validator);
+
                 foreach ($this->attributeDefinitions() as $definition) {
                     $value = $this->input("attributes.{$definition['id']}");
 
@@ -216,13 +221,71 @@ abstract class PropertyFormRequest extends FormRequest
     }
 
     /**
+     * Definitions of the chosen category that also apply to the chosen subcategory.
+     *
      * @return list<array<string, mixed>>
      */
     private function attributeDefinitions(): array
     {
-        $category = collect(app(ReferenceData::class)->categories())
-            ->firstWhere('id', (int) $this->input('category_id'));
+        return app(ReferenceData::class)->attributesFor($this->categoryId(), $this->subcategoryId());
+    }
 
-        return $category['attributes'] ?? [];
+    /**
+     * An upazila or area that is tied to a city must match the chosen city.
+     * Upazilas and areas without a city (outside any seeded city) are accepted.
+     */
+    private function rejectCityMismatch(Validator $validator): void
+    {
+        if (! $this->filled('city_id') || $validator->errors()->has('city_id')) {
+            return;
+        }
+
+        $cityId = (int) $this->input('city_id');
+
+        foreach (['upazila_id' => Upazila::class, 'area_id' => Area::class] as $field => $model) {
+            if (! $this->filled($field) || $validator->errors()->has($field)) {
+                continue;
+            }
+
+            $linkedCity = $model::query()->whereKey((int) $this->input($field))->value('city_id');
+
+            if ($linkedCity !== null && (int) $linkedCity !== $cityId) {
+                $validator->errors()->add('city_id', __('properties.errors.city_mismatch'));
+
+                return;
+            }
+        }
+    }
+
+    /**
+     * A value for a category attribute that is scoped to other subcategories is an error.
+     */
+    private function rejectInapplicableAttributes(Validator $validator): void
+    {
+        $applicable = array_column($this->attributeDefinitions(), 'id');
+
+        foreach (app(ReferenceData::class)->allAttributesOf($this->categoryId()) as $definition) {
+            if (in_array($definition['id'], $applicable, true)) {
+                continue;
+            }
+
+            $value = $this->input("attributes.{$definition['id']}");
+
+            if ($value !== null && $value !== '') {
+                $validator->errors()->add("attributes.{$definition['id']}", __('properties.errors.attribute_not_applicable'));
+            }
+        }
+    }
+
+    private function categoryId(): int
+    {
+        return (int) $this->input('category_id');
+    }
+
+    private function subcategoryId(): ?int
+    {
+        $subcategory = $this->input('subcategory_id');
+
+        return is_numeric($subcategory) ? (int) $subcategory : null;
     }
 }

@@ -18,7 +18,13 @@ import type {
 import { AttributeFields } from './AttributeFields';
 import { ImageManager } from './ImageManager';
 import { LocationFields } from './LocationFields';
-import { categoryOf, parseCoordinate, pickName } from './form-helpers';
+import {
+    attributesFor,
+    categoryOf,
+    parseCoordinate,
+    pickName,
+    pruneAttributes,
+} from './form-helpers';
 
 export type StepContext = {
     data: PropertyFormData;
@@ -168,9 +174,17 @@ export function BasicsStep(ctx: StepContext) {
                             category.subcategories.length === 0
                         }
                         value={data.subcategory_id}
-                        onChange={(event) =>
-                            ctx.setData('subcategory_id', event.target.value)
-                        }
+                        onChange={(event) => {
+                            ctx.setData('subcategory_id', event.target.value);
+                            ctx.setData(
+                                'attributes',
+                                pruneAttributes(
+                                    category,
+                                    event.target.value,
+                                    data.attributes,
+                                ),
+                            );
+                        }}
                     >
                         <option value="">
                             {t('properties.location.choose')}
@@ -209,6 +223,7 @@ export function DetailsStep(ctx: StepContext) {
     const { locale } = useLocale();
     const { data, errors, page } = ctx;
     const category = categoryOf(page.categories, data.category_id);
+    const categoryAttributes = attributesFor(category, data.subcategory_id);
 
     return (
         <Section
@@ -326,7 +341,7 @@ export function DetailsStep(ctx: StepContext) {
                 </div>
             </FieldGroup>
 
-            {category && category.attributes.length > 0 ? (
+            {category && categoryAttributes.length > 0 ? (
                 <div className="space-y-3 border-t border-line pt-5">
                     <h3 className="text-lg font-semibold text-ink">
                         {t('properties.details.categoryFields', {
@@ -334,7 +349,7 @@ export function DetailsStep(ctx: StepContext) {
                         })}
                     </h3>
                     <AttributeFields
-                        definitions={category.attributes}
+                        definitions={categoryAttributes}
                         values={data.attributes}
                         errors={errors}
                         onChange={(id, value) =>
@@ -414,6 +429,7 @@ export function LocationStep(ctx: StepContext) {
                 values={{
                     division_id: data.division_id,
                     district_id: data.district_id,
+                    city_id: data.city_id,
                     upazila_id: data.upazila_id,
                     area_id: data.area_id,
                 }}
@@ -422,6 +438,7 @@ export function LocationStep(ctx: StepContext) {
                 errors={{
                     division_id: errors.division_id,
                     district_id: errors.district_id,
+                    city_id: errors.city_id,
                     upazila_id: errors.upazila_id,
                     area_id: errors.area_id,
                 }}
@@ -600,7 +617,7 @@ export function ReviewStep({
     const { locale } = useLocale();
     const { data, page } = ctx;
     const category = categoryOf(page.categories, data.category_id);
-    const missingRequired = (category?.attributes ?? []).filter(
+    const missingRequired = attributesFor(category, data.subcategory_id).filter(
         (definition) =>
             definition.is_required &&
             (data.attributes[definition.id] === undefined ||

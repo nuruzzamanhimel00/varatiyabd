@@ -3,12 +3,14 @@ import { FormField } from '@/components/ui/FormField';
 import { Select } from '@/components/ui/Select';
 import { useLocale } from '@/hooks/useLocale';
 import { useT } from '@/hooks/useT';
+import { areas, cities, districts, upazilas } from '@/routes/reference';
 import type { LocationLists, ReferenceRow } from '@/types/seller-property';
 import { pickName } from './form-helpers';
 
 export type LocationValues = {
     division_id: string;
     district_id: string;
+    city_id: string;
     upazila_id: string;
     area_id: string;
 };
@@ -26,22 +28,30 @@ type Level = keyof LocationLists;
 
 const CHILD_ENDPOINT: Record<
     Exclude<Level, 'divisions'>,
-    { path: string; param: string }
+    { url: (parentId: string) => string }
 > = {
-    districts: { path: '/reference/districts', param: 'division_id' },
-    upazilas: { path: '/reference/upazilas', param: 'district_id' },
-    areas: { path: '/reference/areas', param: 'upazila_id' },
+    districts: {
+        url: (parentId) => districts.url({ query: { division_id: parentId } }),
+    },
+    cities: {
+        url: (parentId) => cities.url({ query: { district_id: parentId } }),
+    },
+    upazilas: {
+        url: (parentId) => upazilas.url({ query: { district_id: parentId } }),
+    },
+    areas: {
+        url: (parentId) => areas.url({ query: { upazila_id: parentId } }),
+    },
 };
 
 async function fetchRows(
     level: Exclude<Level, 'divisions'>,
     parentId: string,
 ): Promise<ReferenceRow[]> {
-    const { path, param } = CHILD_ENDPOINT[level];
-    const response = await fetch(
-        `${path}?${param}=${encodeURIComponent(parentId)}`,
-        { headers: { Accept: 'application/json' }, credentials: 'same-origin' },
-    );
+    const response = await fetch(CHILD_ENDPOINT[level].url(parentId), {
+        headers: { Accept: 'application/json' },
+        credentials: 'same-origin',
+    });
 
     if (!response.ok) {
         throw new Error(`Failed to load ${level}`);
@@ -56,10 +66,12 @@ async function fetchRows(
 }
 
 /**
- * Division > District > Upazila > Area cascade. Kept deliberately small and
+ * Division > District > City (optional) > Upazila > Area cascade. Cities and
+ * upazilas both hang off the district; the city is only seeded for some
+ * districts, so its select simply stays empty elsewhere. Kept deliberately small and
  * free of app state so it can be swapped for the shared catalog
  * `LocationCascade` later: same props in, `onChange(patch)` out. Child lists
- * come from `GET /reference/{districts,upazilas,areas}`.
+ * come from `GET /reference/{districts,cities,upazilas,areas}`.
  */
 export function LocationFields({
     values,
@@ -71,7 +83,7 @@ export function LocationFields({
     const t = useT();
     const { locale } = useLocale();
     const [lists, setLists] = useState<LocationLists>(initial);
-    const [loading, setLoading] = useState<Level | null>(null);
+    const [loading, setLoading] = useState<Level[]>([]);
     const [failed, setFailed] = useState<Level | null>(null);
 
     async function load(
@@ -79,7 +91,7 @@ export function LocationFields({
         parentId: string,
     ): Promise<void> {
         setFailed(null);
-        setLoading(level);
+        setLoading((current) => [...current, level]);
 
         try {
             const rows = await fetchRows(level, parentId);
@@ -87,7 +99,7 @@ export function LocationFields({
         } catch {
             setFailed(level);
         } finally {
-            setLoading(null);
+            setLoading((current) => current.filter((item) => item !== level));
         }
     }
 
@@ -96,12 +108,14 @@ export function LocationFields({
             onChange({
                 division_id: id,
                 district_id: '',
+                city_id: '',
                 upazila_id: '',
                 area_id: '',
             });
             setLists((current) => ({
                 ...current,
                 districts: [],
+                cities: [],
                 upazilas: [],
                 areas: [],
             }));
@@ -114,12 +128,29 @@ export function LocationFields({
         }
 
         if (level === 'districts') {
-            onChange({ district_id: id, upazila_id: '', area_id: '' });
-            setLists((current) => ({ ...current, upazilas: [], areas: [] }));
+            onChange({
+                district_id: id,
+                city_id: '',
+                upazila_id: '',
+                area_id: '',
+            });
+            setLists((current) => ({
+                ...current,
+                cities: [],
+                upazilas: [],
+                areas: [],
+            }));
 
             if (id !== '') {
+                void load('cities', id);
                 void load('upazilas', id);
             }
+
+            return;
+        }
+
+        if (level === 'cities') {
+            onChange({ city_id: id });
 
             return;
         }
@@ -160,6 +191,13 @@ export function LocationFields({
             required: true,
         },
         {
+            level: 'cities',
+            name: 'city_id',
+            label: t('properties.location.city'),
+            parent: values.district_id,
+            required: false,
+        },
+        {
             level: 'upazilas',
             name: 'upazila_id',
             label: t('properties.location.upazila'),
@@ -179,7 +217,7 @@ export function LocationFields({
         <div className="grid gap-4 sm:grid-cols-2">
             {fields.map((field) => {
                 const rows = lists[field.level];
-                const waiting = loading === field.level;
+                const waiting = loading.includes(field.level);
 
                 return (
                     <FormField

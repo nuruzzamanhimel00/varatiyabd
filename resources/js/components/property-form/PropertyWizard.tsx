@@ -25,7 +25,9 @@ import type {
 import {
     LOCKED_WHEN_CLOSED,
     STEP_IDS,
+    categoryOf,
     formDataFrom,
+    pruneAttributes,
     stepForError,
 } from './form-helpers';
 import type { StepId } from './form-helpers';
@@ -117,7 +119,15 @@ export function PropertyWizard(page: PropertyFormPageProps) {
     }
 
     function send(submit: boolean): void {
-        form.transform((data) => ({ ...data, submit }));
+        form.transform((data) => ({
+            ...data,
+            attributes: pruneAttributes(
+                categoryOf(page.categories, data.category_id),
+                data.subcategory_id,
+                data.attributes,
+            ),
+            submit,
+        }));
 
         const options = {
             preserveScroll: true,

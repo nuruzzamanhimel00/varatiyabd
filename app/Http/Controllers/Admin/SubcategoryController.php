@@ -69,6 +69,10 @@ class SubcategoryController extends Controller
             return back()->with('error', __('catalog.flash.subcategory_in_use'));
         }
 
+        if ($subcategory->scopedAttributeDefinitions()->exists()) {
+            return back()->with('error', __('catalog.flash.subcategory_has_attributes'));
+        }
+
         $this->recordChange($request, 'subcategory.deleted', $subcategory);
         $subcategory->delete();
 

@@ -242,6 +242,7 @@ class PropertyController extends Controller
             'locations' => [
                 'divisions' => $this->reference->divisions(),
                 'districts' => $property === null ? [] : $this->reference->districts($property->division_id),
+                'cities' => $property === null ? [] : $this->reference->cities($property->district_id),
                 'upazilas' => $property === null ? [] : $this->reference->upazilas($property->district_id),
                 'areas' => $property?->upazila_id === null ? [] : $this->reference->areas($property->upazila_id),
             ],

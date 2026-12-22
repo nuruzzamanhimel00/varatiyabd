@@ -121,6 +121,15 @@ final class PropertyImageService
     }
 
     /**
+     * Delete every stored file of a listing (all photos and thumbnails live
+     * under `properties/{id}/`); used when the listing is permanently removed.
+     */
+    public function purgeFiles(Property $property): void
+    {
+        $this->disk()->deleteDirectory("properties/{$property->id}");
+    }
+
+    /**
      * Apply a new order; `$orderedIds` must be exactly the listing's photo ids.
      *
      * @param  list<int>  $orderedIds

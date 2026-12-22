@@ -32,6 +32,8 @@ class AttributeDefinitionController extends Controller
             'sort_order' => CatalogSupport::nextSortOrder($category->attributeDefinitions()->getQuery()),
         ]);
 
+        $definition->subcategories()->sync($this->subcategoryIds($data));
+
         $this->recordChange($request, 'attribute.created', $definition);
 
         return back()->with('success', __('catalog.flash.attribute_created'));
@@ -41,7 +43,10 @@ class AttributeDefinitionController extends Controller
     {
         $this->ensureBelongs($category, $attribute);
 
-        $attribute->fill($this->fields($request->validated()))->save();
+        $data = $request->validated();
+
+        $attribute->fill($this->fields($data))->save();
+        $attribute->subcategories()->sync($this->subcategoryIds($data));
 
         $this->recordChange($request, 'attribute.updated', $attribute);
 
@@ -109,6 +114,17 @@ class AttributeDefinitionController extends Controller
             'is_required' => (bool) ($data['is_required'] ?? false),
             'is_filterable' => (bool) ($data['is_filterable'] ?? false),
         ];
+    }
+
+    /**
+     * Subcategories the definition is limited to (none: the whole category).
+     *
+     * @param  array<string, mixed>  $data
+     * @return list<int>
+     */
+    private function subcategoryIds(array $data): array
+    {
+        return array_values(array_map('intval', (array) ($data['subcategory_ids'] ?? [])));
     }
 
     /**
