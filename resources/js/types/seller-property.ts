@@ -75,6 +75,8 @@ export type AttributeDefinition = {
     type: 'text' | 'number' | 'select' | 'boolean' | 'integer';
     options: Array<AttributeOption | string> | null;
     is_required: boolean;
+    /** Subcategories the field is limited to; empty means every subcategory. */
+    subcategory_ids: number[];
 };
 
 export type CategoryRow = {
@@ -94,6 +96,7 @@ export type CategoryRow = {
 export type LocationLists = {
     divisions: ReferenceRow[];
     districts: ReferenceRow[];
+    cities: ReferenceRow[];
     upazilas: ReferenceRow[];
     areas: ReferenceRow[];
 };

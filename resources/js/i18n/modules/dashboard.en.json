@@ -126,6 +126,7 @@
     "activity.property.reactivated": "put a listing back on the market",
     "activity.property.renewed": "renewed a listing",
     "activity.property.expired": "listing expired",
+    "activity.property.purged": "archived listing permanently deleted",
     "activity.property.archived": "archived a listing",
     "activity.property.note_added": "added an internal note to a listing",
     "activity.report.resolved": "resolved a report",

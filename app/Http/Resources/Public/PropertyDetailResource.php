@@ -99,7 +99,9 @@ class PropertyDetailResource extends JsonResource
         $amenities = [];
 
         $values = $property->attributeValues
-            ->filter(fn (PropertyAttribute $value): bool => $value->definition !== null && $value->definition->is_active)
+            ->filter(fn (PropertyAttribute $value): bool => $value->definition !== null
+                && $value->definition->is_active
+                && $value->definition->appliesToSubcategory($property->subcategory_id))
             ->sortBy(fn (PropertyAttribute $value): int => $value->definition->sort_order ?? 0);
 
         foreach ($values as $value) {

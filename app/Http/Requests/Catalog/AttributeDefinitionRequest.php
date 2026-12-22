@@ -54,6 +54,8 @@ class AttributeDefinitionRequest extends AdminCatalogRequest
                 : ['prohibited'],
             'options.*.label_bn' => $isSelect ? ['required', 'string', 'max:120'] : ['prohibited'],
             'options.*.label_en' => $isSelect ? ['required', 'string', 'max:120'] : ['prohibited'],
+            'subcategory_ids' => ['nullable', 'array', 'max:50'],
+            'subcategory_ids.*' => ['integer', 'distinct', Rule::exists('property_subcategories', 'id')->where('category_id', $category->id)],
             'is_required' => ['sometimes', 'boolean'],
             'is_filterable' => ['sometimes', 'boolean'],
             'is_active' => ['sometimes', 'boolean'],

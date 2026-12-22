@@ -48,6 +48,7 @@ return [
         'subcategory_deleted' => 'Subcategory deleted.',
         'subcategory_activated' => 'Subcategory activated.',
         'subcategory_deactivated' => 'Subcategory deactivated.',
+        'subcategory_has_attributes' => 'This subcategory cannot be deleted because some attributes are limited to it. Change those attributes first.',
         'subcategory_in_use' => 'This subcategory cannot be deleted because listings use it. Deactivate it instead.',
         'attribute_created' => 'Field created.',
         'attribute_updated' => 'Field updated.',

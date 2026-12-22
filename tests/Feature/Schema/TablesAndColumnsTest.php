@@ -75,7 +75,8 @@ it('names the property indexes explicitly', function () {
 });
 
 it('rolls every migration back and forward again', function () {
-    $this->artisan('migrate:rollback', ['--step' => 9])->assertSuccessful();
+    // The test database is migrated in one batch, so this reverts every migration.
+    $this->artisan('migrate:rollback')->assertSuccessful();
 
     expect(Schema::hasTable('properties'))->toBeFalse()
         ->and(Schema::hasColumn('users', 'phone'))->toBeFalse();

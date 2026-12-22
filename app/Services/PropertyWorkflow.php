@@ -120,7 +120,7 @@ final class PropertyWorkflow
 
         $filled = $property->attributeValues()->pluck('definition_id')->all();
 
-        foreach ($this->definitionsFor($property->category_id) as $definition) {
+        foreach ($this->reference->attributesFor($property->category_id, $property->subcategory_id) as $definition) {
             if ($definition['is_required'] && ! in_array($definition['id'], $filled, true)) {
                 $blockers['blockers.attributes'] = __('properties.blockers.attributes');
                 break;
@@ -309,22 +309,6 @@ final class PropertyWorkflow
         ])->save();
     }
 
-    /**
-     * Active attribute definitions of a category (from the cached reference data).
-     *
-     * @return list<array<string, mixed>>
-     */
-    private function definitionsFor(int $categoryId): array
-    {
-        foreach ($this->reference->categories() as $category) {
-            if ($category['id'] === $categoryId) {
-                return array_values((array) $category['attributes']);
-            }
-        }
-
-        return [];
-    }
-
     private function newExpiry(): CarbonInterface
     {
         return now()->addDays((int) config('varatiya.listing.expiry_days'));
@@ -337,7 +321,8 @@ final class PropertyWorkflow
      */
     private function syncAttributes(Property $property, array $values): void
     {
-        $allowed = array_column($this->definitionsFor($property->category_id), 'id');
+        $allowed = array_column($this->reference->attributesFor($property->category_id, $property->subcategory_id), 'id');
+        $notApplicable = array_values(array_diff(array_column($this->reference->allAttributesOf($property->category_id), 'id'), $allowed));
 
         $property->attributeValues()
             ->where(function ($query) use ($property): void {
@@ -347,6 +332,10 @@ final class PropertyWorkflow
                         ->where('category_id', '!=', $property->category_id));
             })
             ->delete();
+
+        if ($notApplicable !== []) {
+            $property->attributeValues()->whereIn('definition_id', $notApplicable)->delete();
+        }
 
         foreach ($allowed as $definitionId) {
             $value = $values[$definitionId] ?? null;

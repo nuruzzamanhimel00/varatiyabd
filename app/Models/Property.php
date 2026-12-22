@@ -6,6 +6,7 @@ use App\Enums\Furnishing;
 use App\Enums\PropertyStatus;
 use App\Enums\TenantType;
 use App\Enums\UserStatus;
+use App\Services\PropertyImageService;
 use Carbon\CarbonImmutable;
 use Database\Factories\PropertyFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -110,6 +111,17 @@ class Property extends Model
 {
     /** @use HasFactory<PropertyFactory> */
     use HasFactory, SoftDeletes;
+
+    /**
+     * Remove the listing's stored photos when it is permanently deleted
+     * (soft deletes keep them so a listing can still be restored).
+     */
+    protected static function booted(): void
+    {
+        static::forceDeleted(function (Property $property): void {
+            app(PropertyImageService::class)->purgeFiles($property);
+        });
+    }
 
     /**
      * The model's default attribute values.

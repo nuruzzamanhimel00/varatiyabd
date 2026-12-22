@@ -9,10 +9,17 @@ import {
     Input,
     Select,
 } from '@/components/ui';
+import { FieldGroup } from '@/components/ui/FormField';
 import { useLocale } from '@/hooks/useLocale';
 import { useT } from '@/hooks/useT';
 import { BilingualNameFields } from './BilingualNameFields';
-import type { AttributeOption, AttributeRow, AttributeType } from './types';
+import { localizedName } from './types';
+import type {
+    AttributeOption,
+    AttributeRow,
+    AttributeType,
+    SubcategoryRow,
+} from './types';
 import { localizedRoute } from './useCatalogRequest';
 
 const attributeTypes: AttributeType[] = ['text', 'number', 'select', 'boolean'];
@@ -24,6 +31,8 @@ export type AttributeDialogProps = {
     route: { url: string; method: 'post' | 'put' };
     /** Present when editing; the key cannot be changed afterwards. */
     attribute?: AttributeRow;
+    /** The category's subcategories, offered as an optional scope. */
+    subcategories?: SubcategoryRow[];
 };
 
 /**
@@ -35,7 +44,12 @@ export function AttributeDialog(props: AttributeDialogProps) {
     return props.open ? <AttributeForm {...props} /> : null;
 }
 
-function AttributeForm({ onClose, route, attribute }: AttributeDialogProps) {
+function AttributeForm({
+    onClose,
+    route,
+    attribute,
+    subcategories = [],
+}: AttributeDialogProps) {
     const t = useT();
     const { locale } = useLocale();
     const formId = useId();
@@ -48,6 +62,7 @@ function AttributeForm({ onClose, route, attribute }: AttributeDialogProps) {
         options: AttributeOption[];
         is_required: boolean;
         is_filterable: boolean;
+        subcategory_ids: number[];
     }>({
         key: attribute?.key ?? '',
         label_bn: attribute?.label_bn ?? '',
@@ -56,6 +71,7 @@ function AttributeForm({ onClose, route, attribute }: AttributeDialogProps) {
         options: attribute?.options ?? [],
         is_required: attribute?.is_required ?? false,
         is_filterable: attribute?.is_filterable ?? false,
+        subcategory_ids: attribute?.subcategory_ids ?? [],
     });
     const errors = form.errors as Record<string, string | undefined>;
 
@@ -313,6 +329,41 @@ function AttributeForm({ onClose, route, attribute }: AttributeDialogProps) {
                             {t('catalog.attributes.addOption')}
                         </Button>
                     </fieldset>
+                ) : null}
+
+                {subcategories.length > 0 ? (
+                    <FieldGroup
+                        legend={t('catalog.attributes.scope')}
+                        helper={t('catalog.attributes.scopeHelp')}
+                        error={errors.subcategory_ids}
+                    >
+                        <div className="grid gap-x-6 sm:grid-cols-2">
+                            {subcategories.map((subcategory) => (
+                                <Checkbox
+                                    key={subcategory.id}
+                                    label={localizedName(subcategory, locale)}
+                                    checked={form.data.subcategory_ids.includes(
+                                        subcategory.id,
+                                    )}
+                                    onChange={(event) =>
+                                        form.setData(
+                                            'subcategory_ids',
+                                            event.target.checked
+                                                ? [
+                                                      ...form.data
+                                                          .subcategory_ids,
+                                                      subcategory.id,
+                                                  ]
+                                                : form.data.subcategory_ids.filter(
+                                                      (id) =>
+                                                          id !== subcategory.id,
+                                                  ),
+                                        )
+                                    }
+                                />
+                            ))}
+                        </div>
+                    </FieldGroup>
                 ) : null}
 
                 <div className="grid gap-x-6 sm:grid-cols-2">

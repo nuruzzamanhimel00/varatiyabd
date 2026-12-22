@@ -62,6 +62,7 @@ class CategoryController extends Controller
 
         $attributes = $category->attributeDefinitions()
             ->withCount('values')
+            ->with('subcategories:id')
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get()
@@ -77,6 +78,7 @@ class CategoryController extends Controller
                 'is_active' => $definition->is_active,
                 'sort_order' => $definition->sort_order,
                 'values_count' => $definition->values_count,
+                'subcategory_ids' => $definition->subcategories->pluck('id')->sort()->values()->all(),
             ])->values()->all();
 
         return Inertia::render('admin/categories/show', [

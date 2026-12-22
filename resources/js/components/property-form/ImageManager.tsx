@@ -17,7 +17,11 @@ import {
     reorder,
     store,
 } from '@/routes/seller/properties/images';
-import type { ImageLimits, PropertyImageRow } from '@/types/seller-property';
+import type {
+    ImageLimits,
+    PropertyFormPageProps,
+    PropertyImageRow,
+} from '@/types/seller-property';
 
 export type ImageManagerProps = {
     propertyId: number;
@@ -58,6 +62,7 @@ export function ImageManager({
     const [toDelete, setToDelete] = useState<PropertyImageRow | null>(null);
     const [deleting, setDeleting] = useState(false);
     const [announcement, setAnnouncement] = useState('');
+    const list = useRef<HTMLUListElement>(null);
 
     const remaining = limits.max_count - images.length;
     const maxMb = Math.floor(limits.max_kb / 1024);
@@ -69,6 +74,29 @@ export function ImageManager({
                 upload.key === key ? { ...upload, ...patch } : upload,
             ),
         );
+    }
+
+    /** Clears first so an identical message is announced again. */
+    function announce(message: string): void {
+        setAnnouncement('');
+        requestAnimationFrame(() => setAnnouncement(message));
+    }
+
+    /**
+     * Keep keyboard focus on the moved photo's controls: when the pressed
+     * arrow is now disabled (first/last place) focus moves to its twin.
+     */
+    function refocusMove(imageId: number, direction: -1 | 1): void {
+        requestAnimationFrame(() => {
+            const pressed = list.current?.querySelector<HTMLButtonElement>(
+                `[data-image-id="${imageId}"][data-move="${direction === -1 ? 'up' : 'down'}"]`,
+            );
+            const twin = list.current?.querySelector<HTMLButtonElement>(
+                `[data-image-id="${imageId}"][data-move="${direction === -1 ? 'down' : 'up'}"]`,
+            );
+
+            (pressed && !pressed.disabled ? pressed : twin)?.focus();
+        });
     }
 
     function precheck(file: File): string | null {
@@ -151,35 +179,60 @@ export function ImageManager({
 
         const order = images.map((image) => image.id);
         [order[index], order[target]] = [order[target], order[index]];
-        setBusy(true);
-        router.post(
-            url(reorder.url({ property: propertyId })),
-            { order },
-            {
-                preserveScroll: true,
-                preserveState: true,
-                onSuccess: () =>
-                    setAnnouncement(
-                        t('properties.images.moved', {
-                            position: localizeDigits(target + 1, locale),
-                        }),
-                    ),
-                onFinish: () => setBusy(false),
-            },
-        );
+        const position = localizeDigits(target + 1, locale);
+
+        // The new order shows at once; Inertia restores the old props if the
+        // request fails.
+        router
+            .optimistic<PropertyFormPageProps>((props) => ({
+                images: order.flatMap((id, place) => {
+                    const image = props.images.find((row) => row.id === id);
+
+                    return image ? [{ ...image, sort_order: place + 1 }] : [];
+                }),
+            }))
+            .post(
+                url(reorder.url({ property: propertyId })),
+                { order },
+                {
+                    preserveScroll: true,
+                    preserveState: true,
+                    onError: () =>
+                        announce(t('properties.images.reorderFailed')),
+                    onHttpException: () =>
+                        announce(t('properties.images.reorderFailed')),
+                    onNetworkError: () =>
+                        announce(t('properties.images.reorderFailed')),
+                },
+            );
+
+        announce(t('properties.images.moved', { position }));
+        refocusMove(order[target], direction);
     }
 
     function makeCover(image: PropertyImageRow): void {
-        setBusy(true);
-        router.post(
-            url(cover.url({ property: propertyId, image: image.id })),
-            {},
-            {
-                preserveScroll: true,
-                preserveState: true,
-                onFinish: () => setBusy(false),
-            },
-        );
+        router
+            .optimistic<PropertyFormPageProps>((props) => ({
+                images: props.images.map((row) => ({
+                    ...row,
+                    is_cover: row.id === image.id,
+                })),
+            }))
+            .post(
+                url(cover.url({ property: propertyId, image: image.id })),
+                {},
+                {
+                    preserveScroll: true,
+                    preserveState: true,
+                    onSuccess: () =>
+                        announce(t('properties.images.coverChanged')),
+                    onError: () => announce(t('properties.images.coverFailed')),
+                    onHttpException: () =>
+                        announce(t('properties.images.coverFailed')),
+                    onNetworkError: () =>
+                        announce(t('properties.images.coverFailed')),
+                },
+            );
     }
 
     function confirmDelete(): void {
@@ -312,7 +365,10 @@ export function ImageManager({
                     description={t('properties.images.emptyBody')}
                 />
             ) : (
-                <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <ul
+                    ref={list}
+                    className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+                >
                     {images.map((image, index) => (
                         <li
                             key={image.id}
@@ -350,7 +406,9 @@ export function ImageManager({
                                         aria-label={t(
                                             'properties.images.moveUp',
                                         )}
-                                        disabled={busy || index === 0}
+                                        disabled={index === 0}
+                                        data-image-id={image.id}
+                                        data-move="up"
                                         onClick={() => move(index, -1)}
                                     >
                                         <ArrowUp
@@ -364,9 +422,9 @@ export function ImageManager({
                                         aria-label={t(
                                             'properties.images.moveDown',
                                         )}
-                                        disabled={
-                                            busy || index === images.length - 1
-                                        }
+                                        disabled={index === images.length - 1}
+                                        data-image-id={image.id}
+                                        data-move="down"
                                         onClick={() => move(index, 1)}
                                     >
                                         <ArrowDown
@@ -377,7 +435,7 @@ export function ImageManager({
                                     <Button
                                         variant="ghost"
                                         size="sm"
-                                        disabled={busy || image.is_cover}
+                                        disabled={image.is_cover}
                                         onClick={() => makeCover(image)}
                                     >
                                         {t('properties.images.setCover')}

@@ -56,6 +56,8 @@ export type AttributeRow = {
     is_active: boolean;
     sort_order: number;
     values_count: number;
+    /** Subcategories the field is limited to; empty means the whole category. */
+    subcategory_ids: number[];
 };
 
 export type LocationLevel =

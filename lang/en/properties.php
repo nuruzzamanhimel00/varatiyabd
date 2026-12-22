@@ -25,6 +25,8 @@ return [
         'key_fields_locked' => 'These details cannot be changed while the listing is rented or unavailable: :fields. Reactivate it first.',
         'upazila_required' => 'Select an upazila before choosing an area.',
         'attribute_invalid' => 'This value is not valid.',
+        'attribute_not_applicable' => 'This detail does not apply to the chosen subcategory.',
+        'city_mismatch' => 'The selected upazila or area does not belong to the selected city.',
     ],
     'blockers' => [
         'images' => 'Add at least one photo.',

@@ -158,7 +158,7 @@ final class PropertySearch
             'area:id,upazila_id,name_bn,name_en,slug',
             'owner:id,name,phone,admin_verified_at,created_at',
             'images',
-            'attributeValues.definition',
+            'attributeValues.definition.subcategories',
         ];
 
         $visible = Property::query()->publiclyVisible()->with($relations)->find($id);

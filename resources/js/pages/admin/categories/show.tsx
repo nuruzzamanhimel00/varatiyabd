@@ -214,6 +214,22 @@ export default function CategoryShow({
                             {t('catalog.attributes.filterableBadge')}
                         </Badge>
                     ) : null}
+                    {row.subcategory_ids.length > 0 ? (
+                        <Badge tone="neutral">
+                            {t('catalog.attributes.scopeBadge', {
+                                names: subcategories
+                                    .filter((subcategory) =>
+                                        row.subcategory_ids.includes(
+                                            subcategory.id,
+                                        ),
+                                    )
+                                    .map((subcategory) =>
+                                        localizedName(subcategory, locale),
+                                    )
+                                    .join(', '),
+                            })}
+                        </Badge>
+                    ) : null}
                 </span>
             ),
         },
@@ -509,6 +525,7 @@ export default function CategoryShow({
                         ? undefined
                         : attributeDialog
                 }
+                subcategories={subcategories}
             />
 
             <ConfirmDialog

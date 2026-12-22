@@ -33,7 +33,7 @@ final class ReferenceData
             ->active()->ordered()
             ->with([
                 'subcategories' => fn ($query) => $query->active()->ordered(),
-                'attributeDefinitions' => fn ($query) => $query->active()->orderBy('sort_order'),
+                'attributeDefinitions' => fn ($query) => $query->active()->orderBy('sort_order')->with('subcategories:id'),
             ])
             ->get()
             ->map(fn (PropertyCategory $category): array => [
@@ -58,8 +58,59 @@ final class ReferenceData
                     'options' => $definition->options,
                     'is_required' => $definition->is_required,
                     'is_filterable' => $definition->is_filterable,
+                    'subcategory_ids' => $definition->subcategories->pluck('id')->map(fn ($id): int => (int) $id)->sort()->values()->all(),
                 ])->values()->all(),
             ])->values()->all());
+    }
+
+    /**
+     * Active attribute definitions that apply to a category and, when given,
+     * a subcategory. A definition without `subcategory_ids` applies to every
+     * subcategory (and to a listing without one); a scoped definition applies
+     * only to its own subcategories.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function attributesFor(int $categoryId, ?int $subcategoryId): array
+    {
+        foreach ($this->categories() as $category) {
+            if ($category['id'] !== $categoryId) {
+                continue;
+            }
+
+            return array_values(array_filter(
+                (array) $category['attributes'],
+                fn (array $definition): bool => $this->appliesTo($definition, $subcategoryId),
+            ));
+        }
+
+        return [];
+    }
+
+    /**
+     * Active definitions of the category regardless of subcategory scope.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function allAttributesOf(int $categoryId): array
+    {
+        foreach ($this->categories() as $category) {
+            if ($category['id'] === $categoryId) {
+                return array_values((array) $category['attributes']);
+            }
+        }
+
+        return [];
+    }
+
+    /**
+     * @param  array<string, mixed>  $definition
+     */
+    private function appliesTo(array $definition, ?int $subcategoryId): bool
+    {
+        $scoped = (array) ($definition['subcategory_ids'] ?? []);
+
+        return $scoped === [] || ($subcategoryId !== null && in_array($subcategoryId, $scoped, true));
     }
 
     /**

@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
@@ -71,11 +72,33 @@ class PropertyAttributeDefinition extends Model
     }
 
     /**
+     * Whether the definition applies to listings of the subcategory: true for
+     * an unscoped definition, otherwise only for its own subcategories.
+     * Loads the `subcategories` relation when it is not loaded yet.
+     */
+    public function appliesToSubcategory(?int $subcategoryId): bool
+    {
+        $scoped = $this->subcategories->modelKeys();
+
+        return $scoped === [] || ($subcategoryId !== null && in_array($subcategoryId, $scoped, true));
+    }
+
+    /**
      * @return BelongsTo<PropertyCategory, $this>
      */
     public function category(): BelongsTo
     {
         return $this->belongsTo(PropertyCategory::class, 'category_id');
+    }
+
+    /**
+     * Subcategories the definition is limited to; none means the whole category.
+     *
+     * @return BelongsToMany<PropertySubcategory, $this>
+     */
+    public function subcategories(): BelongsToMany
+    {
+        return $this->belongsToMany(PropertySubcategory::class, 'property_attribute_definition_subcategory', 'definition_id', 'subcategory_id');
     }
 
     /**
