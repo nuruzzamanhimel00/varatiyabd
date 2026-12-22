@@ -152,3 +152,38 @@ it('builds JSON-LD URLs from the configured app URL, not the request host', func
 
     expect($html)->toContain('varatiyabd.example')->not->toContain('other-host.test/properties');
 });
+
+it('renders self-referencing canonical and the hreflang pair in the details page HTML for both languages', function (string $prefix, string $lang) {
+    $property = publicListing();
+    $segment = $property->id.'-'.$property->slug;
+
+    $html = $this->get("{$prefix}/properties/{$segment}")->assertOk()->getContent();
+
+    expect($html)
+        ->toContain('<html lang="'.$lang.'"')
+        ->toContain('<link data-inertia="canonical" rel="canonical" href="'.seoAppBase()."{$prefix}/properties/{$segment}\">")
+        ->toContain('hreflang="bn" href="'.seoAppBase()."/properties/{$segment}\"")
+        ->toContain('hreflang="en" href="'.seoAppBase()."/en/properties/{$segment}\"")
+        ->toContain('hreflang="x-default" href="'.seoAppBase()."/properties/{$segment}\"")
+        ->toContain('content="index,follow"');
+})->with([['', 'bn'], ['/en', 'en']]);
+
+it('keeps the canonical on the id-slug URL for a rented listing viewed with a stale slug', function () {
+    $property = Property::factory()->rented()->withImages(1)->create();
+    $segment = $property->id.'-'.$property->slug;
+
+    $html = $this->followingRedirects()->get("/properties/{$property->id}-OLD")->assertOk()->getContent();
+
+    expect($html)
+        ->toContain('rel="canonical" href="'.seoAppBase()."/properties/{$segment}\"")
+        ->toContain('content="noindex,follow"');
+});
+
+it('gives the English list page its own canonical and the hreflang pair', function () {
+    $html = $this->get('/en/properties')->assertOk()->getContent();
+
+    expect($html)
+        ->toContain('<link data-inertia="canonical" rel="canonical" href="'.seoAppBase().'/en/properties">')
+        ->toContain('hreflang="bn" href="'.seoAppBase().'/properties"')
+        ->toContain('hreflang="en" href="'.seoAppBase().'/en/properties"');
+});

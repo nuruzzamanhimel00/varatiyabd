@@ -3,6 +3,7 @@
 use App\Models\Property;
 use App\Models\PropertyCategory;
 use App\Models\User;
+use App\Services\PropertyWorkflow;
 use App\Services\Seo\Sitemap;
 use App\Services\Seo\StaticPages;
 use Illuminate\Support\Facades\Cache;
@@ -176,11 +177,11 @@ it('returns 404 for sitemap parts when the sitemap is not split', function () {
     $this->get('/sitemap-1.xml')->assertNotFound();
 });
 
-it('caches the sitemap for 15 minutes', function () {
+it('caches the sitemap for 15 minutes as a safety net', function () {
     $first = publicListing();
     $before = seoSitemapLocs($this->get('/sitemap.xml')->getContent());
 
-    $second = publicListing();
+    $second = Property::withoutEvents(fn (): Property => publicListing());
     $cached = seoSitemapLocs($this->get('/sitemap.xml')->getContent());
 
     expect($cached)->toBe($before)
@@ -192,6 +193,114 @@ it('caches the sitemap for 15 minutes', function () {
     expect(implode("\n", seoSitemapLocs($this->get('/sitemap.xml')->getContent())))->toContain('/properties/'.$second->id.'-');
 
     Cache::flush();
+});
+
+/**
+ * @return string the sitemap body as currently served (and cached)
+ */
+function seoSitemapBody(): string
+{
+    return test()->get('/sitemap.xml')->assertOk()->getContent();
+}
+
+it('shows a newly approved listing immediately instead of after the cache expires', function () {
+    $draft = Property::factory()->pending()->withImages()->create();
+    seoSitemapBody();
+
+    expect(seoSitemapBody())->not->toContain('/properties/'.$draft->id.'-');
+
+    $draft->forceFill(['status' => 'approved'])->save();
+
+    expect(seoSitemapBody())->toContain('/properties/'.$draft->id.'-');
+});
+
+it('lists a newly created approved listing immediately', function () {
+    seoSitemapBody();
+
+    $listing = publicListing();
+
+    expect(seoSitemapBody())->toContain('/properties/'.$listing->id.'-');
+});
+
+it('drops a listing immediately when it stops being public', function (string $status) {
+    $listing = publicListing();
+
+    expect(seoSitemapBody())->toContain('/properties/'.$listing->id.'-');
+
+    $listing->forceFill(['status' => $status])->save();
+
+    expect(seoSitemapBody())->not->toContain('/properties/'.$listing->id.'-');
+})->with(['rejected', 'rented', 'expired', 'archived', 'pending']);
+
+it('drops a deleted listing immediately and shows it again when restored', function () {
+    $listing = publicListing();
+    seoSitemapBody();
+
+    $listing->delete();
+
+    expect(seoSitemapBody())->not->toContain('/properties/'.$listing->id.'-');
+
+    $listing->restore();
+
+    expect(seoSitemapBody())->toContain('/properties/'.$listing->id.'-');
+});
+
+it('drops a force deleted listing immediately', function () {
+    $listing = publicListing();
+    seoSitemapBody();
+
+    $listing->forceDelete();
+
+    expect(seoSitemapBody())->not->toContain('/properties/'.$listing->id.'-');
+});
+
+it('follows the owner account status', function () {
+    $listing = publicListing();
+    seoSitemapBody();
+
+    $listing->owner->forceFill(['status' => 'suspended'])->save();
+
+    expect(seoSitemapBody())->not->toContain('/properties/'.$listing->id.'-');
+
+    $listing->owner->forceFill(['status' => 'approved'])->save();
+
+    expect(seoSitemapBody())->toContain('/properties/'.$listing->id.'-');
+});
+
+it('picks up a slug change of an approved listing immediately', function () {
+    $listing = publicListing();
+    seoSitemapBody();
+
+    $listing->forceFill(['slug' => 'brand-new-slug'])->save();
+
+    expect(seoSitemapBody())->toContain('/properties/'.$listing->id.'-brand-new-slug');
+});
+
+it('keeps the cache when a non-public listing changes', function () {
+    publicListing();
+    $draft = Property::factory()->draft()->create();
+    $before = seoSitemapBody();
+    $key = Cache::get('seo:sitemap:version', '0');
+
+    $draft->forceFill(['title' => 'Edited draft'])->save();
+    Property::factory()->draft()->create();
+
+    expect(Cache::get('seo:sitemap:version', '0'))->toBe($key)
+        ->and(seoSitemapBody())->toBe($before);
+});
+
+it('refreshes through the workflow approval path', function () {
+    $admin = User::factory()->approved()->admin()->create();
+    $listing = Property::factory()->pending()->withImages()->create();
+    seoSitemapBody();
+
+    app(PropertyWorkflow::class)->approve($listing, $admin);
+
+    expect(seoSitemapBody())->toContain('/properties/'.$listing->id.'-');
+
+    app(PropertyWorkflow::class)->markRented($listing, $admin);
+
+    expect(seoSitemapBody())->not->toContain('/properties/'.$listing->id.'-');
 });
 
 it('uses a constant number of queries per sitemap regardless of listing count', function () {

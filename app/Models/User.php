@@ -6,12 +6,14 @@ use App\Enums\UserRole;
 use App\Enums\UserStatus;
 use App\Notifications\AccountResetPassword;
 use App\Notifications\AccountVerifyEmail;
+use App\Observers\UserSitemapObserver;
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -41,6 +43,7 @@ use Illuminate\Support\Facades\DB;
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
  */
+#[ObservedBy([UserSitemapObserver::class])]
 #[Fillable(['name', 'email', 'password', 'phone', 'locale', 'bio', 'address', 'avatar_path'])]
 #[Hidden(['password', 'remember_token', 'status_reason', 'approved_by'])]
 class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail

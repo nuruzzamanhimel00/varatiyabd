@@ -6,9 +6,11 @@ use App\Enums\Furnishing;
 use App\Enums\PropertyStatus;
 use App\Enums\TenantType;
 use App\Enums\UserStatus;
+use App\Observers\PropertySitemapObserver;
 use Carbon\CarbonImmutable;
 use Database\Factories\PropertyFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -69,6 +71,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property CarbonImmutable|null $updated_at
  * @property CarbonImmutable|null $deleted_at
  */
+#[ObservedBy([PropertySitemapObserver::class])]
 #[Fillable([
     'category_id',
     'subcategory_id',
