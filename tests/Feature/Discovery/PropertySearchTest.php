@@ -332,3 +332,17 @@ it('keeps the map endpoint free of N+1 queries too', function () {
 
     expect($withNine)->toBe($withOne);
 });
+
+it('escapes LIKE wildcards with a portable character so MySQL accepts the SQL', function () {
+    $literal = publicListing(['title' => '100% bright!']);
+    publicListing(['title' => '100x bright']);
+
+    expect(ids(['q' => '100%']))->toBe([$literal->id])
+        ->and(ids(['q' => 'bright!']))->toBe([$literal->id]);
+
+    DB::enableQueryLog();
+    ids(['q' => 'mirpur']);
+    $sql = collect(DB::getQueryLog())->pluck('query')->implode("\n");
+
+    expect($sql)->toContain("ESCAPE '!'")->not->toContain("ESCAPE '\\'");
+});

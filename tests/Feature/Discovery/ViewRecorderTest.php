@@ -65,12 +65,12 @@ it('dedupes views per session and listing within 30 minutes', function () {
         ->and($property->fresh()->views_count)->toBe(2);
 });
 
-it('counts a different session separately', function () {
+it('counts a different visitor separately', function () {
     $property = publicListing();
 
     viewPage($property);
     $this->flushSession();
-    viewPage($property);
+    viewPage($property, ['User-Agent' => 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0) AppleWebKit/605.1.15 Safari/604.1']);
 
     expect(PropertyView::query()->count())->toBe(2);
 });
@@ -116,4 +116,15 @@ it('never breaks the page when recording fails', function () {
     viewPage($property);
 
     expect($property->fresh()->views_count)->toBe(0);
+});
+
+it('does not count cookie-less repeat requests from the same visitor', function () {
+    $property = publicListing();
+
+    foreach (range(1, 3) as $ignored) {
+        $this->flushSession();
+        viewPage($property);
+    }
+
+    expect(PropertyView::query()->where('property_id', $property->id)->count())->toBe(1);
 });

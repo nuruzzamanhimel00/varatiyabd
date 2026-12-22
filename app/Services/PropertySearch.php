@@ -200,11 +200,11 @@ final class PropertySearch
         $terms = array_slice(preg_split('/\s+/u', $keyword, -1, PREG_SPLIT_NO_EMPTY) ?: [], 0, 5);
 
         foreach ($terms as $term) {
-            $pattern = '%'.str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $term).'%';
+            $pattern = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $term).'%';
 
             $query->where(function (Builder $query) use ($pattern): void {
                 foreach (['properties.title', 'properties.full_address', 'properties.road_address'] as $column) {
-                    $query->orWhereRaw("{$column} LIKE ? ESCAPE '\\'", [$pattern]);
+                    $query->orWhereRaw("{$column} LIKE ? ESCAPE '!'", [$pattern]);
                 }
 
                 $query->orWhereIn('properties.area_id', $this->locationIdsLike(Area::query(), $pattern))
@@ -223,8 +223,8 @@ final class PropertySearch
     private function locationIdsLike(Builder $query, string $pattern): Builder
     {
         return $query->select('id')->where(function (Builder $query) use ($pattern): void {
-            $query->whereRaw("name_en LIKE ? ESCAPE '\\'", [$pattern])
-                ->orWhereRaw("name_bn LIKE ? ESCAPE '\\'", [$pattern]);
+            $query->whereRaw("name_en LIKE ? ESCAPE '!'", [$pattern])
+                ->orWhereRaw("name_bn LIKE ? ESCAPE '!'", [$pattern]);
         });
     }
 

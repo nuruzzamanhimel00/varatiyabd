@@ -34,7 +34,7 @@ class PropertyShowController extends Controller
         abort_if($listing === null, 404);
 
         if (! PropertyUrl::isCanonical($property, $listing)) {
-            return redirect()->to(PropertyUrl::url($listing, false), 301);
+            return redirect()->to(PropertyUrl::url($listing, false).($request->getQueryString() ? '?'.$request->getQueryString() : ''), 301);
         }
 
         if ($listing->status->isPubliclyVisible()) {

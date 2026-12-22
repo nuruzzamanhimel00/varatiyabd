@@ -6,6 +6,7 @@ use App\Models\Property;
 use App\Models\PropertyView;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -37,6 +38,13 @@ final class PropertyViewRecorder
             $lastViewed = $session->get($key);
 
             if (is_int($lastViewed) && $lastViewed > now()->subMinutes(self::WINDOW_MINUTES)->getTimestamp()) {
+                return false;
+            }
+
+            $visitorKey = "discovery.viewed.{$property->id}.{$this->visitorHash($request)}";
+
+            // Cookie-less scripts get a fresh session per request, so also dedupe on the visitor hash.
+            if (! Cache::add($visitorKey, true, now()->addMinutes(self::WINDOW_MINUTES))) {
                 return false;
             }
 

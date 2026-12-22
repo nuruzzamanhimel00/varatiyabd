@@ -156,3 +156,11 @@ it('renders a rented listing through the show page component', function () {
         ->assertOk()
         ->assertInertia(fn ($page) => $page->component('public/properties/show')->where('property.is_rented', true));
 });
+
+it('keeps the query string when redirecting to the canonical URL', function () {
+    $property = publicListing();
+
+    $this->get("/properties/{$property->id}?utm_source=x")
+        ->assertStatus(301)
+        ->assertRedirect("/properties/{$property->id}-{$property->slug}?utm_source=x");
+});
