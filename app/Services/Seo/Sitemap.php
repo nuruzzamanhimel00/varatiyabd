@@ -12,7 +12,6 @@ use App\Support\Locale;
 use App\Support\PropertyUrl;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use XMLWriter;
@@ -33,11 +32,14 @@ final class Sitemap
 
     public const CACHE_SECONDS = 900;
 
-    private const LANDING_KINDS = [
-        'division' => [Division::class, 'division_id'],
-        'district' => [District::class, 'district_id'],
-        'upazila' => [Upazila::class, 'upazila_id'],
-        'area' => [Area::class, 'area_id'],
+    /**
+     * Landing kind => the `properties` column that points at that place.
+     */
+    private const LANDING_COLUMNS = [
+        'division' => 'division_id',
+        'district' => 'district_id',
+        'upazila' => 'upazila_id',
+        'area' => 'area_id',
     ];
 
     public function __construct(private readonly int $maxUrls = self::DEFAULT_MAX_URLS) {}
@@ -176,7 +178,7 @@ final class Sitemap
             ];
         }
 
-        foreach (self::LANDING_KINDS as $kind => [$model, $column]) {
+        foreach (self::LANDING_COLUMNS as $kind => $column) {
             $dates = Property::query()->publiclyVisible()
                 ->whereNotNull("properties.{$column}")
                 ->groupBy("properties.{$column}")
@@ -187,35 +189,43 @@ final class Sitemap
                 continue;
             }
 
-            /** @var Model $instance */
-            $instance = new $model;
-            $seen = [];
+            // Landing pages are keyed by slug, so places sharing one slug are a single URL.
+            /** @var array<string, CarbonInterface|null> $latestBySlug */
+            $latestBySlug = [];
 
-            foreach ($instance->newQuery()->whereIn('id', $dates->keys()->all())->where('is_active', true)->orderBy('id')->get(['id', 'slug']) as $place) {
+            foreach ($this->placeQuery($kind)->whereIn('id', $dates->keys()->all())->where('is_active', true)->orderBy('id')->get(['id', 'slug']) as $place) {
                 $slug = (string) $place->getAttribute('slug');
                 $lastmod = $this->parseDate($dates[$place->getKey()] ?? null);
+                $current = $latestBySlug[$slug] ?? null;
 
-                // Landing pages are keyed by slug, so places sharing one are a single URL.
-                if (isset($seen[$slug])) {
-                    $current = $entries[$seen[$slug]]['lastmod'];
-
-                    if ($lastmod !== null && ($current === null || $lastmod->greaterThan($current))) {
-                        $entries[$seen[$slug]]['lastmod'] = $lastmod;
-                    }
-
-                    continue;
+                if (! array_key_exists($slug, $latestBySlug) || ($lastmod !== null && ($current === null || $lastmod->greaterThan($current)))) {
+                    $latestBySlug[$slug] = $lastmod;
                 }
+            }
 
-                $seen[$slug] = count($entries);
+            foreach ($latestBySlug as $slug => $lastmod) {
                 $entries[] = [
                     'route' => 'locations.show',
-                    'parameters' => ['kind' => $kind, 'slug' => $slug],
+                    'parameters' => ['kind' => $kind, 'slug' => (string) $slug],
                     'lastmod' => $lastmod,
                 ];
             }
         }
 
         return $entries;
+    }
+
+    /**
+     * @return Builder<Division>|Builder<District>|Builder<Upazila>|Builder<Area>
+     */
+    private function placeQuery(string $kind): Builder
+    {
+        return match ($kind) {
+            'division' => Division::query(),
+            'district' => District::query(),
+            'upazila' => Upazila::query(),
+            default => Area::query(),
+        };
     }
 
     /**

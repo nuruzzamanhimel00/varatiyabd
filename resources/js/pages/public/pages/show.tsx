@@ -182,7 +182,13 @@ export default function StaticPage({
     );
 }
 
-function List({ items, ordered = false }: { items: string[]; ordered?: boolean }) {
+function List({
+    items,
+    ordered = false,
+}: {
+    items: string[];
+    ordered?: boolean;
+}) {
     const Tag = ordered ? 'ol' : 'ul';
 
     return (
