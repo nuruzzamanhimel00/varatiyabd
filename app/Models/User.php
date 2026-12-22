@@ -4,8 +4,11 @@ namespace App\Models;
 
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
+use App\Notifications\AccountResetPassword;
+use App\Notifications\AccountVerifyEmail;
 use Carbon\CarbonImmutable;
 use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Contracts\Translation\HasLocalePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -15,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @property int $id
@@ -39,7 +43,7 @@ use Illuminate\Notifications\Notifiable;
  */
 #[Fillable(['name', 'email', 'password', 'phone', 'locale', 'bio', 'address', 'avatar_path'])]
 #[Hidden(['password', 'remember_token', 'status_reason', 'approved_by'])]
-class User extends Authenticatable implements HasLocalePreference
+class User extends Authenticatable implements HasLocalePreference, MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
@@ -138,6 +142,67 @@ class User extends Authenticatable implements HasLocalePreference
     public function isAdminVerified(): bool
     {
         return $this->admin_verified_at !== null;
+    }
+
+    /**
+     * Normalise a Bangladeshi mobile number to the stored `01XXXXXXXXX` form.
+     * Accepts `+8801…`, `8801…`, spaces, dashes and Bangla digits; returns
+     * null when the value is not a valid BD mobile number.
+     */
+    public static function normalizePhone(?string $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $digits = strtr(trim($value), ['০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4', '৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9']);
+        $digits = (string) preg_replace('/[\s\-()]/', '', $digits);
+        $digits = (string) preg_replace('/^(\+?880)/', '0', $digits);
+
+        return preg_match('/^01[3-9]\d{8}$/', $digits) === 1 ? $digits : null;
+    }
+
+    /**
+     * Named route a user should land on right after signing in or verifying.
+     * Only approved accounts reach the app; everyone else sees the status screen.
+     */
+    public function landingRouteName(): string
+    {
+        return $this->isApproved() ? 'dashboard' : 'account.status';
+    }
+
+    /**
+     * End every other browser session of this user (database session driver
+     * only), e.g. after a password change. The current session is kept.
+     */
+    public function forgetOtherSessions(?string $currentSessionId = null): void
+    {
+        if (config('session.driver') !== 'database') {
+            return;
+        }
+
+        DB::table(config('session.table', 'sessions'))
+            ->where('user_id', $this->getKey())
+            ->when($currentSessionId !== null, fn ($query) => $query->where('id', '!=', $currentSessionId))
+            ->delete();
+    }
+
+    /**
+     * Send the (queued, locale-aware) email verification message.
+     */
+    public function sendEmailVerificationNotification(): void
+    {
+        $this->notify(new AccountVerifyEmail);
+    }
+
+    /**
+     * Send the (queued, locale-aware) password reset message.
+     *
+     * @param  string  $token
+     */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new AccountResetPassword($token));
     }
 
     /**

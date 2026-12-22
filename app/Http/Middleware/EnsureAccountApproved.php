@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * Guests pass through untouched (pair with `auth`). Any non-approved account
  * is sent to the status screen at `/account/status`, which must NOT use this
- * middleware.
+ * middleware. That screen signs blocked accounts out. JSON callers get a 403.
  */
 class EnsureAccountApproved
 {
@@ -20,9 +20,20 @@ class EnsureAccountApproved
     {
         $user = $request->user();
 
-        if ($user !== null && ! $user->status->canAccess()) {
+        if ($user === null) {
+            return $next($request);
+        }
+
+        if (! $user->status->canAccess()) {
+            if ($request->expectsJson() && ! $request->header('X-Inertia')) {
+                return response()->json(['message' => 'Account not approved.'], 403);
+            }
+
             return redirect(Locale::path('/account/status'));
         }
+
+        // One roles query shared with the role gate and the Inertia shared props.
+        $user->loadMissing('roles');
 
         return $next($request);
     }
