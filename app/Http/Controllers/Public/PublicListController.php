@@ -39,8 +39,7 @@ abstract class PublicListController extends Controller
         ?array $landing = null,
         array $locked = [],
     ): Response {
-        $properties = $this->search->paginate($filters)
-            ->through(fn ($property): array => PropertyCardResource::make($property)->resolve($request));
+        $properties = PropertyCardResource::paginated($request, $this->search->paginate($filters));
 
         $page = $properties->currentPage();
         $thin = $properties->total() === 0;

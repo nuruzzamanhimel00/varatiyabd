@@ -27,7 +27,7 @@ it('returns markers inside the radius, nearest first, with a card shaped payload
 
     expect(array_keys($marker))->toEqualCanonicalizing([
         'id', 'slug', 'title', 'cover_url', 'monthly_rent', 'category_name', 'location_label',
-        'bedrooms', 'bathrooms', 'size_sqft', 'is_verified_owner', 'distance_km', 'latitude', 'longitude',
+        'bedrooms', 'bathrooms', 'size_sqft', 'is_verified_owner', 'favourited', 'distance_km', 'latitude', 'longitude',
     ])
         ->and($marker['slug'])->toBe("{$gulshan->id}-{$gulshan->slug}")
         ->and($marker['distance_km'])->toEqual(0)

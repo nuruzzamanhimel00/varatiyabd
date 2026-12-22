@@ -1,0 +1,148 @@
+<?php
+
+use App\Enums\UserStatus;
+use App\Models\Property;
+use App\Models\User;
+use App\Notifications\AccountStatusNotification;
+use App\Notifications\BaseAppNotification;
+use App\Notifications\InquiryReceived;
+use App\Notifications\PropertyApprovedNotification;
+use App\Notifications\PropertyChangesRequestedNotification;
+use App\Notifications\PropertyExpiredNotification;
+use App\Notifications\PropertyRejectedNotification;
+use App\Notifications\ReportDismissed;
+use App\Notifications\ReportResolved;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+
+beforeEach(function (): void {
+    $this->withoutVite();
+});
+
+/**
+ * One instance of every in-app notification, with who receives it and the
+ * page it must open for that person.
+ *
+ * @return array<string, array{notification: BaseAppNotification, recipient: User, expect: ?string}>
+ */
+function integrationNotifications(): array
+{
+    $seller = User::factory()->approved()->seller()->create();
+    $approvedListing = Property::factory()->approved()->create(['user_id' => $seller->id]);
+    $rejectedListing = Property::factory()->rejected()->create(['user_id' => $seller->id]);
+
+    $cases = [
+        InquiryReceived::class => [new InquiryReceived('Karim', 'Flat in Uttara'), $seller, '/my-inquiries?tab=received'],
+        PropertyApprovedNotification::class => [new PropertyApprovedNotification($approvedListing->id, $approvedListing->title), $seller, "/properties/{$approvedListing->id}"],
+        PropertyRejectedNotification::class => [new PropertyRejectedNotification($rejectedListing->id, $rejectedListing->title, 'Blurry photos'), $seller, "/my-properties/{$rejectedListing->id}/edit"],
+        PropertyChangesRequestedNotification::class => [new PropertyChangesRequestedNotification($rejectedListing->id, $rejectedListing->title, 'Add a floor plan'), $seller, "/my-properties/{$rejectedListing->id}/edit"],
+        PropertyExpiredNotification::class => [new PropertyExpiredNotification($approvedListing->id, $approvedListing->title), $seller, '/my-properties?status=expired'],
+        ReportResolved::class => [new ReportResolved('Flat in Uttara'), $seller, null],
+        ReportDismissed::class => [new ReportDismissed('Flat in Uttara'), $seller, null],
+    ];
+
+    $events = [
+        'approved' => ['approved', '/dashboard'],
+        'reactivated' => ['approved', '/dashboard'],
+        'rejected' => ['rejected', '/account/status'],
+        'suspended' => ['suspended', '/account/status'],
+        'blocked' => ['blocked', '/account/status'],
+    ];
+
+    foreach ($events as $event => [$state, $url]) {
+        $cases[AccountStatusNotification::class.":{$event}"] = [
+            new AccountStatusNotification($event, 'Reason'),
+            User::factory()->{$state}()->create(),
+            $url,
+        ];
+    }
+
+    return array_map(
+        fn (array $case): array => ['notification' => $case[0], 'recipient' => $case[1], 'expect' => $case[2]],
+        $cases,
+    );
+}
+
+/**
+ * @return array<int, class-string<BaseAppNotification>>
+ */
+function integrationNotificationClasses(): array
+{
+    $classes = [];
+
+    foreach (glob(app_path('Notifications/*.php')) ?: [] as $file) {
+        $class = 'App\\Notifications\\'.basename($file, '.php');
+        $reflection = new ReflectionClass($class);
+
+        if (! $reflection->isAbstract() && $reflection->isSubclassOf(BaseAppNotification::class)) {
+            $classes[] = $class;
+        }
+    }
+
+    return $classes;
+}
+
+function integrationMatchesRoute(string $path): bool
+{
+    try {
+        app('router')->getRoutes()->match(Request::create($path));
+
+        return true;
+    } catch (NotFoundHttpException) {
+        return false;
+    }
+}
+
+it('covers every in-app notification class in this test', function (): void {
+    $covered = array_map(fn (string $key): string => explode(':', $key)[0], array_keys(integrationNotifications()));
+
+    expect($covered)->toContain(...integrationNotificationClasses());
+});
+
+it('produces a url that matches a registered route, in both languages', function (): void {
+    foreach (integrationNotifications() as $name => $case) {
+        $data = $case['notification']->toArray($case['recipient']);
+
+        expect($data['url'])->toBe($case['expect'], $name);
+
+        if ($data['url'] === null) {
+            continue;
+        }
+
+        $path = (string) parse_url($data['url'], PHP_URL_PATH);
+
+        expect(integrationMatchesRoute($path))->toBeTrue("{$name}: {$data['url']} matches no route");
+        expect(integrationMatchesRoute('/en'.$path))->toBeTrue("{$name}: /en{$data['url']} matches no route");
+    }
+});
+
+it('opens a real page for the recipient', function (): void {
+    foreach (integrationNotifications() as $name => $case) {
+        $url = $case['notification']->toArray($case['recipient'])['url'];
+
+        if ($url === null) {
+            continue;
+        }
+
+        $response = $this->actingAs($case['recipient'])->get($url);
+        $status = $response->getStatusCode();
+
+        if ($case['recipient']->status === UserStatus::Blocked) {
+            // Blocked accounts are signed out by the status screen by design.
+            expect($response->headers->get('Location'))->toContain('/login');
+
+            continue;
+        }
+
+        expect($status)->toBeIn([200, 301], "{$name}: GET {$url} answered {$status}");
+    }
+});
+
+it('links an approved-listing notification to a page that finally resolves to the listing', function (): void {
+    $seller = User::factory()->approved()->seller()->create();
+    $property = Property::factory()->approved()->create(['user_id' => $seller->id]);
+    $url = (new PropertyApprovedNotification($property->id, $property->title))->toArray($seller)['url'];
+
+    $this->actingAs($seller)->get((string) $url)
+        ->assertRedirect("/properties/{$property->id}-{$property->slug}");
+});

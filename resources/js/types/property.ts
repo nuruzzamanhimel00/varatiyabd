@@ -12,4 +12,6 @@ export type PropertyCardData = {
     is_verified_owner: boolean;
     distance_km?: number | null;
     status?: string;
+    /** Whether the signed-in viewer saved this listing (false for guests). */
+    favourited?: boolean;
 };

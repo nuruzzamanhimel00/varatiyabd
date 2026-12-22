@@ -9,6 +9,7 @@ use App\Http\Controllers\Engagement\Concerns\PresentsProperties;
 use App\Http\Requests\Engagement\IndexInquiriesRequest;
 use App\Http\Requests\Engagement\StoreInquiryRequest;
 use App\Http\Requests\Engagement\UpdateInquiryRequest;
+use App\Http\Resources\Public\Localized;
 use App\Models\Inquiry;
 use App\Models\Property;
 use App\Models\User;
@@ -160,7 +161,7 @@ class InquiryController extends Controller
                 'id' => $property->getKey(),
                 'title' => $property->title,
                 'slug' => $available ? $property->slug : null,
-                'thumb_url' => $this->thumbUrl($property->coverImage?->thumb_path),
+                'thumb_url' => Localized::fileUrl($property->coverImage?->thumb_path),
                 'available' => $available,
             ],
         ];

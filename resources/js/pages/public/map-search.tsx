@@ -20,6 +20,8 @@ import { useIsClient } from '@/components/discovery/useIsClient';
 import { useMapResults } from '@/components/discovery/useMapResults';
 import type { MapBounds } from '@/components/map/PropertiesMap';
 import { UserLocationControl } from '@/components/map/UserLocationControl';
+import { FavouriteSyncProvider } from '@/components/engagement/favouriteSync';
+import { PropertyCardFavourite } from '@/components/engagement/PropertyCardFavourite';
 import { PropertyCard } from '@/components/property/PropertyCard';
 import { PropertyCardSkeleton } from '@/components/property/PropertyCardSkeleton';
 import { Alert, Button, Dialog, EmptyState, Skeleton } from '@/components/ui';
@@ -428,22 +430,27 @@ export default function MapSearch({
                                     }
                                     onBlur={() => setHighlightedId(null)}
                                     actions={
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                select(property.id, true)
-                                            }
-                                            aria-label={t(
-                                                'discovery.map.showOnMap',
-                                                { title: property.title },
-                                            )}
-                                            className="inline-flex size-11 items-center justify-center rounded-full bg-surface/95 text-brand-700 shadow-card hover:bg-surface"
-                                        >
-                                            <MapPin
-                                                aria-hidden="true"
-                                                className="size-5"
+                                        <div className="flex items-center gap-2">
+                                            <PropertyCardFavourite
+                                                property={property}
                                             />
-                                        </button>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    select(property.id, true)
+                                                }
+                                                aria-label={t(
+                                                    'discovery.map.showOnMap',
+                                                    { title: property.title },
+                                                )}
+                                                className="inline-flex size-11 items-center justify-center rounded-full bg-surface/95 text-brand-700 shadow-card hover:bg-surface"
+                                            >
+                                                <MapPin
+                                                    aria-hidden="true"
+                                                    className="size-5"
+                                                />
+                                            </button>
+                                        </div>
                                     }
                                 />
                             </li>
@@ -466,7 +473,7 @@ export default function MapSearch({
     );
 
     return (
-        <>
+        <FavouriteSyncProvider>
             <Seo seo={seo} />
 
             <div className="flex flex-col lg:h-[calc(100dvh-4rem)]">
@@ -652,7 +659,7 @@ export default function MapSearch({
                     onClear={clearFilters}
                 />
             </Dialog>
-        </>
+        </FavouriteSyncProvider>
     );
 }
 

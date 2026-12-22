@@ -18,6 +18,7 @@ import type {
 } from '@/components/discovery/filterParams';
 import { Seo } from '@/components/discovery/Seo';
 import { useNavigationState } from '@/components/discovery/useNavigationState';
+import { PropertyCardFavourite } from '@/components/engagement/PropertyCardFavourite';
 import { PropertyCard } from '@/components/property/PropertyCard';
 import { PropertyCardSkeleton } from '@/components/property/PropertyCardSkeleton';
 import {
@@ -338,6 +339,11 @@ export default function PropertiesIndex({
                                         <PropertyCard
                                             property={property}
                                             priority={index < 3}
+                                            actions={
+                                                <PropertyCardFavourite
+                                                    property={property}
+                                                />
+                                            }
                                         />
                                     </li>
                                 ))}

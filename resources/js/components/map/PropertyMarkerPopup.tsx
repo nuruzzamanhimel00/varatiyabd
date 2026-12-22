@@ -1,5 +1,6 @@
 import { ImageOff, MapPin, Navigation } from 'lucide-react';
 import { AppLink } from '@/components/AppLink';
+import { PropertyCardFavourite } from '@/components/engagement/PropertyCardFavourite';
 import { useLocale } from '@/hooks/useLocale';
 import { useT } from '@/hooks/useT';
 import { formatDistance, formatTaka } from '@/lib/format';
@@ -12,7 +13,7 @@ export type PropertyMarkerPopupProps = {
 
 /**
  * Preview card inside a map popup (SRS 7.5): image, title, rent, category,
- * location, distance and a "View details" link. Rendered inside Leaflet's
+ * location, distance, a favourite heart and a "View details" link. Rendered inside Leaflet's
  * popup via a React portal, so Inertia links and translations work as usual.
  */
 export function PropertyMarkerPopup({ property }: PropertyMarkerPopupProps) {
@@ -21,7 +22,7 @@ export function PropertyMarkerPopup({ property }: PropertyMarkerPopupProps) {
 
     return (
         <div className="w-60 space-y-2 text-left">
-            <div className="aspect-[4/3] overflow-hidden rounded-control bg-surface-sunken">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-control bg-surface-sunken">
                 {property.cover_url ? (
                     <img
                         src={property.cover_url}
@@ -37,6 +38,9 @@ export function PropertyMarkerPopup({ property }: PropertyMarkerPopupProps) {
                         <span className="text-sm">{t('property.noPhoto')}</span>
                     </div>
                 )}
+                <div className="absolute top-2 right-2">
+                    <PropertyCardFavourite property={property} />
+                </div>
             </div>
             <p className="text-sm text-ink-muted">{property.category_name}</p>
             <p className="line-clamp-2 text-base leading-6 font-semibold text-ink">

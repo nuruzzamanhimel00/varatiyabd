@@ -127,6 +127,19 @@ export type OtherReport = {
     created_at: string | null;
 };
 
+/**
+ * The `engagement` prop of the details page. Never carries a phone number,
+ * email or the owner's id: `is_owner` is decided on the server.
+ */
+export type ListingEngagementData = {
+    is_owner: boolean;
+    /** The signed-in viewer already saved this listing. */
+    favourited: boolean;
+    /** False for rented listings: contact, save and report are closed. */
+    can_engage: boolean;
+    contact_types: InquiryContactType[];
+};
+
 /** JSON returned by `inquiries.store`. `number` exists only for call/whatsapp. */
 export type ContactRevealResponse = {
     inquiry_id: number;
