@@ -5,13 +5,10 @@ namespace App\Http\Controllers\Dashboard;
 use App\Enums\InquiryStatus;
 use App\Enums\PropertyStatus;
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\Engagement\Concerns\PresentsProperties;
-use App\Models\Area;
-use App\Models\District;
+use App\Http\Resources\Public\PropertyCardResource;
 use App\Models\Favourite;
 use App\Models\Inquiry;
 use App\Models\Property;
-use App\Models\Upazila;
 use App\Models\User;
 use App\Services\SellerStats;
 use Illuminate\Database\Eloquent\Builder;
@@ -27,8 +24,6 @@ use Inertia\Response;
  */
 class DashboardController extends Controller
 {
-    use PresentsProperties;
-
     public const RECENT_INQUIRIES = 5;
 
     public const ATTENTION_LIMIT = 10;
@@ -184,7 +179,7 @@ class DashboardController extends Controller
             ->map(fn (int $id): ?Property => $visible->get($id))
             ->filter()
             ->take(self::SAVED_PREVIEW)
-            ->map(fn (Property $property): array => $this->card($property))
+            ->map(fn (Property $property): array => PropertyCardResource::make($property)->favourited()->resolve(request()))
             ->values()
             ->all();
 
@@ -219,32 +214,6 @@ class DashboardController extends Controller
             'property_title' => $inquiry->property->title,
             'message' => $inquiry->message === null ? null : str($inquiry->message)->limit(100)->toString(),
             'created_at' => $inquiry->created_at?->toIso8601String(),
-        ];
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function card(Property $property): array
-    {
-        $location = collect([$property->area, $property->upazila, $property->district])
-            ->map(fn (Area|District|Upazila|null $row): ?string => $this->localizedName($row))
-            ->filter()
-            ->unique()
-            ->implode(', ');
-
-        return [
-            'id' => $property->getKey(),
-            'slug' => $property->slug,
-            'title' => $property->title,
-            'cover_url' => $this->thumbUrl($property->coverImage?->thumb_path),
-            'monthly_rent' => $property->monthly_rent,
-            'category_name' => $this->localizedName($property->category) ?? '',
-            'location_label' => $location,
-            'bedrooms' => $property->bedrooms,
-            'bathrooms' => $property->bathrooms,
-            'size_sqft' => $property->size_sqft,
-            'is_verified_owner' => $property->owner->isAdminVerified(),
         ];
     }
 }
