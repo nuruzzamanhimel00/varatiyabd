@@ -104,7 +104,7 @@ export function LocationPicker({
     const point: LatLngTuple | null =
         latitude !== null && longitude !== null ? [latitude, longitude] : null;
 
-    function place(lat: number, lng: number): void {
+    function place(lat: number, lng: number, keepTyped = false): void {
         if (!inside(bounds, lat, lng)) {
             setOutside(true);
 
@@ -112,7 +112,11 @@ export function LocationPicker({
         }
 
         setOutside(false);
-        setTyped(null);
+
+        if (!keepTyped) {
+            setTyped(null);
+        }
+
         onChange(round(lat), round(lng));
     }
 
@@ -158,7 +162,7 @@ export function LocationPicker({
             Number.isFinite(lat) &&
             Number.isFinite(lng)
         ) {
-            place(lat, lng);
+            place(lat, lng, true);
         }
     }
 
@@ -240,6 +244,7 @@ export function LocationPicker({
                         inputMode="decimal"
                         autoComplete="off"
                         disabled={disabled}
+                        onBlur={() => setTyped(null)}
                         value={
                             typed?.lat ??
                             (latitude === null ? '' : String(latitude))
@@ -266,6 +271,7 @@ export function LocationPicker({
                         inputMode="decimal"
                         autoComplete="off"
                         disabled={disabled}
+                        onBlur={() => setTyped(null)}
                         value={
                             typed?.lng ??
                             (longitude === null ? '' : String(longitude))

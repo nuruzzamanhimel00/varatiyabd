@@ -80,7 +80,7 @@ it('approves a pending listing and notifies the owner', function (): void {
 
 it('cannot approve a listing without images or with an unapproved owner', function (): void {
     $noImages = PropertyFixtures::listing($this->owner, 'pending');
-    $this->actingAs($this->admin)->post("/admin/properties/{$noImages->id}/approve")->assertSessionHasErrors('approval.images');
+    $this->actingAs($this->admin)->post("/admin/properties/{$noImages->id}/approve")->assertSessionHasErrors('blockers.images');
     expect($noImages->fresh()->status)->toBe(PropertyStatus::Pending);
 
     $this->owner->forceFill(['status' => 'suspended'])->save();

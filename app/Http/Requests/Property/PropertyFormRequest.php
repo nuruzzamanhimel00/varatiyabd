@@ -51,7 +51,7 @@ abstract class PropertyFormRequest extends FormRequest
                 continue;
             }
 
-            $value = strtr($value, ['০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4', '৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9']);
+            $value = self::latinDigits($value);
 
             if (in_array($field, self::MONEY_FIELDS, true)) {
                 $value = str_replace(',', '', $value);
@@ -65,7 +65,26 @@ abstract class PropertyFormRequest extends FormRequest
             $merge[$field] = trim($value);
         }
 
+        $attributes = $this->input('attributes');
+
+        if (is_array($attributes)) {
+            foreach ($this->attributeDefinitions() as $definition) {
+                $value = $attributes[$definition['id']] ?? null;
+
+                if (in_array($definition['type'], ['number', 'integer'], true) && is_string($value)) {
+                    $attributes[$definition['id']] = trim(str_replace(',', '', self::latinDigits($value)));
+                }
+            }
+
+            $merge['attributes'] = $attributes;
+        }
+
         $this->merge($merge);
+    }
+
+    private static function latinDigits(string $value): string
+    {
+        return strtr($value, ['০' => '0', '১' => '1', '২' => '2', '৩' => '3', '৪' => '4', '৫' => '5', '৬' => '6', '৭' => '7', '৮' => '8', '৯' => '9']);
     }
 
     /**
@@ -92,11 +111,11 @@ abstract class PropertyFormRequest extends FormRequest
             'other_charges' => $money,
             'rent_type' => ['nullable', Rule::in(['monthly'])],
             'available_from' => ['nullable', 'date'],
-            'division_id' => ['required', 'integer', 'exists:divisions,id'],
-            'district_id' => ['required', 'integer', Rule::exists('districts', 'id')->where('division_id', $this->input('division_id'))],
-            'city_id' => ['nullable', 'integer', Rule::exists('cities', 'id')->where('district_id', $this->input('district_id'))],
-            'upazila_id' => ['nullable', 'integer', Rule::exists('upazilas', 'id')->where('district_id', $this->input('district_id'))],
-            'area_id' => ['nullable', 'integer', Rule::exists('areas', 'id')->where('upazila_id', $this->input('upazila_id'))],
+            'division_id' => ['required', 'integer', Rule::exists('divisions', 'id')->where('is_active', true)],
+            'district_id' => ['required', 'integer', Rule::exists('districts', 'id')->where('division_id', $this->input('division_id'))->where('is_active', true)],
+            'city_id' => ['nullable', 'integer', Rule::exists('cities', 'id')->where('district_id', $this->input('district_id'))->where('is_active', true)],
+            'upazila_id' => ['nullable', 'integer', Rule::exists('upazilas', 'id')->where('district_id', $this->input('district_id'))->where('is_active', true)],
+            'area_id' => ['nullable', 'integer', Rule::exists('areas', 'id')->where('upazila_id', $this->input('upazila_id'))->where('is_active', true)],
             'road_address' => ['nullable', 'string', 'max:255'],
             'full_address' => ['required', 'string', 'max:1000'],
             'latitude' => ['nullable', 'required_with:longitude', 'numeric', 'between:'.self::LAT_MIN.','.self::LAT_MAX],
@@ -139,7 +158,7 @@ abstract class PropertyFormRequest extends FormRequest
                     $valid = match ($definition['type']) {
                         'number', 'integer' => is_numeric($value) && $value >= 0 && $value <= 1_000_000_000,
                         'boolean' => in_array($value, [true, false, 1, 0, '1', '0'], true),
-                        'select' => in_array((string) $value, array_map(
+                        'select' => is_scalar($value) && in_array((string) $value, array_map(
                             fn (mixed $option): string => (string) (is_array($option) ? ($option['value'] ?? '') : $option),
                             (array) $definition['options'],
                         ), true),
