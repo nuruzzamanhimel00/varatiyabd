@@ -171,6 +171,11 @@ final class Sitemap
             ->pluck('last_updated', 'group_id');
 
         foreach (PropertyCategory::query()->where('is_active', true)->orderBy('id')->get(['id', 'slug']) as $category) {
+            // Empty categories are rendered noindex, so they must not be submitted.
+            if (! isset($categoryDates[$category->id])) {
+                continue;
+            }
+
             $entries[] = [
                 'route' => 'categories.show',
                 'parameters' => ['category' => $category->slug],

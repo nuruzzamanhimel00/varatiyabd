@@ -42,7 +42,7 @@ abstract class PublicListController extends Controller
         $properties = PropertyCardResource::paginated($request, $this->search->paginate($filters));
 
         $page = $properties->currentPage();
-        $thin = $properties->total() === 0;
+        $thin = $properties->total() === 0 || $page > $properties->lastPage();
 
         $seo = PageSeo::make(
             title: PageSeo::title($meta['title'].($page > 1 ? __('discovery.seo.pageSuffix', ['page' => $page]) : '')),

@@ -4,6 +4,7 @@ namespace App\Http\Resources\Public;
 
 use App\Enums\PropertyStatus;
 use App\Models\Property;
+use App\Services\Seo\SeoData;
 use App\Support\PropertyUrl;
 use Illuminate\Support\Str;
 
@@ -46,7 +47,7 @@ final class PropertySeoResource
     {
         $images = $property->images->map(fn ($image): ?string => Localized::fileUrl($image->webp_path ?? $image->path))
             ->filter()
-            ->map(fn (string $path): string => url($path))
+            ->map(fn (string $path): string => SeoData::absolute($path))
             ->values()
             ->all();
 
@@ -77,7 +78,7 @@ final class PropertySeoResource
             '@context' => 'https://schema.org',
             '@type' => 'RealEstateListing',
             'name' => $property->title,
-            'url' => PropertyUrl::url($property),
+            'url' => SeoData::absolute(PropertyUrl::url($property, false)),
             'description' => $description,
             'datePosted' => $property->published_at?->toDateString(),
             'image' => $images === [] ? null : $images,

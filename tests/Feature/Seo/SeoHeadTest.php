@@ -3,6 +3,7 @@
 use App\Models\Property;
 use App\Models\User;
 use App\Services\Seo\SeoData;
+use App\Support\PropertyUrl;
 
 require_once __DIR__.'/../Discovery/helpers.php';
 
@@ -133,4 +134,21 @@ it('escapes titles and descriptions in the server head', function () {
 
     expect($html)->not->toContain('<b>flat</b>')
         ->and($html)->toContain('&lt;b&gt;flat&lt;/b&gt;');
+});
+
+it('marks a list page past the last page as noindex', function () {
+    publicListing();
+
+    $this->get('/properties?page=999')
+        ->assertOk()
+        ->assertSee('<meta data-inertia="robots" name="robots" content="noindex,follow">', false);
+});
+
+it('builds JSON-LD URLs from the configured app URL, not the request host', function () {
+    $listing = publicListing();
+    config(['app.url' => 'https://varatiyabd.example']);
+
+    $html = $this->get('http://other-host.test/properties/'.PropertyUrl::segment($listing))->getContent();
+
+    expect($html)->toContain('varatiyabd.example')->not->toContain('other-host.test/properties');
 });

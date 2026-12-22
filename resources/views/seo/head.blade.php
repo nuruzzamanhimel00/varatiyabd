@@ -37,5 +37,4 @@
 @endif
 @else
 <title>{{ config('app.name', 'Laravel') }}</title>
-<meta id="seo-default-robots" name="robots" content="noindex,nofollow">
 @endif

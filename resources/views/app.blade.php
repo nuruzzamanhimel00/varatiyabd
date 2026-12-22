@@ -15,6 +15,10 @@
 
         @viteReactRefresh
         @vite(['resources/css/app.css', 'resources/js/app.tsx', "resources/js/pages/{$page['component']}.tsx"])
+        @unless (isset($page['props']['seo']))
+        {{-- Private/utility pages: kept outside the Inertia head slot so SSR cannot drop it. Seo.tsx removes it on public pages. --}}
+        <meta id="seo-default-robots" name="robots" content="noindex,nofollow">
+        @endunless
         <x-inertia::head>
             @include('seo.head', ['page' => $page])
         </x-inertia::head>

@@ -90,15 +90,17 @@ it('adds hreflang alternates and lastmod to every url', function () {
 });
 
 it('includes active categories and only locations with a public listing', function () {
-    $active = PropertyCategory::factory()->create();
     $inactive = PropertyCategory::factory()->inactive()->create();
+    $empty = PropertyCategory::factory()->create();
     $listing = publicListing();
+    $active = $listing->category;
     $hidden = Property::factory()->pending()->create();
 
     $locs = seoSitemapLocs($this->get('/sitemap.xml')->getContent());
 
     expect($locs)->toContain(seoAppUrl("/category/{$active->slug}"), seoAppUrl("/en/category/{$active->slug}"))
         ->and($locs)->not->toContain(seoAppUrl("/category/{$inactive->slug}"))
+        ->and($locs)->not->toContain(seoAppUrl("/category/{$empty->slug}"))
         ->and($locs)->toContain(
             seoAppUrl("/location/district/{$listing->district->slug}"),
             seoAppUrl("/location/division/{$listing->division->slug}"),
