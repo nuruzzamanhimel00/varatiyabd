@@ -2,7 +2,9 @@
 
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Inertia\Testing\AssertableInertia;
 
 function loginPayload(User $user, string $password = 'password', array $extra = []): array
@@ -166,4 +168,24 @@ it('sends an already signed-in user away from the English login page to the Engl
         ->assertRedirect('/en/dashboard');
 
     $this->get('/login')->assertRedirect('/dashboard');
+});
+
+it('locks one account after too many failures from any IPs within an hour', function (): void {
+    $user = User::factory()->approved()->create(['password' => 'password']);
+
+    foreach (range(1, 30) as $ignored) {
+        RateLimiter::hit('login-email|'.Str::lower($user->email), 3600);
+    }
+
+    $this->post('/login', ['email' => $user->email, 'password' => 'password'])
+        ->assertSessionHasErrors('email');
+    $this->assertGuest();
+});
+
+it('spends hashing time on unknown emails so they cannot be told apart by speed', function (): void {
+    Hash::spy();
+
+    $this->post('/login', ['email' => 'nobody@example.test', 'password' => 'whatever-123']);
+
+    Hash::shouldHaveReceived('make')->once();
 });
