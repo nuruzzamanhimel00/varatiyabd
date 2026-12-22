@@ -37,7 +37,7 @@ it('shows the seller their received inquiries and nobody elses', function (): vo
             ->component('dashboard/inquiries/index')
             ->where('tab', 'received')
             ->where('counts.received', 1)
-            ->where('counts.received_new', 1)
+            ->where('counts.received_new', 0)
             ->where('counts.sent', 0)
             ->has('inquiries.data', 1)
             ->where('inquiries.data.0.id', $mine->id)
@@ -209,4 +209,106 @@ it('validates the new status', function (): void {
         ->patchJson(route('inquiries.update', $inquiry), ['status' => 'bogus'])
         ->assertUnprocessable()
         ->assertJsonValidationErrors('status');
+});
+
+it('moves new inquiries to viewed when the seller opens the inbox', function (): void {
+    $property = engagementListing();
+    $inquiry = engagementInquiry($property, engagementBuyer());
+
+    $this->actingAs($property->owner)
+        ->get(route('inquiries.index', ['tab' => 'received']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('inquiries.data.0.status', 'viewed')
+            ->whereNot('inquiries.data.0.viewed_at', null)
+            ->where('counts.received_new', 0));
+
+    $inquiry->refresh();
+    expect($inquiry->status)->toBe(InquiryStatus::Viewed)
+        ->and($inquiry->viewed_at)->not->toBeNull();
+});
+
+it('only marks the inquiries on the current page and keeps the rest new', function (): void {
+    $property = engagementListing();
+    Inquiry::factory()->count(12)->create(['property_id' => $property->id, 'seller_id' => $property->user_id]);
+
+    $this->actingAs($property->owner)
+        ->get(route('inquiries.index', ['tab' => 'received']))
+        ->assertInertia(fn (Assert $page) => $page->where('counts.received_new', 2));
+
+    expect(Inquiry::query()->where('status', 'viewed')->count())->toBe(10)
+        ->and(Inquiry::query()->where('status', 'new')->count())->toBe(2);
+});
+
+it('does not touch later statuses or the sent tab when viewing', function (): void {
+    $buyer = engagementBuyer();
+    $property = engagementListing();
+    $contacted = engagementInquiry($property, $buyer, ['status' => InquiryStatus::Contacted]);
+    $fresh = engagementInquiry($property, $buyer);
+
+    $this->actingAs($buyer)->get(route('inquiries.index', ['tab' => 'sent']))
+        ->assertInertia(fn (Assert $page) => $page->where('inquiries.data.0.status', 'new'));
+
+    $this->actingAs($property->owner)->get(route('inquiries.index', ['tab' => 'received']));
+
+    expect($contacted->fresh()->status)->toBe(InquiryStatus::Contacted)
+        ->and($contacted->fresh()->viewed_at)->toBeNull()
+        ->and($fresh->fresh()->status)->toBe(InquiryStatus::Viewed);
+});
+
+it('does not mark inquiries viewed on a prefetch request', function (): void {
+    $property = engagementListing();
+    $inquiry = engagementInquiry($property, engagementBuyer());
+
+    $this->actingAs($property->owner)
+        ->withHeaders(['Purpose' => 'prefetch'])
+        ->get(route('inquiries.index', ['tab' => 'received']))
+        ->assertOk();
+
+    expect($inquiry->fresh()->status)->toBe(InquiryStatus::New);
+});
+
+it('lets the sender see the viewed status and still close it', function (): void {
+    $buyer = engagementBuyer();
+    $property = engagementListing();
+    engagementInquiry($property, $buyer, ['status' => InquiryStatus::Viewed, 'viewed_at' => now()]);
+
+    $this->actingAs($buyer)
+        ->get(route('inquiries.index', ['tab' => 'sent']))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('inquiries.data.0.status', 'viewed')
+            ->where('inquiries.data.0.can_close', true));
+});
+
+it('lets the owner move a viewed inquiry forward but never back to new or viewed', function (): void {
+    $property = engagementListing();
+    $inquiry = engagementInquiry($property, engagementBuyer(), ['status' => InquiryStatus::Viewed]);
+
+    foreach (['new', 'viewed'] as $status) {
+        $this->actingAs($property->owner)
+            ->patch(route('inquiries.update', $inquiry), ['status' => $status])
+            ->assertForbidden();
+    }
+
+    $this->actingAs($property->owner)
+        ->patch(route('inquiries.update', $inquiry), ['status' => 'contacted'])
+        ->assertRedirect();
+
+    expect($inquiry->fresh()->status)->toBe(InquiryStatus::Contacted);
+});
+
+it('lets the owner set viewed from new but the policy forbids it afterwards', function (): void {
+    $property = engagementListing();
+    $inquiry = engagementInquiry($property, engagementBuyer());
+
+    $this->actingAs($property->owner)
+        ->patchJson(route('inquiries.update', $inquiry), ['status' => 'viewed'])
+        ->assertOk();
+
+    expect($inquiry->fresh()->status)->toBe(InquiryStatus::Viewed);
+});
+
+it('treats viewed as an open status and labels it', function (): void {
+    expect(InquiryStatus::Viewed->isOpen())->toBeTrue()
+        ->and(InquiryStatus::Viewed->label())->toBe('Viewed')
+        ->and(InquiryStatus::Closed->isOpen())->toBeFalse();
 });

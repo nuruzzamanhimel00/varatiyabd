@@ -153,9 +153,10 @@ export function InquiryCard({
                             )
                         }
                     >
-                        {inquiry.status === 'new' ? (
-                            <option value="new" disabled>
-                                {t('engagement.inquiry.status.new')}
+                        {inquiry.status === 'new' ||
+                        inquiry.status === 'viewed' ? (
+                            <option value={inquiry.status} disabled>
+                                {t(`engagement.inquiry.status.${inquiry.status}`)}
                             </option>
                         ) : null}
                         {OWNER_STATUSES.map((status) => (

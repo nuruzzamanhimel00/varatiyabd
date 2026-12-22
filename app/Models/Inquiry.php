@@ -20,10 +20,11 @@ use Illuminate\Support\Carbon;
  * @property string|null $message
  * @property InquiryStatus $status
  * @property Carbon|null $contacted_at
+ * @property Carbon|null $viewed_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['property_id', 'buyer_id', 'seller_id', 'contact_type', 'message', 'status', 'contacted_at'])]
+#[Fillable(['property_id', 'buyer_id', 'seller_id', 'contact_type', 'message', 'status', 'contacted_at', 'viewed_at'])]
 class Inquiry extends Model
 {
     /** @use HasFactory<InquiryFactory> */
@@ -49,6 +50,7 @@ class Inquiry extends Model
             'contact_type' => InquiryContactType::class,
             'status' => InquiryStatus::class,
             'contacted_at' => 'datetime',
+            'viewed_at' => 'datetime',
         ];
     }
 

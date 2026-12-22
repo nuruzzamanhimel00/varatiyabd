@@ -5,6 +5,7 @@ import type { InquiryStatus } from '@/types/engagement';
 
 const tones: Record<InquiryStatus, BadgeTone> = {
     new: 'warning',
+    viewed: 'neutral',
     contacted: 'info',
     interested: 'success',
     not_interested: 'neutral',

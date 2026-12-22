@@ -104,6 +104,7 @@
     "engagement.inquiries.type.whatsapp": "Viewed WhatsApp number",
     "engagement.inquiries.type.form": "Sent a message",
     "engagement.inquiry.status.new": "New",
+    "engagement.inquiry.status.viewed": "Viewed",
     "engagement.inquiry.status.contacted": "Contacted",
     "engagement.inquiry.status.interested": "Interested",
     "engagement.inquiry.status.not_interested": "Not interested",

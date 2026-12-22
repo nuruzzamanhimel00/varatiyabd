@@ -32,6 +32,14 @@ class InquiryFactory extends Factory
         ];
     }
 
+    public function viewed(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'status' => InquiryStatus::Viewed,
+            'viewed_at' => now(),
+        ]);
+    }
+
     public function contacted(): static
     {
         return $this->state(fn (array $attributes) => [

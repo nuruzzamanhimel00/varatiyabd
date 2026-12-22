@@ -5,6 +5,7 @@ namespace App\Enums;
 enum InquiryStatus: string
 {
     case New = 'new';
+    case Viewed = 'viewed';
     case Contacted = 'contacted';
     case Interested = 'interested';
     case NotInterested = 'not_interested';
@@ -18,6 +19,7 @@ enum InquiryStatus: string
     {
         return match ($this) {
             self::New => 'New',
+            self::Viewed => 'Viewed',
             self::Contacted => 'Contacted',
             self::Interested => 'Interested',
             self::NotInterested => 'Not interested',
@@ -31,6 +33,6 @@ enum InquiryStatus: string
      */
     public function isOpen(): bool
     {
-        return in_array($this, [self::New, self::Contacted, self::Interested], true);
+        return in_array($this, [self::New, self::Viewed, self::Contacted, self::Interested], true);
     }
 }

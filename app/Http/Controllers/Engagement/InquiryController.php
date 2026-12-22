@@ -17,6 +17,7 @@ use App\Services\ContactReveal;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -84,6 +85,11 @@ class InquiryController extends Controller
             ->latest('id');
 
         $paginator = $query->paginate(self::PER_PAGE)->withQueryString();
+
+        if ($tab === 'received' && $request->header('Purpose') !== 'prefetch') {
+            $this->markViewed($paginator->getCollection());
+        }
+
         $visibleIds = $this->publiclyVisibleIds(
             $paginator->getCollection()->pluck('property_id')->map(fn (mixed $id): int => (int) $id)->all(),
         );
@@ -126,6 +132,33 @@ class InquiryController extends Controller
     }
 
     /**
+     * The seller has now seen these new inquiries (their messages are shown in
+     * the inbox), so they move from New to Viewed.
+     *
+     * @param  Collection<int, Inquiry>  $inquiries
+     */
+    private function markViewed(Collection $inquiries): void
+    {
+        $unseen = $inquiries->filter(fn (Inquiry $inquiry): bool => $inquiry->status === InquiryStatus::New);
+
+        if ($unseen->isEmpty()) {
+            return;
+        }
+
+        $viewedAt = now();
+
+        Inquiry::query()
+            ->whereKey($unseen->pluck('id')->all())
+            ->where('status', InquiryStatus::New->value)
+            ->update(['status' => InquiryStatus::Viewed->value, 'viewed_at' => $viewedAt]);
+
+        $unseen->each(fn (Inquiry $inquiry) => $inquiry->forceFill([
+            'status' => InquiryStatus::Viewed,
+            'viewed_at' => $viewedAt,
+        ])->syncOriginal());
+    }
+
+    /**
      * @return Builder<Inquiry>
      */
     private function inboxQuery(User $user, string $tab): Builder
@@ -155,6 +188,7 @@ class InquiryController extends Controller
             'message' => $inquiry->message,
             'created_at' => $inquiry->created_at?->toIso8601String(),
             'contacted_at' => $inquiry->contacted_at?->toIso8601String(),
+            'viewed_at' => $inquiry->viewed_at?->toIso8601String(),
             'counterpart_name' => $counterpart->name,
             'can_close' => $tab === 'sent' && $inquiry->status->isOpen(),
             'property' => [
