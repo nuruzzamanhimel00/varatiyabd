@@ -45,6 +45,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // The gates build locale-aware redirects, so the locale must be resolved before them.
         $middleware->prependToPriorityList(before: EnsureAccountApproved::class, prepend: SetLocale::class);
 
+        // Reject unknown Host headers (poisoned reset/verification links). Laravel skips this in the
+        // local environment and in tests; production trusts APP_URL, its subdomains and TRUSTED_HOSTS.
+        $middleware->trustHosts(at: fn (): array => config('varatiya.trusted_hosts', []));
+
         $middleware->web(append: [
             SecurityHeaders::class,
             EncryptHistory::class,

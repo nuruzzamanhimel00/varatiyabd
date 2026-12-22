@@ -41,6 +41,18 @@ return [
      */
     'trusted_proxies' => env('TRUSTED_PROXIES'),
 
+    /*
+     | Extra Host header values accepted in production, in addition to APP_URL and its subdomains
+     | (comma separated, regex fragments allowed). Not enforced in the local environment or tests.
+     */
+    'trusted_hosts' => array_values(array_filter(array_map('trim', explode(',', (string) env('TRUSTED_HOSTS', ''))))),
+
+    /*
+     | Content-Security-Policy mode: `off`, `report-only` (default; logs violations in the browser
+     | console without blocking) or `enforce`. Move to `enforce` only after a clean report-only run.
+     */
+    'csp_mode' => env('CSP_MODE', 'report-only'),
+
     'map' => [
         'tile_url' => env('MAP_TILE_URL', 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'),
         'attribution' => env('MAP_ATTRIBUTION', '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'),
