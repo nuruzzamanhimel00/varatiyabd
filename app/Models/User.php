@@ -165,10 +165,15 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
     /**
      * Named route a user should land on right after signing in or verifying.
      * Only approved accounts reach the app; everyone else sees the status screen.
+     * Admins land on the admin overview, everyone else on their own dashboard.
      */
     public function landingRouteName(): string
     {
-        return $this->isApproved() ? 'dashboard' : 'account.status';
+        if (! $this->isApproved()) {
+            return 'account.status';
+        }
+
+        return $this->isAdmin() ? 'admin.dashboard' : 'dashboard';
     }
 
     /**

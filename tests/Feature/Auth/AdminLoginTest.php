@@ -17,7 +17,7 @@ it('signs an approved admin in and redirects to the admin area', function (): vo
     $admin = User::factory()->admin()->create();
 
     $this->post('/admin/login', ['email' => $admin->email, 'password' => 'password'])
-        ->assertRedirect(route('admin.users.index'));
+        ->assertRedirect(route('admin.dashboard'));
 
     $this->assertAuthenticatedAs($admin);
 });
