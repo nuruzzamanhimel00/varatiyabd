@@ -61,9 +61,15 @@ Five parallel agents in git worktrees, merged A -> B -> C -> D -> E, each branch
 - [x] Lead: locale-aware `redirectUsersTo`, `DatabaseSeeder` seeds reference data only, `INERTIA_SSR_ENABLED` env toggle
 - [ ] Browser verification of Wave 1+2 UI (Wave 3); MySQL runtime verification (Wave 3)
 
-### Wave 3 (pending; wait for user go-ahead)
+### Lean MVP — Wave 3 Verification (done 2026-12-22, branch `mvp/integration`)
 
-- [ ] Wave 3: verification (security review, code review, browser pass at 375/768/1280 in bn and en, a11y, MySQL run of search/radius)
+- [x] Security review → fixes: login timing equalised + per-email cap (30/h), named throttle buckets on every throttled route, `approved`/`role` gates run before route-model binding, `SecurityHeaders` middleware, `EncryptHistory` + history cleared on logout, trusted proxies via `config/varatiya.php`, sitemap part overflow → 404, MySQL session timezone UTC. Route access matrix test (`tests/Feature/Security`) covers every route in root and `/en`. Open items in `docs/security-notes.md` (CSP, `trustHosts`, admin MFA, public exact coordinates).
+- [x] MySQL audit → `ESCAPE '!'` keyword search (was invalid on MySQL), cached sitemap part count. **Real MySQL run**: migrations applied to the dev DB (non-destructive), reference seeders run twice (idempotent: 8 divisions, 64 districts, 4 categories, 36 attributes, no demo data), full suite green on a separate `varatiyabd_test` MySQL database, HTTP smoke of public pages incl. radius search on the dev DB.
+- [x] Browser E2E (Chromium, bn + en spot checks, 375/768/1280) found 1 blocker + 4 major bugs, all fixed: moderation actions returned 500 (readonly props on a queued notification subclass; round-trip test added), no branded 404/403/5xx page (added), stale heart after Back, horizontal scroll on wizard and `/admin/users`, success toast never dismissing. Also: wizard step-1 validation, map radius centre, number localisation, cover copy, form `noValidate`, 44px targets.
+- [x] A11y pass: focus management after navigation, live announcements, roving tabs, menu closing, contrast, headings, Bangla line-height, plural rules, `aria-disabled` async buttons.
+- [x] Product calls made by the lead (user delegated them): address, road and contact phone / WhatsApp edits on an approved listing go back to review; `APP_NAME=VaratiyaBD` in `.env`; unused Instrument Sans font plugin removed and `demo/` excluded from the formatter, so `npm run check` is now fully green.
+- [ ] Not verified: native-speaker review of Bangla copy, screen-reader testing, real devices, Leaflet touch controls, optimistic move/set-cover UX.
+- [ ] Launch blockers (outside code): production map tile provider, verified location dataset, SMTP provider, legal Terms/Privacy text, CSP rollout.
 
 ### Remaining of the original checklist (superseded by the waves above)
 
@@ -122,6 +128,10 @@ Design rules and token proposal only (in `ui-ux-design`). No UI built.
 
 Checklist and target rules documented; no hardening applied yet.
 
+## Test results (2026-12-22, end of Wave 3)
+
+- `php artisan test --compact`: 925 passed on SQLite `:memory:` and 925 passed on MySQL (`varatiyabd_test`); `pint --test` pass; `phpstan analyse` 0 errors (PowerShell); `npm run types:check` pass; `npm run check` pass (0 warnings); `npm run build` pass.
+
 ## Test results (2026-12-22, end of Wave 2)
 
 - `php artisan test --compact`: 899 passed (10064 assertions); `pint --test` pass; `phpstan analyse` 0 errors (PowerShell); `npm run types:check` pass; `npm run build` pass. `npm run check` fails only on the SRS markdown.
@@ -162,4 +172,4 @@ Resolve the blocking product questions (roles/owner model, phone visibility, lis
 
 ## Last updated
 
-2026-12-22 — Wave 2 complete and merged on `mvp/integration`; Wave 3 awaiting go-ahead.
+2026-12-22 — Wave 3 complete and merged on `mvp/integration`. Nothing committed to `master`, nothing pushed.
