@@ -52,8 +52,6 @@ Route::middleware('auth')->group(function (): void {
 });
 
 Route::middleware(['auth', 'approved'])->group(function (): void {
-    Route::inertia('/dashboard', 'dashboard/index')->name('dashboard');
-
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/password', [PasswordController::class, 'update'])->middleware('throttle:6,1')->name('password.update');

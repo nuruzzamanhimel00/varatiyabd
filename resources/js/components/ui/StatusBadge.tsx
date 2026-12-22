@@ -6,6 +6,7 @@ import {
     Home,
     OctagonX,
     PauseCircle,
+    PencilLine,
     XCircle,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -24,6 +25,10 @@ const statusStyles: Record<string, StatusStyle> = {
     approved: { tone: 'success', icon: <BadgeCheck aria-hidden="true" /> },
     pending: { tone: 'warning', icon: <Clock aria-hidden="true" /> },
     rejected: { tone: 'danger', icon: <XCircle aria-hidden="true" /> },
+    changes_requested: {
+        tone: 'warning',
+        icon: <PencilLine aria-hidden="true" />,
+    },
     suspended: { tone: 'warning', icon: <PauseCircle aria-hidden="true" /> },
     blocked: { tone: 'danger', icon: <OctagonX aria-hidden="true" /> },
     draft: { tone: 'neutral', icon: <CircleDashed aria-hidden="true" /> },
