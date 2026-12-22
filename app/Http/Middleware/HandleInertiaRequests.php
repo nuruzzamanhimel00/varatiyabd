@@ -50,7 +50,7 @@ class HandleInertiaRequests extends Middleware
             'auth' => [
                 'user' => $user === null ? null : $this->sharedUser($user),
             ],
-            'flash' => fn (): array => array_filter([
+            'flash' => fn (): array => ! $request->hasSession() ? [] : array_filter([
                 'success' => $request->session()->get('success'),
                 'error' => $request->session()->get('error'),
                 'info' => $request->session()->get('info'),

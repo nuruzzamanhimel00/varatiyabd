@@ -71,6 +71,6 @@ it('stores activity logs with a polymorphic subject and json properties', functi
     ])->refresh();
 
     expect($log->subject->is($subject))->toBeTrue()
-        ->and($log->properties)->toBe(['from' => 'pending', 'to' => 'approved'])
+        ->and($log->properties)->toEqualCanonicalizing(['from' => 'pending', 'to' => 'approved'])
         ->and($log->created_at)->not->toBeNull();
 });

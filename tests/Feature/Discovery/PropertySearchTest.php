@@ -283,6 +283,7 @@ it('uses the haversine expression MySQL can run', function () {
     $raw = app(PropertySearch::class)
         ->query(new PropertyFilters(lat: 23.78, lng: 90.41, radius: 10))
         ->toRawSql();
+    $raw = str_replace('`', '"', $raw);
 
     expect($raw)->toContain('"properties"."latitude" between', '"properties"."longitude" between', 'as distance_km', '<= 10.000001');
 });

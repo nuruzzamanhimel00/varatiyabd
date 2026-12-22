@@ -124,7 +124,7 @@ it('is public, throttled at 60 requests a minute, and only reachable with GET', 
             ->and($route->methods())->toBe(['GET', 'HEAD']);
     }
 
-    $this->postJson('/reference/divisions')->assertStatus(405);
+    $this->postJson('/reference/divisions')->assertNotFound();
 });
 
 it('returns 429 after the throttle limit', function (): void {

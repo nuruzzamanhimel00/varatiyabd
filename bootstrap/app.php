@@ -12,6 +12,8 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\SubstituteBindings;
+use Inertia\ExceptionResponse;
+use Inertia\Inertia;
 use Inertia\Middleware\EncryptHistory;
 
 return Application::configure(basePath: dirname(__DIR__))
@@ -52,6 +54,24 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        Inertia::handleExceptionsUsing(function (ExceptionResponse $response) {
+            $status = $response->statusCode();
+
+            if (! in_array($status, [403, 404, 419, 429, 500, 503], true)) {
+                return null;
+            }
+
+            if (app()->hasDebugModeEnabled() && $status >= 500) {
+                return null;
+            }
+
+            if ($response->request->expectsJson() && ! $response->request->header('X-Inertia')) {
+                return null;
+            }
+
+            return $response->render('errors/show', ['status' => $status])->withSharedData();
+        });
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

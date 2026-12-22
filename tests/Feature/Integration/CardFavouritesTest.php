@@ -40,7 +40,7 @@ function integrationQueryCounts(string $url, ?User $user, bool $json = false): a
 
     return [
         'total' => count($queries),
-        'favourites' => count(array_filter($queries, fn (array $query): bool => str_contains((string) $query['query'], 'from "favourites"'))),
+        'favourites' => count(array_filter($queries, fn (array $query): bool => str_contains(str_replace('`', '"', (string) $query['query']), 'from "favourites"'))),
     ];
 }
 

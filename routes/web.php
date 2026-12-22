@@ -26,3 +26,9 @@ Route::prefix('en')->name('en.')->group($loadModules);
 
 // Root-only endpoints (robots.txt, sitemap.xml): not duplicated under /en.
 require __DIR__.'/seo.php';
+
+// Unknown URLs go through the web middleware group so the branded 404 page
+// has the session, the signed-in user and the locale like any other page.
+Route::any('{fallbackPlaceholder}', static fn () => abort(404))
+    ->where('fallbackPlaceholder', '.*')
+    ->fallback();

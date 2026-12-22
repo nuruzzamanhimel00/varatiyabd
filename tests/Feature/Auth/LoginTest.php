@@ -131,7 +131,7 @@ it('logs out via POST, invalidates the session and redirects home', function ():
 });
 
 it('does not log out on GET', function (): void {
-    $this->actingAs(User::factory()->create())->get('/logout')->assertStatus(405);
+    $this->actingAs(User::factory()->create())->get('/logout')->assertNotFound();
 
     $this->assertAuthenticated();
 });

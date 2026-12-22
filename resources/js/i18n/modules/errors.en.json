@@ -1,0 +1,17 @@
+{
+    "errors.403.body": "Your account does not have permission to view this page. If you are signed in with the wrong account, log out and try again.",
+    "errors.403.title": "You do not have access to this page",
+    "errors.404.body": "The page you are looking for was moved, deleted, or the link is wrong. Use the links below to carry on.",
+    "errors.404.title": "Page not found",
+    "errors.419.body": "For your security the session has expired. Refresh the page and try again.",
+    "errors.419.title": "Session expired",
+    "errors.429.body": "There were too many requests in a short time. Wait a moment and try again.",
+    "errors.429.title": "Too many requests",
+    "errors.500.body": "Something went wrong on our side. Please try again in a little while.",
+    "errors.500.title": "Something went wrong",
+    "errors.503.body": "The site is down for maintenance. Please check back shortly.",
+    "errors.503.title": "Temporarily unavailable",
+    "errors.browse": "Browse properties",
+    "errors.code": "Error code: :code",
+    "errors.home": "Go to the homepage"
+}

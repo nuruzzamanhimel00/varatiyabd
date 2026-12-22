@@ -72,7 +72,7 @@ it('does not invent contact details or a mail form on the contact page', functio
     expect($text)->not->toMatch('/@[a-z0-9-]+\.[a-z]/i')
         ->and($text)->not->toMatch('/\+?880|01[3-9]\d{8}/');
 
-    $this->post('/contact')->assertStatus(405);
+    $this->post('/contact')->assertNotFound();
 });
 
 it('lists the other pages as related links', function () {

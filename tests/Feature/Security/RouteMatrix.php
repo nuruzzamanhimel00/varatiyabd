@@ -63,7 +63,7 @@ function matrixAuthOnlyAllowList(): array
  */
 function matrixFrameworkPublicUris(): array
 {
-    return ['up'];
+    return ['up', '{fallbackPlaceholder}'];
 }
 
 /**
