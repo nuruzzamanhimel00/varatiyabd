@@ -63,7 +63,7 @@ it('never exposes contact details or owner internals', function () {
     $response = $this->get("/properties/{$property->id}-{$property->slug}")->assertOk();
     $json = json_encode($response->inertiaPage());
 
-    foreach (['01711223344', '01811223344', '01911223344', 'rahim-private@example.com', 'contact_phone', 'whatsapp'] as $secret) {
+    foreach (['01711223344', '01811223344', '01911223344', 'rahim-private@example.com', 'contact_phone', 'whatsapp_number'] as $secret) {
         expect($json)->not->toContain($secret);
     }
 

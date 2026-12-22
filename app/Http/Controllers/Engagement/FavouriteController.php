@@ -3,13 +3,11 @@
 namespace App\Http\Controllers\Engagement;
 
 use App\Http\Controllers\Controller;
-use App\Http\Controllers\Engagement\Concerns\PresentsProperties;
-use App\Models\Area;
-use App\Models\District;
+use App\Http\Resources\Public\PropertyCardResource;
 use App\Models\Favourite;
 use App\Models\Property;
-use App\Models\Upazila;
 use App\Models\User;
+use App\Services\PropertySearch;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -19,15 +17,13 @@ use Inertia\Response;
 
 class FavouriteController extends Controller
 {
-    use PresentsProperties;
-
     private const PER_PAGE = 12;
 
     /**
      * Saved listings. A listing that is no longer public is returned as an
      * "unavailable" tile with its id only, never its details.
      */
-    public function index(Request $request): Response
+    public function index(Request $request, PropertySearch $search): Response
     {
         /** @var User $user */
         $user = $request->user();
@@ -44,11 +40,11 @@ class FavouriteController extends Controller
         $visible = $ids === [] ? collect() : Property::query()
             ->publiclyVisible()
             ->whereIn('id', $ids)
-            ->with(['coverImage', 'category', 'area', 'upazila', 'district', 'owner'])
+            ->with($search->cardRelations())
             ->get()
             ->keyBy('id');
 
-        $paginator->through(function (Favourite $favourite) use ($visible): array {
+        $paginator->through(function (Favourite $favourite) use ($visible, $request): array {
             $property = $visible->get($favourite->property_id);
 
             return [
@@ -56,7 +52,7 @@ class FavouriteController extends Controller
                 'property_id' => $favourite->property_id,
                 'saved_at' => $favourite->created_at?->toIso8601String(),
                 'available' => $property !== null,
-                'property' => $property === null ? null : $this->card($property),
+                'property' => $property === null ? null : PropertyCardResource::make($property)->favourited()->resolve($request),
             ];
         });
 
@@ -110,31 +106,5 @@ class FavouriteController extends Controller
         }
 
         return back();
-    }
-
-    /**
-     * @return array<string, mixed>
-     */
-    private function card(Property $property): array
-    {
-        $location = collect([$property->area, $property->upazila, $property->district])
-            ->map(fn (Area|District|Upazila|null $row): ?string => $this->localizedName($row))
-            ->filter()
-            ->unique()
-            ->implode(', ');
-
-        return [
-            'id' => $property->getKey(),
-            'slug' => $property->slug,
-            'title' => $property->title,
-            'cover_url' => $this->thumbUrl($property->coverImage?->thumb_path),
-            'monthly_rent' => $property->monthly_rent,
-            'category_name' => $this->localizedName($property->category) ?? '',
-            'location_label' => $location,
-            'bedrooms' => $property->bedrooms,
-            'bathrooms' => $property->bathrooms,
-            'size_sqft' => $property->size_sqft,
-            'is_verified_owner' => $property->owner->isAdminVerified(),
-        ];
     }
 }

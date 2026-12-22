@@ -1,0 +1,10 @@
+{
+    "integration.listing.saveLabel": "Save this listing",
+    "integration.listing.reportOpen": "Report this listing",
+    "integration.listing.unavailableTitle": "Not available any more",
+    "integration.listing.unavailableBody": "This property is rented, so contacting the owner, saving and reporting are closed.",
+    "integration.listing.savedStillNote": "You can still remove it from your favourites.",
+    "integration.listing.pendingTitle": "Your account is not active yet",
+    "integration.listing.pendingBody": "Only approved members can contact owners, save listings or report them.",
+    "integration.listing.pendingAction": "Check account status"
+}

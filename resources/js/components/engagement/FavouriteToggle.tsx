@@ -39,6 +39,15 @@ export function FavouriteToggle({
     const { url } = usePage();
     const localize = useLocalizedUrl();
     const [favourited, setFavourited] = useState(initialFavourited);
+    const [seenInitial, setSeenInitial] = useState(initialFavourited);
+
+    // Follow the server value when the parent hands in a new one (a refreshed
+    // list, or the same listing toggled elsewhere on the page).
+    if (seenInitial !== initialFavourited) {
+        setSeenInitial(initialFavourited);
+        setFavourited(initialFavourited);
+    }
+
     const [message, setMessage] = useState('');
     const http = useHttp<{ favourited: boolean }, ToggleResponse>({
         favourited: initialFavourited,

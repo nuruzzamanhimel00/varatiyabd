@@ -142,6 +142,9 @@ final class PropertySearch
      * Approved listings must pass the shared visibility scope. A rented
      * listing stays reachable (the page shows a "rented" banner) as long as
      * its owner account is still approved.
+     *
+     * The owner's `phone` is loaded only so {@see ContactReveal::availableTypes()}
+     * can tell whether a call button is possible; no resource serialises it.
      */
     public function findForShow(int $id): ?Property
     {
@@ -153,7 +156,7 @@ final class PropertySearch
             'city:id,district_id,name_bn,name_en',
             'upazila:id,district_id,name_bn,name_en,slug',
             'area:id,upazila_id,name_bn,name_en,slug',
-            'owner:id,name,admin_verified_at,created_at',
+            'owner:id,name,phone,admin_verified_at,created_at',
             'images',
             'attributeValues.definition',
         ];

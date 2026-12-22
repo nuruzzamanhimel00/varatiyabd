@@ -18,11 +18,9 @@ import { Breadcrumbs } from '@/components/discovery/Breadcrumbs';
 import { Gallery } from '@/components/discovery/Gallery';
 import { Seo } from '@/components/discovery/Seo';
 import { ShareButton } from '@/components/discovery/ShareButton';
-import {
-    ContactActionsSlot,
-    FavouriteReportSlot,
-} from '@/components/discovery/Slots';
 import { useIsClient } from '@/components/discovery/useIsClient';
+import { ListingEngagement } from '@/components/engagement/ListingEngagement';
+import { PropertyCardFavourite } from '@/components/engagement/PropertyCardFavourite';
 import { PropertyCard } from '@/components/property/PropertyCard';
 import {
     Alert,
@@ -40,6 +38,7 @@ import { PublicLayout } from '@/layouts/PublicLayout';
 import { formatDate, formatNumber, formatTaka } from '@/lib/format';
 import { publicNav } from '@/lib/nav';
 import type { PropertyDetail, SeoData } from '@/types/discovery';
+import type { ListingEngagementData } from '@/types/engagement';
 import type { PropertyCardData } from '@/types/property';
 
 const PropertyLocationMap = lazy(
@@ -49,6 +48,7 @@ const PropertyLocationMap = lazy(
 type Props = {
     property: PropertyDetail;
     nearby: PropertyCardData[];
+    engagement: ListingEngagementData;
     seo: SeoData;
 };
 
@@ -56,7 +56,12 @@ type Fact = { key: string; icon: ReactNode; label: string };
 
 const SAFETY_TIPS = ['visit', 'noAdvance', 'documents', 'report'] as const;
 
-export default function PropertyShow({ property, nearby, seo }: Props) {
+export default function PropertyShow({
+    property,
+    nearby,
+    engagement,
+    seo,
+}: Props) {
     const t = useT();
     const { locale } = useLocale();
     const isClient = useIsClient();
@@ -314,13 +319,10 @@ export default function PropertyShow({ property, nearby, seo }: Props) {
                                             {t('property.perMonth')}
                                         </span>
                                     </p>
-                                    {property.is_rented ? null : (
-                                        <ContactActionsSlot
-                                            propertyId={property.id}
-                                        />
-                                    )}
-                                    <FavouriteReportSlot
+                                    <ListingEngagement
                                         propertyId={property.id}
+                                        propertyTitle={property.title}
+                                        engagement={engagement}
                                     />
                                 </CardBody>
                             </Card>
@@ -540,7 +542,14 @@ export default function PropertyShow({ property, nearby, seo }: Props) {
                         <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                             {nearby.map((item) => (
                                 <li key={item.id}>
-                                    <PropertyCard property={item} />
+                                    <PropertyCard
+                                        property={item}
+                                        actions={
+                                            <PropertyCardFavourite
+                                                property={item}
+                                            />
+                                        }
+                                    />
                                 </li>
                             ))}
                         </ul>

@@ -46,7 +46,7 @@ class MapSearchController extends Controller
         $results = $search->mapResults($filters);
 
         return response()->json([
-            'data' => MapMarkerResource::collection($results['items'])->resolve($request),
+            'data' => MapMarkerResource::list($request, $results['items']),
             'meta' => [
                 'total' => $results['total'],
                 'shown' => $results['items']->count(),

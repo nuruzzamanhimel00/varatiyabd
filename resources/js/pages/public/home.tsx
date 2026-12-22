@@ -14,6 +14,7 @@ import type { ReactNode } from 'react';
 import { AppLink } from '@/components/AppLink';
 import { HeroSearch } from '@/components/discovery/HeroSearch';
 import { Seo } from '@/components/discovery/Seo';
+import { PropertyCardFavourite } from '@/components/engagement/PropertyCardFavourite';
 import { PropertyCard } from '@/components/property/PropertyCard';
 import { ButtonLink, EmptyState } from '@/components/ui';
 import { useLocale } from '@/hooks/useLocale';
@@ -207,6 +208,11 @@ export default function Home({
                                     <PropertyCard
                                         property={property}
                                         priority={index < 4}
+                                        actions={
+                                            <PropertyCardFavourite
+                                                property={property}
+                                            />
+                                        }
                                     />
                                 </li>
                             ))}

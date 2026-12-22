@@ -34,7 +34,7 @@ class HomeController extends Controller
 
         return Inertia::render('public/home', [
             'categories' => $categories,
-            'latest' => PropertyCardResource::collection($search->latest(self::LATEST_LIMIT))->resolve($request),
+            'latest' => PropertyCardResource::list($request, $search->latest(self::LATEST_LIMIT)),
             'popularAreas' => $stats->popularAreas(),
             'publicTotal' => $stats->publicTotal(),
             'options' => $lists,
