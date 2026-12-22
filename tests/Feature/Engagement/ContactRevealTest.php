@@ -120,7 +120,10 @@ it('requires a signed-in approved account', function (): void {
             ->postJson(route('inquiries.store', $property), ['contact_type' => 'call']);
 
         expect($response->getContent())->not->toContain('01711111111');
-        $response->assertRedirect('/account/status');
+        $response->assertForbidden();
+
+        $this->post(route('inquiries.store', $property), ['contact_type' => 'call'])
+            ->assertRedirect('/account/status');
     }
 
     expect(Inquiry::query()->count())->toBe(0);
