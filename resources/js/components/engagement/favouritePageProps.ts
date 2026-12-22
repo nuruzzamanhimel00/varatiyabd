@@ -95,3 +95,27 @@ export function syncFavouriteIntoPage(
             patchFavourite(props, propertyId, favourited) as typeof props,
     });
 }
+
+const confirmedStates = new Map<string, boolean>();
+
+/**
+ * In-memory record of what this user last confirmed with the server, per
+ * listing. Inertia restores pages visited earlier (Back / Forward) from their
+ * history snapshot, which can predate a toggle made on another page; this
+ * overrides such a stale `favourited` for the rest of the browser session.
+ * A full page load starts empty, so the server value is trusted again.
+ */
+export function rememberFavourite(
+    userId: number | null,
+    propertyId: number,
+    favourited: boolean,
+): void {
+    confirmedStates.set(`${userId ?? 'guest'}:${propertyId}`, favourited);
+}
+
+export function recalledFavourite(
+    userId: number | null,
+    propertyId: number,
+): boolean | undefined {
+    return confirmedStates.get(`${userId ?? 'guest'}:${propertyId}`);
+}

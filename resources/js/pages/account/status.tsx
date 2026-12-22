@@ -80,6 +80,7 @@ export default function AccountStatus({
                         >
                             <p>{t('account.status.verifyBody', { email })}</p>
                             <Form
+                                noValidate
                                 action={localized(send.url())}
                                 method="post"
                                 className="mt-2"
@@ -104,7 +105,11 @@ export default function AccountStatus({
                         </Alert>
                     ) : null}
 
-                    <Form action={localized(logout.url())} method="post">
+                    <Form
+                        noValidate
+                        action={localized(logout.url())}
+                        method="post"
+                    >
                         {({ processing }) => (
                             <Button
                                 type="submit"

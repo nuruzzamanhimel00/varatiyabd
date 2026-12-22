@@ -8,6 +8,7 @@ import type { AdminTableColumn } from '@/components/catalog/AdminTable';
 import { LocationDialog } from '@/components/catalog/LocationDialog';
 import { ReorderButtons } from '@/components/catalog/ReorderButtons';
 import { localizedName } from '@/components/catalog/types';
+import { localizeDigits } from '@/lib/format';
 import type {
     BreadcrumbItem,
     LocationLevel,
@@ -113,7 +114,8 @@ export default function LocationsIndex({
                             className="block text-sm text-ink-subtle"
                             dir="ltr"
                         >
-                            {row.latitude}, {row.longitude}
+                            {localizeDigits(row.latitude, locale)},{' '}
+                            {localizeDigits(row.longitude, locale)}
                         </span>
                     ) : null}
                 </span>

@@ -34,6 +34,7 @@ export default function AdminLogin() {
                     </div>
 
                     <Form
+                        noValidate
                         action={localized(store.url())}
                         method="post"
                         resetOnError={['password']}

@@ -186,19 +186,70 @@ export default function MapSearch({
         }));
     };
 
+    /**
+     * Centre for a radius: GPS / a picked point wins; otherwise the middle of
+     * the chosen area's own listings (areas have no coordinates of their own),
+     * and only when nothing is chosen, the default map centre. Never Dhaka for
+     * an area elsewhere.
+     */
+    const radiusCenter = (previous: FilterDraft): LatLng | null => {
+        if (previous.lat !== null && previous.lng !== null) {
+            return { lat: previous.lat, lng: previous.lng };
+        }
+
+        const placed = [
+            previous.division,
+            previous.district,
+            previous.upazila,
+            previous.area,
+        ].some((id) => id !== null);
+
+        if (!placed) {
+            return defaultCenter;
+        }
+
+        if (properties.length === 0) {
+            return null;
+        }
+
+        const latitudes = properties.map((property) => property.latitude);
+        const longitudes = properties.map((property) => property.longitude);
+
+        return {
+            lat: (Math.min(...latitudes) + Math.max(...latitudes)) / 2,
+            lng: (Math.min(...longitudes) + Math.max(...longitudes)) / 2,
+        };
+    };
+
     const changeRadius = (km: number) => {
         resetView();
-        setApplied((previous) => ({
-            ...previous,
-            lat: previous.lat ?? defaultCenter.lat,
-            lng: previous.lng ?? defaultCenter.lng,
-            radius: km,
-        }));
+        setApplied((previous) => {
+            const origin = radiusCenter(previous);
+
+            return {
+                ...previous,
+                lat: origin?.lat ?? null,
+                lng: origin?.lng ?? null,
+                radius: km,
+            };
+        });
     };
 
     const applyFilters = () => {
         resetView();
-        setApplied(draft);
+
+        const placeChanged = (
+            ['division', 'district', 'upazila', 'area'] as const
+        ).some((key) => draft[key] !== applied[key]);
+        const centreUntouched =
+            draft.lat === applied.lat && draft.lng === applied.lng;
+
+        // A newly chosen place replaces the previous centre (default / area middle / GPS).
+        setApplied(
+            placeChanged && centreUntouched
+                ? { ...draft, lat: null, lng: null }
+                : draft,
+        );
         setSheetOpen(false);
     };
 

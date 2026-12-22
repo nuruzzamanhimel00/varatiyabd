@@ -52,6 +52,7 @@ export default function ForgotPassword() {
                     ) : null}
 
                     <Form
+                        noValidate
                         action={localized(email.url())}
                         method="post"
                         className="space-y-5"

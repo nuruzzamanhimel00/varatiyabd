@@ -2,8 +2,9 @@ import 'leaflet/dist/leaflet.css';
 import { usePage } from '@inertiajs/react';
 import type { LatLngExpression } from 'leaflet';
 import type { ReactNode } from 'react';
-import { MapContainer, TileLayer } from 'react-leaflet';
+import { MapContainer, TileLayer, ZoomControl } from 'react-leaflet';
 import './leafletDefaults';
+import { useT } from '@/hooks/useT';
 import { cn } from '@/lib/utils';
 import type { SharedProps } from '@/types/shared';
 
@@ -32,17 +33,23 @@ export function BaseMap({
     children,
 }: BaseMapProps) {
     const { config } = usePage<SharedProps>().props;
+    const t = useT();
 
     return (
         <MapContainer
             center={center ?? config.map.center}
             zoom={zoom ?? config.map.zoom}
             scrollWheelZoom={scrollWheelZoom}
+            zoomControl={false}
             className={cn('z-0 h-80 w-full rounded-lg', className)}
         >
             <TileLayer
                 url={config.map.tileUrl}
                 attribution={config.map.attribution}
+            />
+            <ZoomControl
+                zoomInTitle={t('map.zoomIn')}
+                zoomOutTitle={t('map.zoomOut')}
             />
             {children}
         </MapContainer>

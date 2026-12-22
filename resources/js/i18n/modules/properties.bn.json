@@ -177,7 +177,7 @@
     "properties.map.outsideBangladesh": "এই স্থানটি বাংলাদেশের বাইরে। বাংলাদেশের ভেতরের কোনো স্থান বাছাই করুন।",
     "properties.map.unavailable": "আপনার ডিভাইস অবস্থান পায়নি। মানচিত্রে ক্লিক করুন বা স্থানাঙ্ক লিখুন।",
     "properties.map.useMyLocation": "আমার অবস্থান ব্যবহার করুন",
-    "properties.photos.intro": "ভালো ছবিতে অনেক বেশি অনুসন্ধান আসে। প্রথম ছবিটি কভার হিসেবে থাকবে।",
+    "properties.photos.intro": "ভালো ছবিতে অনেক বেশি অনুসন্ধান আসে। যে ছবিতে “কভার” লেখা আছে সেটিই তালিকার কার্ডে দেখানো হয়; বদলাতে “কভার করুন” চাপুন।",
     "properties.photos.saveFirstBody": "ছবি সংরক্ষিত বিজ্ঞাপনের সাথে যুক্ত হয়। খসড়া সংরক্ষণ করলেই ছবি যোগ করতে পারবেন।",
     "properties.photos.saveFirstTitle": "আগে খসড়া সংরক্ষণ করুন",
     "properties.pricing.advance": "অগ্রিম (৳)",

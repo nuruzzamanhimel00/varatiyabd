@@ -29,7 +29,7 @@ export type ToastProps = {
     tone?: ToastTone;
     children: ReactNode;
     onDismiss: () => void;
-    /** Auto-dismiss delay in ms (min 6000). Pass 0 to keep it until dismissed. */
+    /** Auto-dismiss delay in ms (min 6000). Default: 6s, errors never. Pass 0 to keep it until dismissed. */
     duration?: number;
 };
 
@@ -43,7 +43,7 @@ export function Toast({
     tone = 'info',
     children,
     onDismiss,
-    duration = 8000,
+    duration,
 }: ToastProps) {
     const t = useT();
     const [paused, setPaused] = useState(false);
@@ -54,17 +54,20 @@ export function Toast({
     }, [onDismiss]);
 
     useEffect(() => {
-        if (paused || duration <= 0) {
+        // Errors stay until dismissed; success / info close after >= 6s.
+        const delay = duration ?? (tone === 'error' ? 0 : 6000);
+
+        if (paused || delay <= 0) {
             return;
         }
 
         const timer = window.setTimeout(
             () => dismissRef.current(),
-            Math.max(duration, 6000),
+            Math.max(delay, 6000),
         );
 
         return () => window.clearTimeout(timer);
-    }, [paused, duration]);
+    }, [paused, duration, tone]);
 
     const { box, icon, labelKey } = tones[tone];
 
@@ -154,8 +157,8 @@ export function FlashToasts({
             className={cn(
                 'pointer-events-none fixed inset-x-0 z-[60] flex flex-col gap-2 p-4 sm:inset-x-auto sm:right-4 sm:w-96',
                 aboveBottomNav
-                    ? 'bottom-[calc(6.5rem+env(safe-area-inset-bottom))] lg:bottom-4'
-                    : 'pb-safe bottom-0 sm:bottom-4',
+                    ? 'bottom-[calc(6.5rem+env(safe-area-inset-bottom))] sm:top-20 sm:bottom-auto'
+                    : 'pb-safe bottom-0 sm:top-20 sm:bottom-auto',
             )}
         >
             {items.map((item) => (

@@ -5,7 +5,11 @@ import { useAuth } from '@/hooks/useAuth';
 import { useT } from '@/hooks/useT';
 import { authNav } from '@/lib/nav';
 import { toggle } from '@/routes/favourites';
-import { syncFavouriteIntoPage } from './favouritePageProps';
+import {
+    recalledFavourite,
+    rememberFavourite,
+    syncFavouriteIntoPage,
+} from './favouritePageProps';
 import { useLocalizedUrl } from './useLocalizedUrl';
 
 export type FavouriteToggleProps = {
@@ -36,17 +40,21 @@ export function FavouriteToggle({
     className,
 }: FavouriteToggleProps) {
     const t = useT();
-    const { isGuest } = useAuth();
+    const { isGuest, user } = useAuth();
     const { url, props: pageProps } = usePage();
     const localize = useLocalizedUrl();
-    const [favourited, setFavourited] = useState(initialFavourited);
-    const [seenInitial, setSeenInitial] = useState(initialFavourited);
+    const userId = user?.id ?? null;
+    // A page restored by Back may carry a state older than the last toggle.
+    const serverValue =
+        recalledFavourite(userId, propertyId) ?? initialFavourited;
+    const [favourited, setFavourited] = useState(serverValue);
+    const [seenInitial, setSeenInitial] = useState(serverValue);
 
     // Follow the server value when the parent hands in a new one (a refreshed
     // list, or the same listing toggled elsewhere on the page).
-    if (seenInitial !== initialFavourited) {
-        setSeenInitial(initialFavourited);
-        setFavourited(initialFavourited);
+    if (seenInitial !== serverValue) {
+        setSeenInitial(serverValue);
+        setFavourited(serverValue);
     }
 
     const [message, setMessage] = useState('');
@@ -97,6 +105,7 @@ export function FavouriteToggle({
                             : 'engagement.favourite.removed',
                     ),
                 );
+                rememberFavourite(userId, propertyId, response.favourited);
                 syncFavouriteIntoPage(
                     pageProps,
                     propertyId,
@@ -116,9 +125,11 @@ export function FavouriteToggle({
                 onClick={toggleFavourite}
                 className={className}
             />
-            <span role="status" className="sr-only">
-                {message}
-            </span>
+            {message ? (
+                <span role="status" className="sr-only">
+                    {message}
+                </span>
+            ) : null}
         </>
     );
 }

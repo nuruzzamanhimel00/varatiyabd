@@ -47,11 +47,19 @@ export function focusFirstInvalid(root?: ParentNode | null): boolean {
     return true;
 }
 
-/** Run after React has committed the error markup. */
+/** Run after React has committed the error markup (retries for ~0.3s). */
 export function focusFirstInvalidSoon(root?: ParentNode | null): void {
-    window.requestAnimationFrame(() => {
-        window.setTimeout(() => focusFirstInvalid(root), 0);
-    });
+    let attempts = 0;
+
+    const tryFocus = () => {
+        attempts += 1;
+
+        if (!focusFirstInvalid(root) && attempts < 20) {
+            window.setTimeout(() => window.requestAnimationFrame(tryFocus), 16);
+        }
+    };
+
+    window.requestAnimationFrame(tryFocus);
 }
 
 function ensureAnnouncer(): HTMLElement {

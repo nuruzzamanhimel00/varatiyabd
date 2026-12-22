@@ -25,7 +25,11 @@ export default function PropertyLocationMap({
             scrollWheelZoom={false}
             className={className}
         >
-            <Marker position={[position.lat, position.lng]} title={title} />
+            <Marker
+                position={[position.lat, position.lng]}
+                title={title}
+                alt={title}
+            />
         </BaseMap>
     );
 }
