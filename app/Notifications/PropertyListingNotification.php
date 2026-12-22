@@ -12,9 +12,9 @@ use Illuminate\Notifications\Messages\MailMessage;
 abstract class PropertyListingNotification extends BaseAppNotification
 {
     public function __construct(
-        public readonly int $propertyId,
-        public readonly string $propertyTitle,
-        public readonly ?string $reason = null,
+        public int $propertyId,
+        public string $propertyTitle,
+        public ?string $reason = null,
     ) {
         parent::__construct();
     }
