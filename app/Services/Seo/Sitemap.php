@@ -24,13 +24,15 @@ use XMLWriter;
  * landings, location landings that have at least one public listing, and every
  * publicly visible property. Each entry is emitted once per language with
  * `xhtml:link` alternates for bn, en and x-default. Only URLs are written,
- * never titles or free text. Results are cached for 15 minutes.
+ * never titles or free text. Results are cached for 15 minutes and dropped early by {@see self::flush()}.
  */
 final class Sitemap
 {
     public const DEFAULT_MAX_URLS = 5000;
 
     public const CACHE_SECONDS = 900;
+
+    private const VERSION_KEY = 'seo:sitemap:version';
 
     /**
      * Landing kind => the `properties` column that points at that place.
@@ -50,7 +52,7 @@ final class Sitemap
      */
     public function root(): string
     {
-        return Cache::remember('seo:sitemap:root:'.$this->maxUrls, self::CACHE_SECONDS, function (): string {
+        return Cache::remember($this->cacheKey('root'), self::CACHE_SECONDS, function (): string {
             $parts = $this->partCount();
 
             return $parts <= 1 ? $this->urlset(1) : $this->index($parts);
@@ -67,12 +69,33 @@ final class Sitemap
             return null;
         }
 
-        return Cache::remember("seo:sitemap:part:{$this->maxUrls}:{$number}", self::CACHE_SECONDS, fn (): string => $this->urlset($number));
+        return Cache::remember($this->cacheKey("part:{$number}"), self::CACHE_SECONDS, fn (): string => $this->urlset($number));
+    }
+
+    /**
+     * Drop every cached sitemap (all part sizes) so the next request rebuilds
+     * it. Called when a listing's public visibility changes; the 15 minute TTL
+     * stays as the safety net for anything that does not go through the models
+     * (for example a listing lapsing at its expiry time).
+     *
+     * Cache tags are not available on the database store, so keys carry a
+     * version token and a flush simply moves to a new one.
+     */
+    public static function flush(): void
+    {
+        Cache::forever(self::VERSION_KEY, bin2hex(random_bytes(8)));
+    }
+
+    private function cacheKey(string $name): string
+    {
+        $version = Cache::get(self::VERSION_KEY, '0');
+
+        return "seo:sitemap:{$version}:{$this->maxUrls}:{$name}";
     }
 
     private function partCount(): int
     {
-        return (int) Cache::remember("seo:sitemap:count:{$this->maxUrls}", self::CACHE_SECONDS, function (): int {
+        return (int) Cache::remember($this->cacheKey('count'), self::CACHE_SECONDS, function (): int {
             $entries = count($this->fixedEntries()) + $this->propertyQuery()->count();
 
             return max(1, (int) ceil($entries / $this->entriesPerPart()));

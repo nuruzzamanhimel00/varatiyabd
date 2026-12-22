@@ -164,3 +164,41 @@ it('keeps the query string when redirecting to the canonical URL', function () {
         ->assertStatus(301)
         ->assertRedirect("/properties/{$property->id}-{$property->slug}?utm_source=x");
 });
+
+it('redirects a wrong-case or inconsistent slug to the canonical URL in both languages', function (string $prefix, string $variant) {
+    $property = publicListing();
+    $slug = $property->slug;
+    $wrong = str_replace(['{slug}', '{upper}', '{title}'], [$slug, strtoupper($slug), ucwords($slug, '-')], $variant);
+
+    $this->get("{$prefix}/properties/{$property->id}-{$wrong}?page=2&sort=new")
+        ->assertStatus(301)
+        ->assertRedirect("{$prefix}/properties/{$property->id}-{$property->slug}?page=2&sort=new");
+})->with([
+    'bangla' => [''],
+    'english' => ['/en'],
+])->with([
+    'upper case' => '{upper}',
+    'title case' => '{title}',
+    'trailing garbage' => '{slug}-extra-words',
+    'trailing dash' => '{slug}-',
+    'empty slug' => '',
+    'unrelated slug' => 'something-else',
+]);
+
+it('serves the canonical URL, canonical tag and hreflang pair after following a redirect', function (string $prefix) {
+    $property = publicListing();
+    $segment = "{$property->id}-{$property->slug}";
+
+    $response = $this->followingRedirects()->get("{$prefix}/properties/{$property->id}-".strtoupper($property->slug))->assertOk();
+
+    expect($response->inertiaProps('seo.canonical'))->toEndWith("{$prefix}/properties/{$segment}")
+        ->and(collect($response->inertiaProps('seo.alternates'))->pluck('href')->all())
+        ->each->toEndWith("/properties/{$segment}");
+})->with(['bangla' => [''], 'english' => ['/en']]);
+
+it('does not turn a hidden listing into a redirect', function () {
+    $pending = Property::factory()->pending()->create();
+
+    $this->get("/properties/{$pending->id}-WRONG")->assertNotFound();
+    $this->get('/properties/999999-anything')->assertNotFound();
+});
