@@ -7,7 +7,7 @@ Rule: update this file after every task (files touched, decisions, tests, open i
 
 - **Name:** VaratiyaBD — Bangladesh rental-property marketplace (Bangla first, English second).
 - **Stack:** Laravel 13.48, PHP 8.3, Inertia v3 + React 19 + TypeScript, Tailwind v4, Wayfinder, vite-plus, Pest 4, Larastan, Pint. Dev DB MySQL (Laragon); tests SQLite in-memory.
-- **Status (2026-12-22):** Lean MVP in progress on branch `mvp/integration` (not merged to `master`). **Wave 0 (Foundation) and Wave 1 (modules A-E) done and verified; Wave 2 not started.** Plan: `C:\Users\IC 20\.claude\plans\d-laragon-www-varatiyabd-demo-purring-rivest-of-03eb8fbc-3093-4af7-8b3c-a2cacc61abbf.md`.
+- **Status (2026-12-22):** Lean MVP in progress on branch `mvp/integration` (not merged to `master`). **Waves 0-2 (foundation, modules A-E, integration + SEO/i18n) done and verified; Wave 3 (verification) not started.** Plan: `C:\Users\IC 20\.claude\plans\d-laragon-www-varatiyabd-demo-purring-rivest-of-03eb8fbc-3093-4af7-8b3c-a2cacc61abbf.md`.
 - **Design reference:** `demo/*.png` (brand in mockups is "Basa Lagbe"; product name is VaratiyaBD).
 
 ## Audit summary (2026-12-22)
@@ -53,10 +53,17 @@ Five parallel agents in git worktrees, merged A -> B -> C -> D -> E, each branch
 - [x] E Engagement: contact reveal -> inquiry (rate limited), inbox, favourites, reports + admin review, notification centre, `SellerStats`; exported `ContactActions`, `FavouriteToggle`, `ReportDialog` (not yet mounted on the details page: Wave 2)
 - [ ] Not browser-verified yet (Wave 3). Only D's agent ran a Playwright smoke test (home, details, map render).
 
-### Wave 2-3 (pending, one phase at a time; wait for user go-ahead between phases)
+### Lean MVP — Wave 2 Integration, dashboards, SEO/i18n (done 2026-12-22, branch `mvp/integration`)
 
-- [ ] Wave 2: admin dashboard + integration (mount E's components on details page and cards, seller dashboard, `/settings`, `/admin/dashboard`), SEO + i18n (`lang/bn` validation, sitemap, robots, hreflang, SSR evaluation), `DatabaseSeeder` calls the three catalog seeders
-- [ ] Wave 3: verification (security review, code review, browser pass, a11y)
+- [x] F Dashboards: role-aware `/dashboard` (seller stats, attention list, buyer favourites/inquiries), `/admin/dashboard` (`AdminStats`, activity feed), `/settings` (language), `StatusBadge` changes_requested tone
+- [x] H Integration: `ContactActions`, `FavouriteToggle`, `ReportDialog` mounted on the details page and cards; one `PropertyCardResource` (duplicate card builders removed; fixed favourites-page links missing the `id-` prefix); notification URLs verified to resolve; no phone/email in any Inertia prop (test walks the props)
+- [x] G SEO/i18n: hreflang/canonical/OG (`SeoData`), `robots.txt`, `sitemap.xml`, 8 static pages (Terms/Privacy marked draft), `lang/bn/*`, i18n completeness test suite, SSR evaluated (`docs/ssr-evaluation.md`, not enabled)
+- [x] Lead: locale-aware `redirectUsersTo`, `DatabaseSeeder` seeds reference data only, `INERTIA_SSR_ENABLED` env toggle
+- [ ] Browser verification of Wave 1+2 UI (Wave 3); MySQL runtime verification (Wave 3)
+
+### Wave 3 (pending; wait for user go-ahead)
+
+- [ ] Wave 3: verification (security review, code review, browser pass at 375/768/1280 in bn and en, a11y, MySQL run of search/radius)
 
 ### Remaining of the original checklist (superseded by the waves above)
 
@@ -88,6 +95,8 @@ Five parallel agents in git worktrees, merged A -> B -> C -> D -> E, each branch
 
 ## Bugs found / fixed
 
+- Wave 2 review fixes: default `noindex` for private pages sat inside the Inertia head slot and would vanish under SSR; sitemap listed empty categories that render noindex; JSON-LD URLs followed the request host instead of `APP_URL`; out-of-range list pages stayed indexable; dashboard buyer cards broke after the card-builder merge (caught by tests and PHPStan).
+
 - Wave 1 review fixes: MySQL-invalid `LIKE ... ESCAPE '\'` in keyword search (every `q` search would 500 on MySQL); contact/report rate limits bypassable by parallel requests; `wa.me` link missing after a same-day call reveal; guest `?redirect=` ignored (now safe relative paths only); no per-IP login throttle; view counts inflatable without cookies; canonical redirect dropped the query string; approval did not re-check completeness; typed decimals lost in map picker; Bangla digits rejected in numeric attributes; inactive attribute values deleted on edit; array input to select attribute caused 500; inactive/mismatched locations accepted; expiry command aborted on first failure; submit authorised after saving; image pixel cap lowered, orphan files cleaned.
 
 - Found (not fixed, out of setup scope): shared Inertia `auth.user` exposes the full model; CI branch mismatch; no Bangla-capable font.
@@ -112,6 +121,10 @@ Design rules and token proposal only (in `ui-ux-design`). No UI built.
 ## Security progress
 
 Checklist and target rules documented; no hardening applied yet.
+
+## Test results (2026-12-22, end of Wave 2)
+
+- `php artisan test --compact`: 899 passed (10064 assertions); `pint --test` pass; `phpstan analyse` 0 errors (PowerShell); `npm run types:check` pass; `npm run build` pass. `npm run check` fails only on the SRS markdown.
 
 ## Test results (2026-12-22, end of Wave 1)
 
@@ -149,4 +162,4 @@ Resolve the blocking product questions (roles/owner model, phone visibility, lis
 
 ## Last updated
 
-2026-12-22 — Wave 1 (Modules A-E) complete and merged on `mvp/integration`; Wave 2 awaiting go-ahead.
+2026-12-22 — Wave 2 complete and merged on `mvp/integration`; Wave 3 awaiting go-ahead.
