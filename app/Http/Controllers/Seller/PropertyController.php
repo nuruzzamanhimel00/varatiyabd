@@ -105,10 +105,14 @@ class PropertyController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
+
+        if ($request->boolean('submit')) {
+            Gate::authorize('submit', $property);
+        }
+
         $sentToReview = $this->workflow->applyEdit($property, $request->propertyData(), $request->attributeValues(), $user);
 
-        if ($request->boolean('submit') && ! $sentToReview) {
-            Gate::authorize('submit', $property);
+        if ($request->boolean('submit')) {
             $this->workflow->submit($property, $user);
 
             return $this->toList('success', __('properties.flash.submitted'));

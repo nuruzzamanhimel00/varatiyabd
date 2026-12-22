@@ -30,7 +30,7 @@ final class PropertyImageService
     public const MIN_HEIGHT = 300;
 
     /** Upper bound on decoded pixels so a decompression bomb cannot exhaust memory. */
-    public const MAX_PIXELS = 25_000_000;
+    public const MAX_PIXELS = 12_000_000;
 
     /** @var array<string, string> */
     private const MIME_TO_EXTENSION = [
@@ -72,19 +72,25 @@ final class PropertyImageService
         $disk->put($path, $main, 'public');
         $disk->put($thumbPath, $thumb, 'public');
 
-        return DB::transaction(function () use ($property, $path, $thumbPath, $width, $height): PropertyImage {
-            $hasCover = $property->images()->where('is_cover', true)->exists();
-            $nextOrder = ((int) $property->images()->max('sort_order')) + 1;
+        try {
+            return DB::transaction(function () use ($property, $path, $thumbPath, $width, $height): PropertyImage {
+                $hasCover = $property->images()->where('is_cover', true)->exists();
+                $nextOrder = ((int) $property->images()->max('sort_order')) + 1;
 
-            return $property->images()->create([
-                'path' => $path,
-                'thumb_path' => $thumbPath,
-                'is_cover' => ! $hasCover,
-                'sort_order' => $nextOrder,
-                'width' => $width,
-                'height' => $height,
-            ]);
-        });
+                return $property->images()->create([
+                    'path' => $path,
+                    'thumb_path' => $thumbPath,
+                    'is_cover' => ! $hasCover,
+                    'sort_order' => $nextOrder,
+                    'width' => $width,
+                    'height' => $height,
+                ]);
+            });
+        } catch (Throwable $exception) {
+            $disk->delete([$path, $thumbPath]);
+
+            throw $exception;
+        }
     }
 
     /**

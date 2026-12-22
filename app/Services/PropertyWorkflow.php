@@ -78,6 +78,15 @@ final class PropertyWorkflow
         return DB::transaction(function () use ($property, $attributes, $actor, $keyChanges): bool {
             $property->save();
             $this->syncAttributes($property, $attributes);
+
+            if (in_array($property->status, [PropertyStatus::Approved, PropertyStatus::Rented, PropertyStatus::Unavailable], true)) {
+                $blockers = $this->submissionBlockers($property);
+
+                if ($blockers !== []) {
+                    throw ValidationException::withMessages($blockers);
+                }
+            }
+
             ActivityLogger::log($actor, 'property.updated', $property, ['fields' => array_keys($property->getChanges())]);
 
             if ($property->status === PropertyStatus::Approved && $keyChanges !== []) {
@@ -134,11 +143,7 @@ final class PropertyWorkflow
             $blockers['approval.owner'] = __('properties.blockers.owner_not_approved');
         }
 
-        if (! $property->images()->exists()) {
-            $blockers['approval.images'] = __('properties.blockers.images');
-        }
-
-        return $blockers;
+        return [...$blockers, ...$this->submissionBlockers($property)];
     }
 
     /**
@@ -334,7 +339,14 @@ final class PropertyWorkflow
     {
         $allowed = array_column($this->definitionsFor($property->category_id), 'id');
 
-        $property->attributeValues()->whereNotIn('definition_id', $allowed)->delete();
+        $property->attributeValues()
+            ->where(function ($query) use ($property): void {
+                $query->whereDoesntHave('definition')
+                    ->orWhereHas('definition', fn ($definition) => $definition
+                        ->whereNotNull('category_id')
+                        ->where('category_id', '!=', $property->category_id));
+            })
+            ->delete();
 
         foreach ($allowed as $definitionId) {
             $value = $values[$definitionId] ?? null;
