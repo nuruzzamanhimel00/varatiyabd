@@ -7,21 +7,22 @@ Rule: update this file after every task (files touched, decisions, tests, open i
 
 - **Name:** VaratiyaBD — Bangladesh rental-property marketplace (Bangla first, English second).
 - **Stack:** Laravel 13.48, PHP 8.3, Inertia v3 + React 19 + TypeScript, Tailwind v4, Wayfinder, vite-plus, Pest 4, Larastan, Pint. Dev DB MySQL (Laragon); tests SQLite in-memory.
-- **Status (2026-12-22):** blank Laravel starter kit + Claude Code environment set up. **No marketplace feature has been built.**
+- **Status (2026-12-22):** Lean MVP in progress on branch `mvp/integration` (not merged to `master`). **Wave 0 (Foundation) done and verified; Wave 1 (modules) not started.** Plan: `C:\Users\IC 20\.claude\plans\d-laragon-www-varatiyabd-demo-purring-rivest-of-03eb8fbc-3093-4af7-8b3c-a2cacc61abbf.md`.
 - **Design reference:** `demo/*.png` (brand in mockups is "Basa Lagbe"; product name is VaratiyaBD).
 
 ## Audit summary (2026-12-22)
 
-| Area | Finding |
-|---|---|
-| Working | Boot, `welcome` page via Inertia, Vite build (5s), Pest 2/2, Pint, PHPStan L7, `tsc`, `vp check` |
-| Missing | Authentication (no routes/controllers), roles/permissions, all domain models/tables, admin, i18n, Bangla font, map/icon libs, real layouts/components |
-| Risks | `HandleInertiaRequests` shares the whole `User` model; Instrument Sans has no Bangla glyphs; CI triggers on `main` but branch is `master`; `/.claude` and `/CLAUDE.md` are git-ignored; `app.blade.php` has a dark-mode class hook but no UI for it; Boost's `post-update-cmd` runs `boost:update` (may refresh Boost-managed skills) |
-| Do not change | `AGENTS.md`, Boost-managed skills, `.env`, applied migrations |
+| Area          | Finding                                                                                                                                                                                                                                                                                                                               |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Working       | Boot, `welcome` page via Inertia, Vite build (5s), Pest 2/2, Pint, PHPStan L7, `tsc`, `vp check`                                                                                                                                                                                                                                      |
+| Missing       | Authentication (no routes/controllers), roles/permissions, all domain models/tables, admin, i18n, Bangla font, map/icon libs, real layouts/components                                                                                                                                                                                 |
+| Risks         | `HandleInertiaRequests` shares the whole `User` model; Instrument Sans has no Bangla glyphs; CI triggers on `main` but branch is `master`; `/.claude` and `/CLAUDE.md` are git-ignored; `app.blade.php` has a dark-mode class hook but no UI for it; Boost's `post-update-cmd` runs `boost:update` (may refresh Boost-managed skills) |
+| Do not change | `AGENTS.md`, Boost-managed skills, `.env`, applied migrations                                                                                                                                                                                                                                                                         |
 
 ## Development progress
 
 ### Project setup & Claude environment
+
 - [x] Project audited (structure, stack, config, tests, CI)
 - [x] Baseline checks recorded (see Test results)
 - [x] Custom skills created: `ui-ux-design`, `authentication-security`, `marketplace-business-logic`, `database-design`
@@ -31,7 +32,24 @@ Rule: update this file after every task (files touched, decisions, tests, open i
 - [ ] Decide whether to un-ignore `/.claude` custom skills and `/CLAUDE.md` in `.gitignore` (user decision)
 - [ ] Fix CI branch trigger (`main` vs `master`)
 
-### Everything below is pending (nothing built yet)
+### Lean MVP — Wave 0 Foundation (done 2026-12-22, branch `mvp/integration`)
+
+- [x] Packages added (approved): `intervention/image`, `leaflet`, `react-leaflet`, `lucide-react`, `@types/leaflet`
+- [x] Schema: 9 migrations, 9 enums, 22 models, factories, schema/model tests (agent 0a)
+- [x] Design system: Bangla font (Hind Siliguri via Bunny link), tokens, 3 layouts, ui components, `PropertyCard`, i18n (`bn`/`en`, `useT`) (agent 0b)
+- [x] Route module loader (`routes/modules/*.php`, loaded at root = bn and under `/en` with `en.` names), `SetLocale`, `App\Support\Locale`, `config/varatiya.php`, `BaseAppNotification`
+- [x] Safe Inertia shared props (trimmed user, never the full model), `HasLocalePreference`, morph map
+- [x] CI branch trigger fixed (`main` -> `master`)
+- [ ] MySQL dev: migrations only checked with `migrate --pretend`; **not applied** (needs user go-ahead)
+
+### Wave 1-3 (pending, one phase at a time; wait for user go-ahead between phases)
+
+- [ ] Wave 1: A Auth, B Catalog/locations, C Properties, D Discovery, E Engagement
+- [ ] Wave 2: admin dashboard + integration, SEO + i18n
+- [ ] Wave 3: verification (security review, code review, browser pass, a11y)
+
+### Remaining of the original checklist (superseded by the waves above)
+
 - [ ] Architecture: confirm open product questions (`.claude/skills/marketplace-business-logic/references/open-questions.md`)
 - [ ] UI/UX: design tokens in `app.css`, Bangla font, layouts, `components/ui`
 - [ ] Frontend: public pages (home, listing, details, map), i18n
@@ -48,35 +66,48 @@ Rule: update this file after every task (files touched, decisions, tests, open i
 ## Completed tasks — details
 
 ### Claude environment setup (2026-12-22)
+
 - **Created:** `CLAUDE.md`, `Progress.md`; skills `.claude/skills/{ui-ux-design,authentication-security,marketplace-business-logic,database-design}/` (each with `SKILL.md` + `references/`); installed `.claude/skills/frontend-design/` (+ `LICENSE.txt`) and `.claude/skills/web-design-guidelines/` (+ `references/command.md`).
 - **Modified:** none of the existing files. A temporary route skeleton and npm packages (leaflet, react-leaflet, lucide-react) added earlier in the session were reverted at the user's request; `git status` was clean afterwards.
 - **Decisions:**
-  - Enum names standardized across skills: `UserRole`, `UserStatus`, `PropertyStatus`.
-  - Contrast-safe brand tokens: mockup green `#16A34A` fails 4.5:1 with white text (3.30) → `#15803D` for buttons/links (5.02); mockup green kept for icons/markers only.
-  - Not installed on purpose: third-party security/code-review skills (copyleft or dependency-pushing); duplicates of Boost skills.
-  - Third-party skills: `frontend-design` verbatim (Apache-2.0); `web-design-guidelines` MIT, `command.md` hash verified, maintainer "Updating the Guidelines" section (shell commands) removed.
+    - Enum names standardized across skills: `UserRole`, `UserStatus`, `PropertyStatus`.
+    - Contrast-safe brand tokens: mockup green `#16A34A` fails 4.5:1 with white text (3.30) → `#15803D` for buttons/links (5.02); mockup green kept for icons/markers only.
+    - Not installed on purpose: third-party security/code-review skills (copyleft or dependency-pushing); duplicates of Boost skills.
+    - Third-party skills: `frontend-design` verbatim (Apache-2.0); `web-design-guidelines` MIT, `command.md` hash verified, maintainer "Updating the Guidelines" section (shell commands) removed.
 - **Pending user decision on npm packages** for the future map/icons (leaflet, react-leaflet, lucide-react were approved in chat, then the work was narrowed; re-confirm when feature work begins).
 
 ## Bugs found / fixed
+
 - Found (not fixed, out of setup scope): shared Inertia `auth.user` exposes the full model; CI branch mismatch; no Bangla-capable font.
 - Fixed: skill enum-name inconsistency (`Role`/`AccountStatus` → `UserRole`/`UserStatus`) in `authentication-security`.
 
 ## Files changed
+
 New: `CLAUDE.md`, `Progress.md`, `.claude/skills/{ui-ux-design,authentication-security,marketplace-business-logic,database-design,frontend-design,web-design-guidelines}/**`. Both `CLAUDE.md` and `.claude/` are git-ignored.
 
 ## Database changes
+
 None.
 
 ## Authentication progress
+
 Design-only (in `authentication-security` skill). No code.
 
 ## UI/UX progress
+
 Design rules and token proposal only (in `ui-ux-design`). No UI built.
 
 ## Security progress
+
 Checklist and target rules documented; no hardening applied yet.
 
-## Test results (2026-12-22, before any app change)
+## Test results (2026-12-22, end of Wave 0)
+
+- `php artisan test --compact`: 116 passed (521 assertions); `pint --test` pass; `phpstan analyse` 0 errors (**run from PowerShell**; Git Bash's lowercase `d:` path makes Larastan report false `env()` errors); `npm run types:check` pass; `npm run build` pass.
+- `npm run check` fails only on formatting of two Markdown files (`PROGRESS.md`, `demo/VaratiyaBD_SRS_v2.2_Updated.md`) that were added after the baseline; no code issues. Fix needs either reformatting the SRS or an ignore entry in `vite.config.ts` (owner approval).
+
+## Test results (baseline 2026-12-22, before any app change)
+
 - `php artisan test --compact`: 2 passed (requires `public/build` manifest — run `npm run build` first on a fresh checkout; without it ExampleTest returns 500)
 - `vendor/bin/pint --parallel --test`: pass
 - `vendor/bin/phpstan analyse`: 0 errors
@@ -84,16 +115,20 @@ Checklist and target rules documented; no hardening applied yet.
 - `npm run check`: pass (13 files formatted, 8 linted, no warnings)
 
 ## Build results
+
 `npm run build` succeeded (2026-12-22). Not re-run after the skill/docs-only changes (no app code touched).
 
 ## Known limitations
-- Skills describe *target* conventions; the proposed schema and lifecycle are defaults awaiting product-owner confirmation (31 open questions).
+
+- Skills describe _target_ conventions; the proposed schema and lifecycle are defaults awaiting product-owner confirmation (31 open questions).
 - Laravel Boost MCP timed out on connect during this session; skill API claims were verified against `vendor/` source instead. Inertia v3 automatic XSRF header, policy auto-discovery outside `App\Models`, `dimensions`/`current_password` rules, and `Limit`/`RateLimiter::for` usage are marked "verify" in the auth skill.
 - Skill frontmatter accepts only documented fields; `license`/`metadata` are accepted but unused. Skills were not trigger-tested in separate fresh sessions.
 - Font availability on bunny.net (Hind Siliguri, Noto Sans Bengali) was confirmed by HTTP 200 only; weight lists unverified.
 
 ## Next recommended task
+
 Resolve the blocking product questions (roles/owner model, phone visibility, listing moderation rules, map provider, location dataset), then build the foundation in this order: design tokens + Bangla font + layouts → auth (register/login/reset/verify + account-status middleware + safe shared props) → schema migrations/seeders → listings.
 
 ## Last updated
-2026-12-22 — Claude environment setup.
+
+2026-12-22 — Wave 0 (Foundation) complete.
