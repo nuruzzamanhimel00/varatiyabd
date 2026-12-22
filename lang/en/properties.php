@@ -1,0 +1,75 @@
+<?php
+
+return [
+    'flash' => [
+        'draft_created' => 'Draft saved. Now add photos of your property.',
+        'saved' => 'Your changes were saved.',
+        'sent_to_review' => 'Saved. Because you changed key details, the listing is back in review.',
+        'submitted' => 'Your listing was submitted for approval.',
+        'rented' => 'Marked as rented. It is no longer shown in search.',
+        'unavailable' => 'Marked as unavailable. It is hidden from search.',
+        'reactivated' => 'Your listing is live again.',
+        'renewed' => 'Your listing was renewed.',
+        'renewed_for_review' => 'Renewal submitted. The listing will go live after approval.',
+        'archived' => 'The listing was archived.',
+        'approved' => 'The listing was approved.',
+        'rejected' => 'The listing was rejected and the owner was notified.',
+        'changes_requested' => 'Changes were requested and the owner was notified.',
+        'note_added' => 'Internal note added.',
+        'images_added' => 'Photos uploaded.',
+        'image_deleted' => 'Photo deleted.',
+        'cover_set' => 'Cover photo updated.',
+    ],
+    'errors' => [
+        'invalid_transition' => 'A listing cannot move from ":from" to ":to".',
+        'key_fields_locked' => 'These details cannot be changed while the listing is rented or unavailable: :fields. Reactivate it first.',
+        'upazila_required' => 'Select an upazila before choosing an area.',
+        'attribute_invalid' => 'This value is not valid.',
+    ],
+    'blockers' => [
+        'images' => 'Add at least one photo.',
+        'cover' => 'Choose a cover photo.',
+        'location' => 'Mark the property on the map.',
+        'attributes' => 'Fill in the required property details.',
+        'owner_not_approved' => 'The owner account is not approved.',
+    ],
+    'history' => [
+        'key_fields_edited' => 'Key details were edited: :fields',
+        'renewed' => 'Renewed by the owner after expiry.',
+        'expired' => 'The expiry date passed.',
+    ],
+    'images' => [
+        'unreadable' => 'This file is not a readable image.',
+        'wrong_type' => 'Only JPG, PNG or WebP photos are allowed.',
+        'too_large' => 'Each photo must be at most :max MB.',
+        'too_small' => 'Photos must be at least :width x :height pixels.',
+        'too_many' => 'A listing can have at most :max photos.',
+        'too_many_pixels' => 'This photo is too large to process.',
+        'keep_one' => 'A live listing must keep at least one photo.',
+        'reorder_mismatch' => 'The photo order is not valid.',
+    ],
+    'mail' => [
+        'greeting' => 'Hello :name,',
+        'reason_label' => 'Message from the reviewer:',
+        'approved' => [
+            'subject' => 'Your listing ":title" is approved',
+            'line' => 'Good news: ":title" is approved and now visible to renters.',
+            'action' => 'View listing',
+        ],
+        'rejected' => [
+            'subject' => 'Your listing ":title" was rejected',
+            'line' => 'We could not approve ":title".',
+            'action' => 'Review and edit',
+        ],
+        'changes_requested' => [
+            'subject' => 'Changes requested for ":title"',
+            'line' => 'Please update ":title" and submit it again.',
+            'action' => 'Edit listing',
+        ],
+        'expired' => [
+            'subject' => 'Your listing ":title" has expired',
+            'line' => '":title" is no longer shown in search. Renew it to publish it again.',
+            'action' => 'Renew listing',
+        ],
+    ],
+];
