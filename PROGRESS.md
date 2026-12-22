@@ -128,6 +128,15 @@ Design rules and token proposal only (in `ui-ux-design`). No UI built.
 
 Checklist and target rules documented; no hardening applied yet.
 
+## Wave 4 (follow-ups after the MVP, 2026-12-22) — merged on `mvp/integration`
+
+- Security: CSP as `Content-Security-Policy-Report-Only` (`CSP_MODE`), `trustHosts` in production (`TRUSTED_HOSTS`).
+- Inquiries: new `Viewed` status (auto-set when the seller opens the inbox, `viewed_at` column). Admin accounts now sign in only at `/admin/login`; `/login` rejects them with the generic failure.
+- Listings: attributes can be scoped to subcategories (pivot table; mess/hostel fields only for mess and hostel), optional city select in the wizard, optimistic image move/cover, `properties:purge-archived` (daily, 90 days, `LISTING_ARCHIVE_RETENTION_DAYS`) and file removal on force delete.
+- SEO/infra: sitemap cache flushed by model observers on visibility changes, slug-redirect and hreflang tests, `ci-mysql` job in `.github/workflows/tests.yml` (first real run happens on the first PR/push to `master`).
+- Demo data: 61 Pexels photos with `CREDITS.json` under `database/seeders/demo/images/` are committed. The `DemoSeeder` itself is NOT written yet.
+- Gate after the last merge: Pest 1004 passed on SQLite and on MySQL (`varatiyabd_test`); Pint, PHPStan (0 errors), `types:check`, `npm run build` pass. The optimistic image UI and the city/attribute UI were checked by tsc and lint only, not in a browser.
+
 ## Test results (2026-12-22, end of Wave 3)
 
 - `php artisan test --compact`: 925 passed on SQLite `:memory:` and 925 passed on MySQL (`varatiyabd_test`); `pint --test` pass; `phpstan analyse` 0 errors (PowerShell); `npm run types:check` pass; `npm run check` pass (0 warnings); `npm run build` pass.
@@ -172,4 +181,4 @@ Resolve the blocking product questions (roles/owner model, phone visibility, lis
 
 ## Last updated
 
-2026-12-22 — Wave 3 complete and merged on `mvp/integration`. Nothing committed to `master`, nothing pushed.
+2026-12-22 — Wave 4 follow-ups merged on `mvp/integration`; work stopped for the day. Next: DemoSeeder, then Phase 2. Nothing committed to `master`, nothing pushed.
