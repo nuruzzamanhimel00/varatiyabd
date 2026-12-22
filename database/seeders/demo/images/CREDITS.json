@@ -1,0 +1,551 @@
+[
+    {
+        "file": "apartment-bathroom/01-bright-vanity.jpg",
+        "group": "apartment-bathroom",
+        "title": "Bright minimalist bathroom with modern vanity",
+        "author": "Michael Gault Photos",
+        "source_url": "https://www.pexels.com/photo/10258628/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "apartment-bathroom/02-ceramic-sink-toilet.jpg",
+        "group": "apartment-bathroom",
+        "title": "Modern bathroom with ceramic sink and toilet",
+        "author": "Artbovich",
+        "source_url": "https://www.pexels.com/photo/7031719/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "apartment-bathroom/03-glass-shower.jpg",
+        "group": "apartment-bathroom",
+        "title": "Modern bathroom with glass shower enclosure",
+        "author": "Hson",
+        "source_url": "https://www.pexels.com/photo/34574604/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "apartment-bathroom/04-small-bathroom.jpg",
+        "group": "apartment-bathroom",
+        "title": "Small modern bathroom",
+        "author": "Artbovich",
+        "source_url": "https://www.pexels.com/photo/6890406/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "apartment-bedroom/01-sunlit-unmade-bed.jpg",
+        "group": "apartment-bedroom",
+        "title": "Bedroom with unmade bed near window",
+        "author": "Artbovich",
+        "source_url": "https://www.pexels.com/photo/6903157/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "apartment-bedroom/02-light-bedroom-table.jpg",
+        "group": "apartment-bedroom",
+        "title": "Light bedroom with bed near table",
+        "author": "Artbovich",
+        "source_url": "https://www.pexels.com/photo/6782479/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "apartment-bedroom/03-elegant-lamps.jpg",
+        "group": "apartment-bedroom",
+        "title": "Interior design of a bedroom",
+        "author": "Artbovich",
+        "source_url": "https://www.pexels.com/photo/8082562/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "apartment-bedroom/04-blue-wall-bedroom.jpg",
+        "group": "apartment-bedroom",
+        "title": "Bedroom with beige headboard and blue walls",
+        "author": "Hson",
+        "source_url": "https://www.pexels.com/photo/34574606/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "apartment-bedroom/05-comfy-bed-bench.jpg",
+        "group": "apartment-bedroom",
+        "title": "Bedroom with comfy bed and bench",
+        "author": "Artbovich",
+        "source_url": "https://www.pexels.com/photo/7147299/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "apartment-bedroom/06-bed-and-tv.jpg",
+        "group": "apartment-bedroom",
+        "title": "Light bedroom with bed and curtains",
+        "author": "Artbovich",
+        "source_url": "https://www.pexels.com/photo/6588581/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "apartment-bedroom/07-small-single-bed.jpg",
+        "group": "apartment-bedroom",
+        "title": "Small bedroom with a single bed",
+        "author": "Lisa Anna",
+        "source_url": "https://www.pexels.com/photo/19878532/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "apartment-exterior/01-dhaka-highrise.jpg",
+        "group": "apartment-exterior",
+        "title": "High-rise apartment building in Dhaka",
+        "author": "Shaqeeb Hasan",
+        "source_url": "https://www.pexels.com/photo/37500649/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "apartment-exterior/02-savar-colorful-block.jpg",
+        "group": "apartment-exterior",
+        "title": "Colorful apartment building in Savar",
+        "author": "Shrabanmonir",
+        "source_url": "https://www.pexels.com/photo/39616235/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "apartment-exterior/04-white-balconies.jpg",
+        "group": "apartment-exterior",
+        "title": "White apartment buildings with balconies",
+        "author": "Dropshado",
+        "source_url": "https://www.pexels.com/photo/7672061/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "apartment-exterior/05-sunset-residential.jpg",
+        "group": "apartment-exterior",
+        "title": "Residential buildings in warm sunset light",
+        "author": "Gaurav Nik",
+        "source_url": "https://www.pexels.com/photo/14043284/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "apartment-exterior/06-yellow-grey-panels.jpg",
+        "group": "apartment-exterior",
+        "title": "Apartment building under blue sky",
+        "author": "Mia Vargas",
+        "source_url": "https://www.pexels.com/photo/9308434/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "apartment-kitchen/01-dining-kitchen.jpg",
+        "group": "apartment-kitchen",
+        "title": "Kitchen with round dining table",
+        "author": "Artbovich",
+        "source_url": "https://www.pexels.com/photo/7166645/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "apartment-kitchen/02-wooden-table-kitchen.jpg",
+        "group": "apartment-kitchen",
+        "title": "Stylish kitchen with wooden table",
+        "author": "Artbovich",
+        "source_url": "https://www.pexels.com/photo/7195739/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "apartment-kitchen/03-contemporary-wood.jpg",
+        "group": "apartment-kitchen",
+        "title": "Contemporary kitchen with wooden accents",
+        "author": "Artbovich",
+        "source_url": "https://www.pexels.com/photo/6908565/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "apartment-kitchen/04-stainless-fridge.jpg",
+        "group": "apartment-kitchen",
+        "title": "Kitchen with wooden cabinets and refrigerator",
+        "author": "Curtis Adams",
+        "source_url": "https://www.pexels.com/photo/4221389/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "apartment-kitchen/05-bright-windows.jpg",
+        "group": "apartment-kitchen",
+        "title": "Kitchen with wooden cabinets and large windows",
+        "author": "Artbovich",
+        "source_url": "https://www.pexels.com/photo/8146322/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "apartment-living/02-bright-tv-room.jpg",
+        "group": "apartment-living",
+        "title": "Bright living room interior with TV set",
+        "author": "Mographe",
+        "source_url": "https://www.pexels.com/photo/19239905/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "apartment-living/03-corner-sofa.jpg",
+        "group": "apartment-living",
+        "title": "Modern living room with corner sofa",
+        "author": "Artbovich",
+        "source_url": "https://www.pexels.com/photo/6920439/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "apartment-living/04-airy-sofa-room.jpg",
+        "group": "apartment-living",
+        "title": "Sofa in a spacious living room",
+        "author": "Zion",
+        "source_url": "https://www.pexels.com/photo/9494898/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "apartment-living/05-navy-sofa.jpg",
+        "group": "apartment-living",
+        "title": "Modern living room with navy sofa",
+        "author": "Huy Phan",
+        "source_url": "https://www.pexels.com/photo/30386991/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "apartment-living/06-city-view-living.jpg",
+        "group": "apartment-living",
+        "title": "Bright living room with city view",
+        "author": "Naimbic",
+        "source_url": "https://www.pexels.com/photo/2030037/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "apartment-living/07-blue-accent-living.jpg",
+        "group": "apartment-living",
+        "title": "Apartment living room with blue accents",
+        "author": "Erdem Ozdemir",
+        "source_url": "https://www.pexels.com/photo/16056400/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "apartment-living/08-balcony-hardwood.jpg",
+        "group": "apartment-living",
+        "title": "Bright living room with hardwood floor and balcony",
+        "author": "Peter Vang",
+        "source_url": "https://www.pexels.com/photo/36816986/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "apartment-living/09-cozy-armchair.jpg",
+        "group": "apartment-living",
+        "title": "Cozy living room with armchair and couch",
+        "author": "Max Vakhtbovych",
+        "source_url": "https://www.pexels.com/photo/7060811/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "balcony-view/01-street-from-balcony.jpg",
+        "group": "balcony-view",
+        "title": "Sunlit street view from a balcony",
+        "author": "Lius Hansen",
+        "source_url": "https://www.pexels.com/photo/13927181/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "balcony-view/02-sunlit-railing.jpg",
+        "group": "balcony-view",
+        "title": "Sunny view of urban apartments from a balcony",
+        "author": "Hiroom",
+        "source_url": "https://www.pexels.com/photo/17000987/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "balcony-view/03-balcony-greenery.jpg",
+        "group": "balcony-view",
+        "title": "Balcony with wooden table overlooking greenery",
+        "author": "Bilakis",
+        "source_url": "https://www.pexels.com/photo/14849240/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "balcony-view/04-terrace-chairs.jpg",
+        "group": "balcony-view",
+        "title": "Terrace with two chairs overlooking the city skyline",
+        "author": "Diohasbi",
+        "source_url": "https://www.pexels.com/photo/1105117/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "balcony-view/05-sunset-balcony.jpg",
+        "group": "balcony-view",
+        "title": "Modern apartment buildings and balconies at sunset",
+        "author": "Nguyen Quang Vu",
+        "source_url": "https://www.pexels.com/photo/21613203/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "city-dhaka/01-foggy-highrises.jpg",
+        "group": "city-dhaka",
+        "title": "Dhaka high-rises on a foggy day",
+        "author": "Ferdous",
+        "source_url": "https://www.pexels.com/photo/11576092/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "city-dhaka/02-blue-sky-towers.jpg",
+        "group": "city-dhaka",
+        "title": "City buildings under blue sky, Dhaka",
+        "author": "Ferdous",
+        "source_url": "https://www.pexels.com/photo/13525370/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "city-dhaka/03-skyline-sunset.jpg",
+        "group": "city-dhaka",
+        "title": "Dhaka skyline at sunset",
+        "author": "Mehrajul Karim",
+        "source_url": "https://www.pexels.com/photo/28771333/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "city-dhaka/04-street-traffic.jpg",
+        "group": "city-dhaka",
+        "title": "Street traffic in Dhaka",
+        "author": "Tanhatamannasyed",
+        "source_url": "https://www.pexels.com/photo/37408581/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "garage-parking/01-underground-lanes.jpg",
+        "group": "garage-parking",
+        "title": "Underground parking garage with marked lanes",
+        "author": "Shovan Datta",
+        "source_url": "https://www.pexels.com/photo/17474293/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "garage-parking/02-lit-garage.jpg",
+        "group": "garage-parking",
+        "title": "Well-lit underground parking garage",
+        "author": "Tibszabo",
+        "source_url": "https://www.pexels.com/photo/18344080/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "house-exterior/01-twin-houses.jpg",
+        "group": "house-exterior",
+        "title": "Symmetrical modern twin houses",
+        "author": "Karolina K",
+        "source_url": "https://www.pexels.com/photo/30580640/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "house-exterior/03-tin-house-solar.jpg",
+        "group": "house-exterior",
+        "title": "Tin-roof house with solar panel in Sandwip",
+        "author": "Mahidul Islam Nakib",
+        "source_url": "https://www.pexels.com/photo/40878085/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "house-exterior/05-two-story-home.jpg",
+        "group": "house-exterior",
+        "title": "White and gray two-story house",
+        "author": "Curtis Adams",
+        "source_url": "https://www.pexels.com/photo/4832530/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "house-exterior/06-rural-durgapur.jpg",
+        "group": "house-exterior",
+        "title": "Rural house in Durgapur, Bangladesh",
+        "author": "Mahidul Islam Nakib",
+        "source_url": "https://www.pexels.com/photo/41117394/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "office-space/01-bright-desks.jpg",
+        "group": "office-space",
+        "title": "White desks and swivel chairs in the office",
+        "author": "Artbovich",
+        "source_url": "https://www.pexels.com/photo/7750129/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "office-space/02-glass-partitions.jpg",
+        "group": "office-space",
+        "title": "Contemporary office with glass partitions",
+        "author": "Mikhail Nilov",
+        "source_url": "https://www.pexels.com/photo/9300768/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "office-space/03-modern-open.jpg",
+        "group": "office-space",
+        "title": "Spacious modern office interior",
+        "author": "Mike van Schoonderwalt",
+        "source_url": "https://www.pexels.com/photo/5511098/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "office-space/04-ergonomic-chairs.jpg",
+        "group": "office-space",
+        "title": "Modern office with ergonomic chairs",
+        "author": "Suits Coworking Spaces",
+        "source_url": "https://www.pexels.com/photo/33935830/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "office-space/05-open-cubicles.jpg",
+        "group": "office-space",
+        "title": "Modern open office space with cubicles",
+        "author": "Doan Thanh Binh",
+        "source_url": "https://www.pexels.com/photo/36631701/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "office-space/06-coworking.jpg",
+        "group": "office-space",
+        "title": "Open office interior with desks and chairs",
+        "author": "Myhq Workspaces",
+        "source_url": "https://www.pexels.com/photo/5444186/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "room-shared/01-hostel-dorm.jpg",
+        "group": "room-shared",
+        "title": "Hostel dorm room with bunk beds",
+        "author": "Cottonbro",
+        "source_url": "https://www.pexels.com/photo/5137980/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "room-shared/02-bunk-beds-storage.jpg",
+        "group": "room-shared",
+        "title": "Dorm room with bunk beds and built-in storage",
+        "author": "Cottonbro",
+        "source_url": "https://www.pexels.com/photo/5137986/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "room-shared/03-rustic-dorm.jpg",
+        "group": "room-shared",
+        "title": "Cozy rustic dorm room with bunk beds",
+        "author": "Kadernamuslu",
+        "source_url": "https://www.pexels.com/photo/35165103/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "room-shared/04-simple-single-room.jpg",
+        "group": "room-shared",
+        "title": "Minimalist bedroom with single bed and small workspace",
+        "author": "Vidal Balielo Jr Fotografia",
+        "source_url": "https://www.pexels.com/photo/11295825/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "room-shared/05-wooden-cabinet-room.jpg",
+        "group": "room-shared",
+        "title": "Small room with bed and cupboard",
+        "author": "Mywalkingdiary",
+        "source_url": "https://www.pexels.com/photo/4115551/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "room-shared/06-plant-corner-room.jpg",
+        "group": "room-shared",
+        "title": "Minimalist bedroom with wooden furniture and plant",
+        "author": "Hakim Satoso",
+        "source_url": "https://www.pexels.com/photo/5991542/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "shop-commercial/01-modern-storefront.jpg",
+        "group": "shop-commercial",
+        "title": "Modern empty storefront with large windows",
+        "author": "Timothy Huliselan",
+        "source_url": "https://www.pexels.com/photo/32367382/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "shop-commercial/02-awning-shops.jpg",
+        "group": "shop-commercial",
+        "title": "Local shops with striped awnings",
+        "author": "Alexis Ricardo Alaurin",
+        "source_url": "https://www.pexels.com/photo/8228650/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "shop-commercial/03-boutique-interior.jpg",
+        "group": "shop-commercial",
+        "title": "Interior of a boutique with clothes",
+        "author": "Rachel Claire",
+        "source_url": "https://www.pexels.com/photo/5490970/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "shop-commercial/04-light-clothes-store.jpg",
+        "group": "shop-commercial",
+        "title": "Light clothes store interior with wooden counter",
+        "author": "Skylar Kang",
+        "source_url": "https://www.pexels.com/photo/6044236/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "shop-commercial/05-wooden-shelf-store.jpg",
+        "group": "shop-commercial",
+        "title": "Bright shop interior with wooden shelves",
+        "author": "Polina Tankilevitch",
+        "source_url": "https://www.pexels.com/photo/3735185/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    }
+]
