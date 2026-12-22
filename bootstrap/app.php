@@ -43,10 +43,6 @@ return Application::configure(basePath: dirname(__DIR__))
         // The gates build locale-aware redirects, so the locale must be resolved before them.
         $middleware->prependToPriorityList(before: EnsureAccountApproved::class, prepend: SetLocale::class);
 
-        // Behind nginx/Cloudflare the client IP comes from the proxy headers; set TRUSTED_PROXIES
-        // (comma separated IPs/CIDRs, or `*`) in production so rate limits and audit logs see real IPs.
-        $middleware->trustProxies(at: env('TRUSTED_PROXIES') ? array_map('trim', explode(',', (string) env('TRUSTED_PROXIES'))) : null);
-
         $middleware->web(append: [
             SecurityHeaders::class,
             EncryptHistory::class,

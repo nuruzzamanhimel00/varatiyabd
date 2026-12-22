@@ -35,6 +35,12 @@ return [
     | The public OpenStreetMap tile server is for development only. Production
     | needs an OSM-compatible tile provider (SRS 7.9): set MAP_TILE_URL.
     */
+    /*
+     | Reverse proxies whose X-Forwarded-* headers are trusted (comma separated IPs/CIDRs, or `*`).
+     | Required in production behind nginx/Cloudflare so rate limits and audit logs see client IPs.
+     */
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
+
     'map' => [
         'tile_url' => env('MAP_TILE_URL', 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'),
         'attribution' => env('MAP_ATTRIBUTION', '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'),
