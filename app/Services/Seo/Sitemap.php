@@ -72,9 +72,11 @@ final class Sitemap
 
     private function partCount(): int
     {
-        $entries = count($this->fixedEntries()) + $this->propertyQuery()->count();
+        return (int) Cache::remember("seo:sitemap:count:{$this->maxUrls}", self::CACHE_SECONDS, function (): int {
+            $entries = count($this->fixedEntries()) + $this->propertyQuery()->count();
 
-        return max(1, (int) ceil($entries / $this->entriesPerPart()));
+            return max(1, (int) ceil($entries / $this->entriesPerPart()));
+        });
     }
 
     private function languageCount(): int

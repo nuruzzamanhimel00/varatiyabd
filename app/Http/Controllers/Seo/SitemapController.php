@@ -19,9 +19,11 @@ class SitemapController extends Controller
     /**
      * `GET /sitemap-{part}.xml`.
      */
-    public function part(Sitemap $sitemap, int $part): Response
+    public function part(Sitemap $sitemap, string $part): Response
     {
-        $xml = $sitemap->part($part);
+        abort_unless(ctype_digit($part) && strlen($part) <= 6, 404);
+
+        $xml = $sitemap->part((int) $part);
 
         abort_if($xml === null, 404);
 
