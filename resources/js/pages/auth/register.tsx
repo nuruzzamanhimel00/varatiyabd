@@ -1,6 +1,7 @@
 import { Form } from '@inertiajs/react';
 import { CircleAlert } from 'lucide-react';
 import { AppLink } from '@/components/AppLink';
+import { RichText } from '@/components/RichText';
 import { PageTitle } from '@/components/PageTitle';
 import {
     Button,
@@ -21,6 +22,27 @@ import { PasswordInput } from './partials/PasswordInput';
 import { useLocalizedUrl } from './partials/useLocalizedUrl';
 
 const accountTypes = ['buyer', 'seller', 'both'] as const;
+
+function NewTabLink({
+    href,
+    children,
+}: {
+    href: string;
+    children: React.ReactNode;
+}) {
+    const t = useT();
+
+    return (
+        <AppLink
+            href={href}
+            target="_blank"
+            className="font-medium text-brand-700 underline underline-offset-4"
+        >
+            {children}
+            <span className="sr-only"> {t('a11y.opensInNewTab')}</span>
+        </AppLink>
+    );
+}
 
 export default function Register() {
     const t = useT();
@@ -75,11 +97,7 @@ export default function Register() {
                                     error={errors.name}
                                     required
                                 >
-                                    <Input
-                                        name="name"
-                                        autoComplete="name"
-                                        autoFocus
-                                    />
+                                    <Input name="name" autoComplete="name" />
                                 </FormField>
 
                                 <FormField
@@ -140,25 +158,29 @@ export default function Register() {
                                         value="1"
                                         invalid={!!errors.terms}
                                         label={
-                                            <>
-                                                {t('auth.register.termsPrefix')}{' '}
-                                                <AppLink
-                                                    href={publicNav.terms}
-                                                    target="_blank"
-                                                    className="font-medium text-brand-700 underline underline-offset-4"
-                                                >
-                                                    {t('nav.terms')}
-                                                </AppLink>{' '}
-                                                {t('auth.register.and')}{' '}
-                                                <AppLink
-                                                    href={publicNav.privacy}
-                                                    target="_blank"
-                                                    className="font-medium text-brand-700 underline underline-offset-4"
-                                                >
-                                                    {t('nav.privacy')}
-                                                </AppLink>
-                                                {t('auth.register.termsSuffix')}
-                                            </>
+                                            <RichText
+                                                text={t('auth.register.terms')}
+                                                slots={{
+                                                    terms: (
+                                                        <NewTabLink
+                                                            href={
+                                                                publicNav.terms
+                                                            }
+                                                        >
+                                                            {t('nav.terms')}
+                                                        </NewTabLink>
+                                                    ),
+                                                    privacy: (
+                                                        <NewTabLink
+                                                            href={
+                                                                publicNav.privacy
+                                                            }
+                                                        >
+                                                            {t('nav.privacy')}
+                                                        </NewTabLink>
+                                                    ),
+                                                }}
+                                            />
                                         }
                                     />
                                     {errors.terms ? (

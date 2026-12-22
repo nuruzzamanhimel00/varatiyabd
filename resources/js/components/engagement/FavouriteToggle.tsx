@@ -5,6 +5,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useT } from '@/hooks/useT';
 import { authNav } from '@/lib/nav';
 import { toggle } from '@/routes/favourites';
+import { syncFavouriteIntoPage } from './favouritePageProps';
 import { useLocalizedUrl } from './useLocalizedUrl';
 
 export type FavouriteToggleProps = {
@@ -36,7 +37,7 @@ export function FavouriteToggle({
 }: FavouriteToggleProps) {
     const t = useT();
     const { isGuest } = useAuth();
-    const { url } = usePage();
+    const { url, props: pageProps } = usePage();
     const localize = useLocalizedUrl();
     const [favourited, setFavourited] = useState(initialFavourited);
     const [seenInitial, setSeenInitial] = useState(initialFavourited);
@@ -54,6 +55,10 @@ export function FavouriteToggle({
     });
 
     const toggleFavourite = () => {
+        if (http.processing) {
+            return;
+        }
+
         if (isGuest) {
             router.visit(
                 localize(
@@ -92,6 +97,11 @@ export function FavouriteToggle({
                             : 'engagement.favourite.removed',
                     ),
                 );
+                syncFavouriteIntoPage(
+                    pageProps,
+                    propertyId,
+                    response.favourited,
+                );
                 onChange?.(response.favourited);
             })
             .catch(rollback);
@@ -102,7 +112,7 @@ export function FavouriteToggle({
             <FavouriteButton
                 pressed={favourited}
                 propertyTitle={propertyTitle}
-                disabled={http.processing}
+                aria-disabled={http.processing || undefined}
                 onClick={toggleFavourite}
                 className={className}
             />

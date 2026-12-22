@@ -98,7 +98,10 @@ function StatsPanel() {
                                 key={item.id}
                                 className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4"
                             >
-                                <span className="min-w-0 truncate text-base font-semibold text-ink">
+                                <span
+                                    className="line-clamp-2 min-w-0 text-base font-semibold text-ink"
+                                    title={item.title}
+                                >
                                     {item.title}
                                 </span>
                                 <span className="text-sm text-ink-muted">

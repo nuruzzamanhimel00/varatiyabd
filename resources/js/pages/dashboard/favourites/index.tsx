@@ -7,7 +7,7 @@ import { useLocalizedUrl } from '@/components/engagement/useLocalizedUrl';
 import { usePageLoading } from '@/components/engagement/usePageLoading';
 import { PageTitle } from '@/components/PageTitle';
 import { PropertyCard } from '@/components/property/PropertyCard';
-import { PropertyCardSkeleton } from '@/components/property/PropertyCardSkeleton';
+import { PropertyCardSkeletonGrid } from '@/components/property/PropertyCardSkeleton';
 import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Card } from '@/components/ui/Card';
@@ -65,16 +65,10 @@ export default function FavouritesIndex() {
 
     if (loading) {
         content = (
-            <ul
-                aria-hidden="true"
+            <PropertyCardSkeletonGrid
+                count={3}
                 className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3"
-            >
-                {[0, 1, 2].map((item) => (
-                    <li key={item}>
-                        <PropertyCardSkeleton />
-                    </li>
-                ))}
-            </ul>
+            />
         );
     } else if (favourites.data.length === 0) {
         content = (
@@ -92,6 +86,7 @@ export default function FavouritesIndex() {
     } else {
         content = (
             <>
+                <h2 className="sr-only">{t('a11y.favouritesList')}</h2>
                 <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
                     {favourites.data.map((favourite) => (
                         <li key={favourite.id}>

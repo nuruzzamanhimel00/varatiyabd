@@ -44,6 +44,7 @@
     "properties.admin.owner": "মালিক: :name",
     "properties.admin.ownerTitle": "মালিক",
     "properties.admin.photoCount": ":count টি ছবি",
+    "properties.admin.photoCount_one": ":count টি ছবি",
     "properties.admin.photos": "ছবি (:count)",
     "properties.admin.place": "স্থান",
     "properties.admin.reasonLabel": "কারণ (মালিক এটি দেখতে পাবেন)",

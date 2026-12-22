@@ -35,7 +35,7 @@ export function Breadcrumbs({ items, className }: BreadcrumbsProps) {
                             {item.href && !last ? (
                                 <AppLink
                                     href={item.href}
-                                    className="inline-flex min-h-8 items-center rounded-control px-1 underline-offset-4 hover:text-ink hover:underline"
+                                    className="inline-flex min-h-11 items-center rounded-control px-1 underline-offset-4 hover:text-ink hover:underline"
                                 >
                                     {item.label}
                                 </AppLink>

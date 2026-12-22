@@ -34,7 +34,7 @@ export function FavouriteButton({
             aria-label={`${t('property.favourite.label')}: ${propertyTitle}`}
             className={cn(
                 'inline-flex size-11 items-center justify-center rounded-full bg-surface/95 text-ink-muted shadow-card transition-colors duration-150',
-                'hover:bg-surface hover:text-danger-solid disabled:cursor-not-allowed disabled:opacity-60',
+                'hover:bg-surface hover:text-danger-solid disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60',
                 pressed && 'text-danger-solid',
                 className,
             )}

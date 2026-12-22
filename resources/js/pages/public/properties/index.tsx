@@ -20,7 +20,7 @@ import { Seo } from '@/components/discovery/Seo';
 import { useNavigationState } from '@/components/discovery/useNavigationState';
 import { PropertyCardFavourite } from '@/components/engagement/PropertyCardFavourite';
 import { PropertyCard } from '@/components/property/PropertyCard';
-import { PropertyCardSkeleton } from '@/components/property/PropertyCardSkeleton';
+import { PropertyCardSkeletonGrid } from '@/components/property/PropertyCardSkeleton';
 import {
     Alert,
     Button,
@@ -206,6 +206,7 @@ export default function PropertiesIndex({
                         aria-busy={busy}
                         className="min-w-0 space-y-4"
                     >
+                        <h2 className="sr-only">{t('discovery.results')}</h2>
                         <div className="flex flex-wrap items-end justify-between gap-3">
                             <p
                                 role="status"
@@ -215,6 +216,7 @@ export default function PropertiesIndex({
                                 {busy
                                     ? t('common.loading')
                                     : t('discovery.list.count', {
+                                          plural: total,
                                           count: formatNumber(total, locale),
                                       })}
                             </p>
@@ -300,13 +302,10 @@ export default function PropertiesIndex({
                         ) : null}
 
                         {busy ? (
-                            <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                                {Array.from({ length: 6 }, (_, index) => (
-                                    <li key={index}>
-                                        <PropertyCardSkeleton />
-                                    </li>
-                                ))}
-                            </ul>
+                            <PropertyCardSkeletonGrid
+                                count={6}
+                                className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+                            />
                         ) : properties.data.length === 0 ? (
                             <EmptyState
                                 icon={<SearchX />}

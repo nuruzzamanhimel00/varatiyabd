@@ -111,7 +111,12 @@ function asText(value: unknown): string | null {
  * Toasts stack in a fixed region at the bottom (full width on phones,
  * bottom-right on larger screens) so they never cover the header.
  */
-export function FlashToasts() {
+export function FlashToasts({
+    aboveBottomNav = false,
+}: {
+    /** Lift the stack above a fixed mobile bottom navigation (hidden from `lg`). */
+    aboveBottomNav?: boolean;
+}) {
     const page = usePage();
     const sharedFlash = page.props.flash;
     const nativeFlash = (page as { flash?: Record<string, unknown> }).flash;
@@ -145,7 +150,14 @@ export function FlashToasts() {
     }
 
     return (
-        <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[60] flex flex-col gap-2 p-4 pb-safe sm:inset-x-auto sm:right-4 sm:bottom-4 sm:w-96">
+        <div
+            className={cn(
+                'pointer-events-none fixed inset-x-0 z-[60] flex flex-col gap-2 p-4 sm:inset-x-auto sm:right-4 sm:w-96',
+                aboveBottomNav
+                    ? 'bottom-[calc(6.5rem+env(safe-area-inset-bottom))] lg:bottom-4'
+                    : 'pb-safe bottom-0 sm:bottom-4',
+            )}
+        >
             {items.map((item) => (
                 <Toast
                     key={item.id}

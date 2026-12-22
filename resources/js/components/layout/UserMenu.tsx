@@ -32,13 +32,15 @@ function MenuLink({
     href,
     icon,
     children,
+    onNavigate,
 }: {
     href: string;
     icon: ReactNode;
     children: ReactNode;
+    onNavigate: () => void;
 }) {
     return (
-        <AppLink href={href} className={itemClass}>
+        <AppLink href={href} className={itemClass} onClick={onNavigate}>
             {icon}
             {children}
         </AppLink>
@@ -73,54 +75,64 @@ export function UserMenu({ user, showName = true, className }: UserMenuProps) {
                 </>
             }
         >
-            <div className="border-b border-line px-3 py-2">
-                <p className="truncate text-base font-semibold text-ink">
-                    {user.name}
-                </p>
-                <p className="truncate text-sm text-ink-muted">{user.email}</p>
-            </div>
-            <div className="py-1">
-                <MenuLink
-                    href={dashboardNav.dashboard}
-                    icon={<LayoutDashboard aria-hidden="true" />}
-                >
-                    {t('nav.user.dashboard')}
-                </MenuLink>
-                <MenuLink
-                    href={dashboardNav.profile}
-                    icon={<UserRound aria-hidden="true" />}
-                >
-                    {t('nav.user.profile')}
-                </MenuLink>
-                <MenuLink
-                    href={dashboardNav.settings}
-                    icon={<Settings aria-hidden="true" />}
-                >
-                    {t('nav.user.settings')}
-                </MenuLink>
-                {hasRole('admin') ? (
-                    <MenuLink
-                        href={adminNav.dashboard}
-                        icon={<ShieldCheck aria-hidden="true" />}
-                    >
-                        {t('nav.admin.panel')}
-                    </MenuLink>
-                ) : null}
-            </div>
-            <div className="border-t border-line px-1.5 py-2 sm:hidden">
-                <LanguageSwitcher />
-            </div>
-            <div className="border-t border-line pt-1">
-                <Link
-                    href={authNav.logout}
-                    method="post"
-                    as="button"
-                    className={itemClass}
-                >
-                    <LogOut aria-hidden="true" />
-                    {t('nav.logout')}
-                </Link>
-            </div>
+            {(close) => (
+                <>
+                    <div className="border-b border-line px-3 py-2">
+                        <p className="truncate text-base font-semibold text-ink">
+                            {user.name}
+                        </p>
+                        <p className="truncate text-sm text-ink-muted">
+                            {user.email}
+                        </p>
+                    </div>
+                    <div className="py-1">
+                        <MenuLink
+                            onNavigate={close}
+                            href={dashboardNav.dashboard}
+                            icon={<LayoutDashboard aria-hidden="true" />}
+                        >
+                            {t('nav.user.dashboard')}
+                        </MenuLink>
+                        <MenuLink
+                            onNavigate={close}
+                            href={dashboardNav.profile}
+                            icon={<UserRound aria-hidden="true" />}
+                        >
+                            {t('nav.user.profile')}
+                        </MenuLink>
+                        <MenuLink
+                            onNavigate={close}
+                            href={dashboardNav.settings}
+                            icon={<Settings aria-hidden="true" />}
+                        >
+                            {t('nav.user.settings')}
+                        </MenuLink>
+                        {hasRole('admin') ? (
+                            <MenuLink
+                                onNavigate={close}
+                                href={adminNav.dashboard}
+                                icon={<ShieldCheck aria-hidden="true" />}
+                            >
+                                {t('nav.admin.panel')}
+                            </MenuLink>
+                        ) : null}
+                    </div>
+                    <div className="border-t border-line px-1.5 py-2 sm:hidden">
+                        <LanguageSwitcher />
+                    </div>
+                    <div className="border-t border-line pt-1">
+                        <Link
+                            href={authNav.logout}
+                            method="post"
+                            as="button"
+                            className={itemClass}
+                        >
+                            <LogOut aria-hidden="true" />
+                            {t('nav.logout')}
+                        </Link>
+                    </div>
+                </>
+            )}
         </Dropdown>
     );
 }

@@ -1,6 +1,6 @@
 import { useHttp, usePage } from '@inertiajs/react';
 import { Check, Copy, MessageCircle, Phone, Send } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
@@ -11,6 +11,7 @@ import { Textarea } from '@/components/ui/Textarea';
 import { useAuth } from '@/hooks/useAuth';
 import { useLocale } from '@/hooks/useLocale';
 import { useT } from '@/hooks/useT';
+import { focusFirstInvalidSoon } from '@/lib/a11y';
 import { localizeDigits } from '@/lib/format';
 import { authNav, dashboardNav } from '@/lib/nav';
 import { store } from '@/routes/inquiries';
@@ -90,6 +91,14 @@ export function ContactActions({
     const [formOpen, setFormOpen] = useState(false);
     const [sent, setSent] = useState(false);
     const [copied, setCopied] = useState<string | null>(null);
+    const messageHintId = useId();
+    const sentCloseButton = useRef<HTMLButtonElement>(null);
+
+    useEffect(() => {
+        if (sent) {
+            sentCloseButton.current?.focus();
+        }
+    }, [sent]);
 
     const ownListing =
         isOwner || (ownerId !== undefined && user?.id === ownerId);
@@ -192,6 +201,7 @@ export function ContactActions({
     const sendMessage = () => {
         message
             .post(localize(store(propertyId).url), {
+                onError: () => focusFirstInvalidSoon(),
                 onSuccess: () => {
                     setSent(true);
                     message.reset('message');
@@ -240,6 +250,7 @@ export function ContactActions({
         message.clearErrors();
     };
     const messageLength = message.data.message.length;
+    const messageTooShort = messageLength < MESSAGE_MIN;
 
     return (
         <section
@@ -384,7 +395,11 @@ export function ContactActions({
                 footer={
                     sent ? (
                         <>
-                            <Button variant="outline" onClick={closeForm}>
+                            <Button
+                                ref={sentCloseButton}
+                                variant="outline"
+                                onClick={closeForm}
+                            >
                                 {t('common.close')}
                             </Button>
                             <ButtonLink href={dashboardNav.inquiries}>
@@ -393,16 +408,29 @@ export function ContactActions({
                         </>
                     ) : (
                         <>
+                            {messageTooShort ? (
+                                <p
+                                    id={messageHintId}
+                                    className="basis-full text-end text-sm text-ink-muted"
+                                >
+                                    {t('engagement.contact.form.sendHint', {
+                                        min: MESSAGE_MIN,
+                                    })}
+                                </p>
+                            ) : null}
                             <Button
                                 variant="outline"
                                 onClick={closeForm}
-                                disabled={message.processing}
+                                aria-disabled={message.processing || undefined}
                             >
                                 {t('common.cancel')}
                             </Button>
                             <Button
                                 loading={message.processing}
-                                disabled={messageLength < MESSAGE_MIN}
+                                aria-disabled={messageTooShort || undefined}
+                                aria-describedby={
+                                    messageTooShort ? messageHintId : undefined
+                                }
                                 onClick={sendMessage}
                             >
                                 {t('engagement.contact.form.send')}

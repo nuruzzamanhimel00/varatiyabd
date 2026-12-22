@@ -176,7 +176,7 @@ export function DashboardLayout({
                                     href={href}
                                     aria-current={active ? 'page' : undefined}
                                     className={cn(
-                                        'flex min-h-16 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-center text-sm leading-5 font-medium transition-colors duration-150',
+                                        'flex min-h-16 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-center text-sm leading-6 font-medium transition-colors duration-150',
                                         active
                                             ? 'text-brand-700'
                                             : 'text-ink-muted hover:text-ink',
@@ -203,7 +203,7 @@ export function DashboardLayout({
                 </ul>
             </nav>
 
-            <FlashToasts />
+            <FlashToasts aboveBottomNav />
         </div>
     );
 }

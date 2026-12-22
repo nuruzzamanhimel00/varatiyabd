@@ -28,7 +28,7 @@ export function ActiveFilters({
             <ul className="flex flex-wrap items-center gap-2">
                 {chips.map((chip) => (
                     <li key={chip.key}>
-                        <span className="inline-flex min-h-11 items-center gap-1 rounded-pill border border-brand-200 bg-brand-50 pr-1 pl-3.5 text-sm font-medium text-brand-800">
+                        <span className="inline-flex min-h-11 items-center gap-1 rounded-pill border border-brand-200 bg-brand-50 pr-0 pl-3.5 text-sm font-medium text-brand-800">
                             {chip.label}
                             <button
                                 type="button"
@@ -36,7 +36,7 @@ export function ActiveFilters({
                                 aria-label={t('discovery.removeFilter', {
                                     filter: chip.label,
                                 })}
-                                className="inline-flex size-9 items-center justify-center rounded-full hover:bg-brand-100"
+                                className="inline-flex size-11 items-center justify-center rounded-full hover:bg-brand-100"
                             >
                                 <X aria-hidden="true" className="size-4" />
                             </button>

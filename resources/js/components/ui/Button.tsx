@@ -18,7 +18,7 @@ type ButtonStyleOptions = {
 };
 
 const base =
-    'relative inline-flex items-center justify-center gap-2 rounded-pill text-center font-semibold leading-snug ' +
+    'relative inline-flex items-center justify-center gap-2 rounded-pill text-center font-semibold leading-normal ' +
     'transition-colors duration-150 select-none ' +
     'disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60';
 
@@ -63,7 +63,10 @@ export type ButtonProps = ComponentProps<'button'> &
 /**
  * Button.
  * States: default / hover / active / focus-visible (global ring) /
- * disabled (60% opacity, not-allowed) / loading (spinner, aria-busy, disabled).
+ * disabled (60% opacity, not-allowed) / loading (spinner, aria-busy,
+ * `aria-disabled`: clicks are ignored but the button keeps keyboard focus).
+ * To explain a blocked action, use `aria-disabled` + `aria-describedby`
+ * instead of `disabled` so the button stays focusable.
  * `type` defaults to "button": pass `type="submit"` for form submits.
  * `size="icon"` buttons MUST have an `aria-label`.
  */
@@ -78,13 +81,25 @@ export function Button({
     children,
     disabled,
     type = 'button',
+    onClick,
+    'aria-disabled': ariaDisabled,
     ...props
 }: ButtonProps) {
     return (
         <button
             type={type}
-            disabled={disabled || loading}
+            disabled={disabled}
+            aria-disabled={loading || ariaDisabled || undefined}
             aria-busy={loading || undefined}
+            onClick={(event) => {
+                if (loading || ariaDisabled === true || ariaDisabled === 'true') {
+                    event.preventDefault();
+
+                    return;
+                }
+
+                onClick?.(event);
+            }}
             className={cn(buttonVariants({ variant, size, fullWidth }), className)}
             {...props}
         >

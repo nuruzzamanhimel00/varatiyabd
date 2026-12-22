@@ -83,13 +83,10 @@
     "auth.password.hint": "কমপক্ষে ৮ অক্ষর।",
     "auth.password.show": "পাসওয়ার্ড দেখান",
     "auth.register.accountType": "আমি চাই",
-    "auth.register.and": "ও",
     "auth.register.emailHint": "এই ঠিকানায় যাচাইকরণের লিংক পাঠানো হবে।",
     "auth.register.haveAccount": "আগে থেকেই অ্যাকাউন্ট আছে?",
     "auth.register.submit": "অ্যাকাউন্ট খুলুন",
     "auth.register.subtitle": "ভাড়া খুঁজতে বা বিজ্ঞাপন দিতে VaratiyaBD-তে যোগ দিন। প্রতিটি অ্যাকাউন্ট অ্যাডমিন অনুমোদন করার পর চালু হয়।",
-    "auth.register.termsPrefix": "আমি",
-    "auth.register.termsSuffix": "-তে সম্মত।",
     "auth.register.title": "অ্যাকাউন্ট খুলুন",
     "auth.register.type.both": "দুটোই",
     "auth.register.type.both.hint": "আমি ভাড়া খুঁজতেও চাই, নিজের সম্পত্তির বিজ্ঞাপনও দিতে চাই।",
@@ -132,5 +129,6 @@
     "profile.passwordTitle": "পাসওয়ার্ড বদলান",
     "profile.removeAvatar": "বর্তমান ছবিটি সরিয়ে দিন",
     "profile.subtitle": "তথ্য হালনাগাদ রাখুন, যাতে অন্যরা আপনাকে বিশ্বাস করতে ও যোগাযোগ করতে পারেন।",
-    "profile.title": "আমার প্রোফাইল"
+    "profile.title": "আমার প্রোফাইল",
+    "auth.register.terms": "আমি :terms ও :privacy-তে সম্মত।"
 }

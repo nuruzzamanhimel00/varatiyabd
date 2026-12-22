@@ -23,7 +23,7 @@ import { UserLocationControl } from '@/components/map/UserLocationControl';
 import { FavouriteSyncProvider } from '@/components/engagement/favouriteSync';
 import { PropertyCardFavourite } from '@/components/engagement/PropertyCardFavourite';
 import { PropertyCard } from '@/components/property/PropertyCard';
-import { PropertyCardSkeleton } from '@/components/property/PropertyCardSkeleton';
+import { PropertyCardSkeletonGrid } from '@/components/property/PropertyCardSkeleton';
 import { Alert, Button, Dialog, EmptyState, Skeleton } from '@/components/ui';
 import { useLocale } from '@/hooks/useLocale';
 import { useT } from '@/hooks/useT';
@@ -285,10 +285,30 @@ export default function MapSearch({
     const truncated = results.data?.meta.truncated ?? false;
 
     const onTabKeyDown = (event: KeyboardEvent) => {
-        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-            event.preventDefault();
-            setTab((current) => (current === 'list' ? 'map' : 'list'));
+        const tabs: Tab[] = ['list', 'map'];
+        const index = tabs.indexOf(tab);
+        let nextIndex: number | null = null;
+
+        if (event.key === 'ArrowRight') {
+            nextIndex = (index + 1) % tabs.length;
+        } else if (event.key === 'ArrowLeft') {
+            nextIndex = (index - 1 + tabs.length) % tabs.length;
+        } else if (event.key === 'Home') {
+            nextIndex = 0;
+        } else if (event.key === 'End') {
+            nextIndex = tabs.length - 1;
         }
+
+        if (nextIndex === null) {
+            return;
+        }
+
+        event.preventDefault();
+        const nextTab = tabs[nextIndex];
+        setTab(nextTab);
+        window.requestAnimationFrame(() =>
+            document.getElementById(`tab-${nextTab}`)?.focus(),
+        );
     };
 
     const tabButton = (value: Tab, label: string, icon: ReactNode) => (
@@ -321,6 +341,7 @@ export default function MapSearch({
 
     const list = (
         <div aria-busy={loading} className="space-y-4">
+            <h2 className="sr-only">{t('a11y.results')}</h2>
             <div className="space-y-1">
                 <p
                     role="status"
@@ -330,6 +351,7 @@ export default function MapSearch({
                     {loading && results.data === null
                         ? t('common.loading')
                         : t('discovery.map.count', {
+                              plural: total,
                               count: formatNumber(total, locale),
                           })}
                 </p>
@@ -381,13 +403,7 @@ export default function MapSearch({
             ) : null}
 
             {results.data === null && results.status !== 'error' ? (
-                <ul className="space-y-4">
-                    {Array.from({ length: 3 }, (_, index) => (
-                        <li key={index}>
-                            <PropertyCardSkeleton />
-                        </li>
-                    ))}
-                </ul>
+                <PropertyCardSkeletonGrid count={3} className="space-y-4" />
             ) : properties.length === 0 && results.status === 'ready' ? (
                 <EmptyState
                     icon={<SearchX />}
@@ -509,7 +525,7 @@ export default function MapSearch({
                         </Button>
 
                         <div
-                            role="radiogroup"
+                            role="group"
                             aria-label={t('discovery.filters.radius')}
                             className="flex flex-wrap items-center gap-1.5"
                         >
@@ -520,8 +536,7 @@ export default function MapSearch({
                                     <button
                                         key={km}
                                         type="button"
-                                        role="radio"
-                                        aria-checked={active}
+                                        aria-pressed={active}
                                         onClick={() => changeRadius(km)}
                                         className={cn(
                                             'inline-flex min-h-11 min-w-11 items-center justify-center rounded-pill border px-3 text-base font-medium tabular-nums',

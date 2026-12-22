@@ -61,7 +61,7 @@ export function InquiryCard({
                             className="size-full object-cover"
                         />
                     ) : (
-                        <div className="flex size-full items-center justify-center text-ink-subtle">
+                        <div className="flex size-full items-center justify-center text-ink-muted">
                             <ImageOff aria-hidden="true" className="size-6" />
                         </div>
                     )}

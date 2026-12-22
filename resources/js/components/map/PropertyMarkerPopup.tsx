@@ -33,7 +33,7 @@ export function PropertyMarkerPopup({ property }: PropertyMarkerPopupProps) {
                         className="size-full object-cover"
                     />
                 ) : (
-                    <div className="flex size-full flex-col items-center justify-center gap-1 text-ink-subtle">
+                    <div className="flex size-full flex-col items-center justify-center gap-1 text-ink-muted">
                         <ImageOff aria-hidden="true" className="size-6" />
                         <span className="text-sm">{t('property.noPhoto')}</span>
                     </div>

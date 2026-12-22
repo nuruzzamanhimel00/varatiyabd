@@ -1,3 +1,4 @@
+import { router } from '@inertiajs/react';
 import { useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
@@ -52,8 +53,12 @@ export function Dropdown({
 
         document.addEventListener('pointerdown', onPointerDown);
         document.addEventListener('keydown', onKeyDown);
+        const removeNavigateListener = router.on('navigate', () =>
+            setOpen(false),
+        );
 
         return () => {
+            removeNavigateListener();
             document.removeEventListener('pointerdown', onPointerDown);
             document.removeEventListener('keydown', onKeyDown);
         };
