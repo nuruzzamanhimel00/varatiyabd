@@ -56,6 +56,7 @@ class LoginController extends Controller
         $home = Locale::route('home');
 
         Auth::guard('web')->logout();
+        Inertia::clearHistory();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

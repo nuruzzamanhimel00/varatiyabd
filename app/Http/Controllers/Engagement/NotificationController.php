@@ -22,6 +22,8 @@ class NotificationController extends Controller
         $unreadOnly = $request->query('filter') === 'unread';
 
         $paginator = ($unreadOnly ? $user->unreadNotifications() : $user->notifications())
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
             ->paginate(self::PER_PAGE)
             ->withQueryString();
 

@@ -22,7 +22,7 @@ Route::middleware(['auth', 'approved'])->group(function (): void {
 
     Route::post('/favourites/{property:id}', [FavouriteController::class, 'toggle'])
         ->withTrashed()
-        ->middleware('throttle:60,1')
+        ->middleware('throttle:60,1,favourites')
         ->name('favourites.toggle');
     Route::get('/my-favorites', [FavouriteController::class, 'index'])->name('favourites.index');
 

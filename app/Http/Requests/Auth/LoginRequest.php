@@ -9,6 +9,7 @@ use Illuminate\Auth\Events\Lockout;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -22,6 +23,9 @@ use Illuminate\Validation\ValidationException;
 class LoginRequest extends FormRequest
 {
     public const MAX_ATTEMPTS = 5;
+
+    /** Caps guessing against one account from many IPs (a botnet never trips the per-IP key). */
+    public const MAX_ATTEMPTS_PER_EMAIL_PER_HOUR = 30;
 
     public function authorize(): bool
     {
@@ -86,6 +90,8 @@ class LoginRequest extends FormRequest
 
         if (! Auth::attempt($credentials, $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
+            RateLimiter::hit($this->emailThrottleKey(), 3600);
+            $this->equaliseTiming();
 
             throw ValidationException::withMessages([
                 'email' => __('account.auth.failed'),
@@ -100,13 +106,19 @@ class LoginRequest extends FormRequest
      */
     protected function ensureIsNotRateLimited(): void
     {
-        if (! RateLimiter::tooManyAttempts($this->throttleKey(), self::MAX_ATTEMPTS)) {
+        $perIpLimited = RateLimiter::tooManyAttempts($this->throttleKey(), self::MAX_ATTEMPTS);
+        $perEmailLimited = RateLimiter::tooManyAttempts($this->emailThrottleKey(), self::MAX_ATTEMPTS_PER_EMAIL_PER_HOUR);
+
+        if (! $perIpLimited && ! $perEmailLimited) {
             return;
         }
 
         event(new Lockout($this));
 
-        $seconds = RateLimiter::availableIn($this->throttleKey());
+        $seconds = max(
+            $perIpLimited ? RateLimiter::availableIn($this->throttleKey()) : 0,
+            $perEmailLimited ? RateLimiter::availableIn($this->emailThrottleKey()) : 0,
+        );
 
         throw ValidationException::withMessages([
             'email' => __('account.auth.throttle', [
@@ -114,6 +126,27 @@ class LoginRequest extends FormRequest
                 'minutes' => (int) ceil($seconds / 60),
             ]),
         ]);
+    }
+
+    /**
+     * An unknown email skips the password hash check, so a miss would answer much faster than a
+     * wrong password. Spend the same hashing time to keep the two indistinguishable.
+     */
+    private function equaliseTiming(): void
+    {
+        $exists = User::query()
+            ->where('email', $this->string('email')->toString())
+            ->where(fn (Builder $query) => collect($this->constraints())->each(fn (Closure $constraint) => $constraint($query)))
+            ->exists();
+
+        if (! $exists) {
+            Hash::make($this->string('password')->toString());
+        }
+    }
+
+    protected function emailThrottleKey(): string
+    {
+        return 'login-email|'.Str::transliterate(Str::lower($this->string('email')->toString()));
     }
 
     protected function throttleKey(): string

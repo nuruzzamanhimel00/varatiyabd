@@ -22,7 +22,7 @@ Route::get('/properties/{property}', PropertyShowController::class)
 Route::get('/map-search', [MapSearchController::class, 'show'])->name('map-search');
 
 Route::get('/map-search/data', [MapSearchController::class, 'data'])
-    ->middleware('throttle:60,1')
+    ->middleware('throttle:60,1,map-data')
     ->name('map-search.data');
 
 Route::get('/category/{category:slug}', [LandingController::class, 'category'])->name('categories.show');
