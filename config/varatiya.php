@@ -1,0 +1,95 @@
+<?php
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Locales
+    |--------------------------------------------------------------------------
+    | Bangla is the default and lives at the URL root; English lives under /en.
+    */
+    'locales' => ['bn', 'en'],
+    'default_locale' => 'bn',
+    'locale_prefixes' => ['en'],
+
+    'currency' => [
+        'code' => 'BDT',
+        'symbol' => '৳',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Location search (SRS 7.4)
+    |--------------------------------------------------------------------------
+    */
+    'search' => [
+        'radius_options' => [1, 3, 5, 10, 15, 20, 30],
+        'default_radius' => 10,
+        'per_page' => 12,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Map
+    |--------------------------------------------------------------------------
+    | The public OpenStreetMap tile server is for development only. Production
+    | needs an OSM-compatible tile provider (SRS 7.9): set MAP_TILE_URL.
+    */
+    'map' => [
+        'tile_url' => env('MAP_TILE_URL', 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'),
+        'attribution' => env('MAP_ATTRIBUTION', '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'),
+        'center' => [23.8103, 90.4125],
+        'zoom' => 11,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Property listings (SRS 6)
+    |--------------------------------------------------------------------------
+    */
+    'listing' => [
+        'expiry_days' => 60,
+        'expiry_reminder_days' => 7,
+
+        // Editing any of these on an approved listing sends it back to review.
+        'reapproval_fields' => [
+            'title',
+            'category_id',
+            'subcategory_id',
+            'monthly_rent',
+            'size_sqft',
+            'description',
+            'division_id',
+            'district_id',
+            'city_id',
+            'upazila_id',
+            'area_id',
+            'latitude',
+            'longitude',
+        ],
+    ],
+
+    'uploads' => [
+        'disk' => env('UPLOADS_DISK', 'public'),
+        'images' => [
+            'max_count' => 15,
+            'max_kb' => 5120,
+            'mimes' => ['jpg', 'jpeg', 'png', 'webp'],
+            'quality' => 82,
+            'thumb_width' => 480,
+            'max_width' => 1600,
+        ],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Rate limits
+    |--------------------------------------------------------------------------
+    */
+    'rate_limits' => [
+        'inquiries_per_hour' => 5,
+        'inquiries_per_property_per_day' => 1,
+        'reports_per_day' => 10,
+    ],
+
+];
