@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\Ads;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -40,15 +41,16 @@ class SecurityHeaders
         };
 
         if ($header !== null) {
-            $response->headers->set($header, $this->policy());
+            $response->headers->set($header, $this->policy($this->isHtml($response)));
         }
     }
 
     /**
      * Inertia's page payload is an inert JSON script and the SEO JSON-LD is a data block, so neither
      * needs `script-src` allowances. Leaflet writes inline styles, hence `'unsafe-inline'` for styles.
+     * While AdSense is active, HTML documents additionally allow the Google ad hosts.
      */
-    private function policy(): string
+    private function policy(bool $document): string
     {
         $scripts = ["'self'"];
         $styles = ["'self'", "'unsafe-inline'", 'https://fonts.bunny.net'];
@@ -67,18 +69,40 @@ class SecurityHeaders
             $connect = [...$connect, ...$dev, 'ws://localhost:*', 'ws://127.0.0.1:*'];
         }
 
-        return implode('; ', [
+        $frames = null;
+
+        $ads = app(Ads::class);
+
+        if ($document && $ads->isActive()) {
+            $sources = $ads->contentSecurityPolicySources();
+            $scripts = [...$scripts, ...$sources['script']];
+            $images = [...$images, ...$sources['img']];
+            $connect = [...$connect, ...$sources['connect']];
+            $frames = ["'self'", ...$sources['frame']];
+        }
+
+        return implode('; ', array_filter([
             "default-src 'self'",
             'script-src '.implode(' ', $scripts),
             'style-src '.implode(' ', $styles),
             "font-src 'self' data: https://fonts.bunny.net",
             'img-src '.implode(' ', $images),
             'connect-src '.implode(' ', $connect),
+            $frames === null ? null : 'frame-src '.implode(' ', $frames),
             "frame-ancestors 'self'",
             "form-action 'self'",
             "base-uri 'self'",
             "object-src 'none'",
-        ]);
+        ]));
+    }
+
+    /**
+     * Ad hosts only matter to HTML documents, so crawler files (sitemap, robots.txt) and JSON
+     * never trigger a settings lookup.
+     */
+    private function isHtml(Response $response): bool
+    {
+        return str_contains((string) $response->headers->get('Content-Type'), 'text/html');
     }
 
     /**

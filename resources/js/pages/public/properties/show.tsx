@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Suspense, lazy } from 'react';
 import type { ReactNode } from 'react';
+import { AdSlot } from '@/components/ads/AdSlot';
 import { Breadcrumbs } from '@/components/discovery/Breadcrumbs';
 import { Gallery } from '@/components/discovery/Gallery';
 import { Seo } from '@/components/discovery/Seo';
@@ -408,6 +409,8 @@ export default function PropertyShow({
                                     </ul>
                                 </CardBody>
                             </Card>
+
+                            <AdSlot placement="details_sidebar" />
                         </div>
                     </aside>
 
@@ -423,6 +426,8 @@ export default function PropertyShow({
                                 {property.description}
                             </p>
                         </section>
+
+                        <AdSlot placement="details_after_description" />
 
                         <section aria-labelledby="price-title">
                             <h2
@@ -541,6 +546,8 @@ export default function PropertyShow({
                         </section>
                     </div>
                 </div>
+
+                <AdSlot placement="details_before_similar" className="mt-10" />
 
                 {nearby.length > 0 ? (
                     <section

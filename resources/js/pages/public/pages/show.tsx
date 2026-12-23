@@ -1,5 +1,7 @@
 import { ChevronRight } from 'lucide-react';
+import { Fragment } from 'react';
 import type { ReactNode } from 'react';
+import { AdSlot } from '@/components/ads/AdSlot';
 import { AppLink } from '@/components/AppLink';
 import { Breadcrumbs } from '@/components/discovery/Breadcrumbs';
 import { Seo } from '@/components/discovery/Seo';
@@ -28,6 +30,9 @@ type Props = {
     links: { slug: string; url: string }[];
     seo: SeoData;
 };
+
+/** Legal text and short utility pages carry no ads (thin or sensitive content). */
+const AD_FREE_PAGES = ['terms', 'privacy', 'contact'];
 
 /** Label key of each static page in the shared nav dictionary. */
 const LABEL_KEYS: Record<string, string> = {
@@ -58,6 +63,11 @@ export default function StaticPage({
     seo,
 }: Props) {
     const t = useT();
+    const showAds = !draft && !AD_FREE_PAGES.includes(page);
+    const middleAdAfter =
+        showAds && sections.length >= 4
+            ? Math.floor(sections.length / 2) - 1
+            : -1;
 
     return (
         <>
@@ -91,32 +101,36 @@ export default function StaticPage({
                         ) : null}
 
                         {sections.map((section, index) => (
-                            <section
-                                key={`${page}-${index}`}
-                                aria-labelledby={`${page}-section-${index}`}
-                                className="mt-8"
-                            >
-                                <h2
-                                    id={`${page}-section-${index}`}
-                                    className="text-2xl leading-snug font-semibold text-ink"
+                            <Fragment key={`${page}-${index}`}>
+                                <section
+                                    aria-labelledby={`${page}-section-${index}`}
+                                    className="mt-8"
                                 >
-                                    {section.heading}
-                                </h2>
-                                {section.paragraphs.map((text, i) => (
-                                    <p
-                                        key={i}
-                                        className="mt-3 text-base leading-7 text-ink"
+                                    <h2
+                                        id={`${page}-section-${index}`}
+                                        className="text-2xl leading-snug font-semibold text-ink"
                                     >
-                                        {text}
-                                    </p>
-                                ))}
-                                {section.items.length > 0 ? (
-                                    <List items={section.items} />
+                                        {section.heading}
+                                    </h2>
+                                    {section.paragraphs.map((text, i) => (
+                                        <p
+                                            key={i}
+                                            className="mt-3 text-base leading-7 text-ink"
+                                        >
+                                            {text}
+                                        </p>
+                                    ))}
+                                    {section.items.length > 0 ? (
+                                        <List items={section.items} />
+                                    ) : null}
+                                    {section.steps.length > 0 ? (
+                                        <List items={section.steps} ordered />
+                                    ) : null}
+                                </section>
+                                {index === middleAdAfter ? (
+                                    <AdSlot placement="article_middle" />
                                 ) : null}
-                                {section.steps.length > 0 ? (
-                                    <List items={section.steps} ordered />
-                                ) : null}
-                            </section>
+                            </Fragment>
                         ))}
 
                         {faqs.length > 0 ? (
@@ -154,6 +168,10 @@ export default function StaticPage({
                                 {t('pages.cta.safety')}
                             </ButtonLink>
                         </div>
+
+                        {showAds ? (
+                            <AdSlot placement="article_end" className="mt-10" />
+                        ) : null}
                     </article>
 
                     <nav

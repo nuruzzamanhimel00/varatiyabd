@@ -22,6 +22,20 @@ export type AppConfig = {
     map: MapConfig;
 };
 
+export type AdDevice = 'all' | 'desktop' | 'mobile';
+
+/** One configured ad placement (only placements that may render are sent). */
+export type AdPlacementConfig = {
+    slot: string;
+    device: AdDevice;
+};
+
+/** Shared `ads` prop: null while ads are off or no publisher id is set. */
+export type AdsConfig = {
+    publisher_id: string;
+    placements: Partial<Record<string, AdPlacementConfig>>;
+};
+
 /** Props shared with every Inertia page (see HandleInertiaRequests::share). */
 export type SharedProps = {
     name: string;
@@ -29,6 +43,7 @@ export type SharedProps = {
     auth: Auth;
     flash: FlashMessages;
     unreadNotifications: number;
+    ads: AdsConfig | null;
     config: AppConfig;
 };
 

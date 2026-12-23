@@ -10,7 +10,9 @@ import {
     Store,
     Warehouse,
 } from 'lucide-react';
+import { Fragment } from 'react';
 import type { ReactNode } from 'react';
+import { AdSlot, AdSlotListItem } from '@/components/ads/AdSlot';
 import { AppLink } from '@/components/AppLink';
 import { HeroSearch } from '@/components/discovery/HeroSearch';
 import { Seo } from '@/components/discovery/Seo';
@@ -112,6 +114,10 @@ export default function Home({
                 </div>
             </section>
 
+            <div className="mx-auto max-w-page px-4 sm:px-6 lg:px-8">
+                <AdSlot placement="home_after_hero" />
+            </div>
+
             <section
                 aria-labelledby="home-categories"
                 className="mx-auto max-w-page px-4 py-section sm:px-6 lg:px-8"
@@ -165,6 +171,10 @@ export default function Home({
                 )}
             </section>
 
+            <div className="mx-auto max-w-page px-4 sm:px-6 lg:px-8">
+                <AdSlot placement="home_after_categories" />
+            </div>
+
             <section
                 aria-labelledby="home-latest"
                 className="border-y border-line bg-surface"
@@ -206,17 +216,22 @@ export default function Home({
                     ) : (
                         <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                             {latest.map((property, index) => (
-                                <li key={property.id}>
-                                    <PropertyCard
-                                        property={property}
-                                        priority={index < 4}
-                                        actions={
-                                            <PropertyCardFavourite
-                                                property={property}
-                                            />
-                                        }
-                                    />
-                                </li>
+                                <Fragment key={property.id}>
+                                    <li>
+                                        <PropertyCard
+                                            property={property}
+                                            priority={index < 4}
+                                            actions={
+                                                <PropertyCardFavourite
+                                                    property={property}
+                                                />
+                                            }
+                                        />
+                                    </li>
+                                    {index === 3 && latest.length > 4 ? (
+                                        <AdSlotListItem placement="home_between_listings" />
+                                    ) : null}
+                                </Fragment>
                             ))}
                         </ul>
                     )}

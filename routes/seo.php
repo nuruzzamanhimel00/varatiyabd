@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Seo\AdsTxtController;
 use App\Http\Controllers\Seo\RobotsController;
 use App\Http\Controllers\Seo\SitemapController;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -26,6 +27,7 @@ Route::withoutMiddleware([
     HandleInertiaRequests::class,
 ])->group(function (): void {
     Route::get('/robots.txt', RobotsController::class)->name('seo.robots');
+    Route::get('/ads.txt', AdsTxtController::class)->name('seo.ads-txt');
     Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('seo.sitemap');
     Route::get('/sitemap-{part}.xml', [SitemapController::class, 'part'])
         ->where('part', '[0-9]+')
