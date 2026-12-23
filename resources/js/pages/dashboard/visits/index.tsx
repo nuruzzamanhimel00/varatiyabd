@@ -204,7 +204,7 @@ export default function VisitsIndex() {
                             href={tabHref(item.id)}
                             aria-current={tab === item.id ? 'page' : undefined}
                             className={cn(
-                                '-mb-px inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 px-4 text-base font-medium transition-colors',
+                                '-mb-px inline-flex min-h-11 shrink-0 items-center gap-2 border-b-2 px-4 text-base font-medium whitespace-nowrap transition-colors',
                                 tab === item.id
                                     ? 'border-brand-600 text-brand-800'
                                     : 'border-transparent text-ink-muted hover:text-ink',

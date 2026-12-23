@@ -4,6 +4,7 @@ use App\Models\SupportTicket;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Str;
 
 /**
  * Support module test helpers.
@@ -54,7 +55,7 @@ function supportPdf(string $name = 'document.pdf', int $extraBytes = 0): Uploade
  */
 function contactToken(int $secondsAgo = 10): string
 {
-    return Crypt::encryptString((string) (now()->getTimestamp() - $secondsAgo));
+    return Crypt::encryptString(Str::random(24).'|'.(now()->getTimestamp() - $secondsAgo));
 }
 
 /**

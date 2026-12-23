@@ -230,6 +230,24 @@ describe('buyer', function (): void {
         Notification::assertSentTo($scenario['seller'], VisitRequestNotification::class, fn (VisitRequestNotification $notification): bool => $notification->event === 'reschedule_accepted');
     });
 
+    it('tells the other party, whichever accept route the caller used', function (): void {
+        Notification::fake();
+        $scenario = visitScenario('rescheduled');
+
+        $this->actingAs($scenario['buyer'])->postJson(route('visits.accept', $scenario['visit']))->assertOk();
+
+        Notification::assertSentTo($scenario['seller'], VisitRequestNotification::class, fn (VisitRequestNotification $notification): bool => $notification->event === 'reschedule_accepted');
+        Notification::assertNotSentTo($scenario['buyer'], VisitRequestNotification::class);
+
+        Notification::fake();
+        $pending = visitScenario('pending');
+
+        $this->actingAs($pending['seller'])->postJson(route('visits.accept-reschedule', $pending['visit']))->assertOk();
+
+        Notification::assertSentTo($pending['buyer'], VisitRequestNotification::class, fn (VisitRequestNotification $notification): bool => $notification->event === 'accepted');
+        Notification::assertNotSentTo($pending['seller'], VisitRequestNotification::class);
+    });
+
     it('can cancel after a suggestion and may then ask again', function (): void {
         $scenario = visitScenario('rescheduled');
 

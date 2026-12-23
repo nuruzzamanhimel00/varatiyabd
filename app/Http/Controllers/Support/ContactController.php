@@ -64,8 +64,11 @@ class ContactController extends Controller
 
         $token = $request->input('form_token');
 
-        $this->contact->assertHumanTiming(is_string($token) ? $token : null);
+        $token = is_string($token) ? $token : null;
+
+        $this->contact->assertHumanTiming($token);
         $this->contact->throttle((string) $request->ip(), (string) $request->validated('email'));
+        $this->contact->consumeToken($token);
 
         /** @var array{name: string, email: string, phone: string|null, subject: string, message: string} $data */
         $data = $request->safe()->only(['name', 'email', 'phone', 'subject', 'message']);

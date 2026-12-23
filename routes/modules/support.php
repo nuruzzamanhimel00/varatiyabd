@@ -26,7 +26,7 @@ Route::middleware(['auth', 'approved'])->group(function (): void {
     Route::get('/support/create', [TicketController::class, 'create'])->name('support.create');
     Route::post('/support', [TicketController::class, 'store'])->name('support.store');
     Route::get('/support/{ticket}', [TicketController::class, 'show'])->whereNumber('ticket')->name('support.show');
-    Route::post('/support/{ticket}/reply', [TicketController::class, 'reply'])->whereNumber('ticket')->name('support.reply');
+    Route::post('/support/{ticket}/reply', [TicketController::class, 'reply'])->middleware('throttle:10,10,ticket-reply')->whereNumber('ticket')->name('support.reply');
     Route::post('/support/{ticket}/close', [TicketController::class, 'close'])->whereNumber('ticket')->name('support.close');
     Route::get('/support/{ticket}/attachments/{attachment}', [TicketAttachmentController::class, 'download'])
         ->whereNumber(['ticket', 'attachment'])

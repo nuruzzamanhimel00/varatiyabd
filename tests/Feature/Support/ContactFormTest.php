@@ -141,6 +141,15 @@ it('accepts a submission right after the minimum fill time', function (): void {
     expect(ContactMessage::query()->count())->toBe(1);
 });
 
+it('accepts a form token only once', function (): void {
+    $token = contactToken(5);
+
+    $this->post('/contact', contactPayload(['form_token' => $token]))->assertSessionHasNoErrors();
+    $this->post('/contact', contactPayload(['form_token' => $token, 'email' => 'other@example.com']))->assertSessionHasErrors('form_token');
+
+    expect(ContactMessage::query()->count())->toBe(1);
+});
+
 it('rejects a missing, forged or expired form token', function (?string $token): void {
     $this->post('/contact', contactPayload(['form_token' => $token]))->assertSessionHasErrors('form_token');
 

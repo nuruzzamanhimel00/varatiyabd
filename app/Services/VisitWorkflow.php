@@ -206,7 +206,7 @@ class VisitWorkflow
      */
     private function move(VisitRequest $visit, User $actor, VisitStatus $to, array $attributes, string $event): VisitRequest
     {
-        $moved = DB::transaction(function () use ($visit, $actor, $to, $attributes): VisitRequest {
+        $moved = DB::transaction(function () use ($visit, $actor, $to, $attributes, &$event): VisitRequest {
             $locked = VisitRequest::query()->whereKey($visit->getKey())->lockForUpdate()->firstOrFail();
             $party = $locked->partyOf($actor);
 
@@ -219,6 +219,7 @@ class VisitWorkflow
             }
 
             if ($locked->status === VisitStatus::Rescheduled && $to === VisitStatus::Accepted) {
+                $event = 'reschedule_accepted';
                 $attributes = [
                     'preferred_date' => $locked->suggested_date?->toDateString(),
                     'preferred_time' => $locked->suggested_time,
@@ -226,6 +227,10 @@ class VisitWorkflow
                     'suggested_time' => null,
                     'responded_at' => now(),
                 ];
+            }
+
+            if ($to === VisitStatus::Accepted && $event === 'reschedule_accepted' && $locked->status !== VisitStatus::Rescheduled) {
+                $event = 'accepted';
             }
 
             $locked->forceFill([...$attributes, 'status' => $to])->save();

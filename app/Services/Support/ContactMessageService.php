@@ -7,9 +7,11 @@ use App\Models\User;
 use App\Notifications\ContactMessageReceived;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -24,11 +26,23 @@ final class ContactMessageService
     public function __construct(private readonly AttachmentStorage $attachments) {}
 
     /**
-     * An encrypted timestamp rendered into the form.
+     * An encrypted one-time nonce and timestamp rendered into the form.
      */
     public function issueToken(): string
     {
-        return Crypt::encryptString((string) now()->getTimestamp());
+        return Crypt::encryptString(Str::random(24).'|'.now()->getTimestamp());
+    }
+
+    /**
+     * Burn the token so the same form render cannot be submitted twice.
+     */
+    public function consumeToken(?string $token): void
+    {
+        $ttl = (int) config('support.contact.form_token_ttl_minutes') * 60;
+
+        if ($token === null || ! Cache::add('contact:token:'.sha1($token), true, $ttl)) {
+            throw ValidationException::withMessages(['form_token' => __('support.contact.token_expired')]);
+        }
     }
 
     /**
@@ -107,6 +121,8 @@ final class ContactMessageService
             return null;
         }
 
-        return ctype_digit($value) ? (int) $value : null;
+        $parts = explode('|', $value);
+
+        return count($parts) === 2 && $parts[0] !== '' && ctype_digit($parts[1]) ? (int) $parts[1] : null;
     }
 }
