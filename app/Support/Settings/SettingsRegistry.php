@@ -27,6 +27,9 @@ final class SettingsRegistry
         $files = glob(__DIR__.'/Groups/*.php') ?: [];
         sort($files);
 
+        // General always comes first, so it is the page /admin/settings opens on.
+        usort($files, static fn (string $a, string $b): int => (basename($b) === 'GeneralGroup.php') <=> (basename($a) === 'GeneralGroup.php'));
+
         foreach ($files as $file) {
             $class = __NAMESPACE__.'\\Groups\\'.basename($file, '.php');
 

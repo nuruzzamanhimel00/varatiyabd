@@ -18,11 +18,11 @@ use App\Notifications\PropertyRejectedNotification;
 use App\Notifications\ReportDismissed;
 use App\Notifications\ReportResolved;
 use App\Notifications\SavedSearchDigest;
-use App\Notifications\VisitRequestNotification;
 use App\Notifications\SupportTicketCreated;
 use App\Notifications\SupportTicketReplied;
 use App\Notifications\SupportTicketStatusChanged;
 use App\Notifications\SupportTicketUserReplied;
+use App\Notifications\VisitRequestNotification;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 

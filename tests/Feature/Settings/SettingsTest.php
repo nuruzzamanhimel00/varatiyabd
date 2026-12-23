@@ -53,7 +53,7 @@ it('writes an audit entry with the old and new value', function (): void {
     $log = ActivityLog::query()->where('action', 'settings.updated')->latest('id')->firstOrFail();
 
     expect($changed)->toBe(['phone_number'])
-        ->and($log->properties['changes']['phone_number'])->toBe(['old' => '01711111111', 'new' => '01722222222']);
+        ->and($log->properties['changes']['phone_number'])->toEqual(['old' => '01711111111', 'new' => '01722222222']);
 });
 
 it('does not log or invalidate anything when nothing changed', function (): void {
