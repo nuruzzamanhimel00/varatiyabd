@@ -6,6 +6,7 @@ import {
     Search,
     SearchX,
     SlidersHorizontal,
+    X,
 } from 'lucide-react';
 import { Fragment, Suspense, lazy, useEffect, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
@@ -19,6 +20,8 @@ import {
 import type { FilterDraft } from '@/components/discovery/filterParams';
 import { Seo } from '@/components/discovery/Seo';
 import { useIsClient } from '@/components/discovery/useIsClient';
+import { PlaceAutocomplete } from '@/components/places/PlaceAutocomplete';
+import { placeName } from '@/components/places/placeName';
 import { useMapResults } from '@/components/discovery/useMapResults';
 import type { MapBounds } from '@/components/map/PropertiesMap';
 import { UserLocationControl } from '@/components/map/UserLocationControl';
@@ -43,6 +46,7 @@ import type {
     SelectedFilters,
     SeoData,
 } from '@/types/discovery';
+import type { PlaceSuggestion } from '@/types/places';
 import type { SharedProps } from '@/types/shared';
 
 const PropertiesMap = lazy(() => import('@/components/map/PropertiesMap'));
@@ -52,6 +56,8 @@ type Props = {
     selected: SelectedFilters;
     options: FilterLists;
     markerLimit: number;
+    /** The landmark named by `?place=` (verified, public), if any. */
+    place: PlaceSuggestion | null;
     seo: SeoData;
 };
 
@@ -75,6 +81,7 @@ export default function MapSearch({
     selected,
     options,
     markerLimit,
+    place: initialPlace,
     seo,
 }: Props) {
     const t = useT();
@@ -94,6 +101,9 @@ export default function MapSearch({
     const [tab, setTab] = useState<Tab>('list');
     const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
     const [attempt, setAttempt] = useState(0);
+    const [landmark, setLandmark] = useState<PlaceSuggestion | null>(
+        initialPlace,
+    );
 
     const defaultCenter: LatLng = {
         lat: config.map.center[0],
@@ -102,6 +112,13 @@ export default function MapSearch({
     const chosenCenter: LatLng | null =
         applied.lat !== null && applied.lng !== null
             ? { lat: applied.lat, lng: applied.lng }
+            : null;
+    // The landmark only counts while the centre is still on it.
+    const activeLandmark =
+        landmark &&
+        applied.lat === landmark.latitude &&
+        applied.lng === landmark.longitude
+            ? landmark
             : null;
     const hasLocation = [
         applied.division,
@@ -164,12 +181,20 @@ export default function MapSearch({
             ]),
         ).toString();
 
+        const shareableSearch = new URLSearchParams(search);
+
+        if (activeLandmark) {
+            shareableSearch.set('place', String(activeLandmark.id));
+        }
+
+        const nextSearch = shareableSearch.toString();
+
         window.history.replaceState(
             window.history.state,
             '',
-            `${window.location.pathname}${search ? `?${search}` : ''}`,
+            `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}`,
         );
-    }, [applied]);
+    }, [applied, activeLandmark?.id]);
 
     const resetView = () => {
         setViewport(null);
@@ -186,6 +211,30 @@ export default function MapSearch({
             lat: position.lat,
             lng: position.lng,
             radius: previous.radius ?? config.defaultRadius,
+        }));
+    };
+
+    // Choosing a landmark centres the radius search on it ("near X, 3 km").
+    const pickLandmark = (picked: PlaceSuggestion) => {
+        resetView();
+        setLandmark(picked);
+        setApplied((previous) => ({
+            ...previous,
+            ...EMPTY_LOCATION,
+            lat: picked.latitude,
+            lng: picked.longitude,
+            radius: previous.radius ?? config.defaultRadius,
+        }));
+    };
+
+    const clearLandmark = () => {
+        resetView();
+        setLandmark(null);
+        setApplied((previous) => ({
+            ...previous,
+            lat: null,
+            lng: null,
+            radius: null,
         }));
     };
 
@@ -630,6 +679,38 @@ export default function MapSearch({
                             })}
                         </div>
                     </div>
+
+                    <div className="mt-3 flex flex-wrap items-center gap-3">
+                        <PlaceAutocomplete
+                            onSelect={pickLandmark}
+                            className="w-full sm:max-w-sm"
+                        />
+                        {activeLandmark ? (
+                            <p
+                                role="status"
+                                className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-pill bg-brand-100 py-1 ps-4 pe-1 text-base font-medium text-brand-800"
+                            >
+                                <span className="min-w-0 break-words">
+                                    {t('places.near', {
+                                        name: placeName(activeLandmark, locale),
+                                        km: formatDecimal(
+                                            radius ?? config.defaultRadius,
+                                            locale,
+                                            0,
+                                        ),
+                                    })}
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={clearLandmark}
+                                    aria-label={t('places.nearClear')}
+                                    className="inline-flex size-9 shrink-0 items-center justify-center rounded-full hover:bg-brand-200"
+                                >
+                                    <X aria-hidden="true" className="size-4" />
+                                </button>
+                            </p>
+                        ) : null}
+                    </div>
                 </div>
 
                 <div
@@ -690,6 +771,18 @@ export default function MapSearch({
                                         onHighlight={setHighlightedId}
                                         onSelect={(id) => select(id)}
                                         center={center}
+                                        landmark={
+                                            activeLandmark
+                                                ? {
+                                                      lat: activeLandmark.latitude,
+                                                      lng: activeLandmark.longitude,
+                                                      name: placeName(
+                                                          activeLandmark,
+                                                          locale,
+                                                      ),
+                                                  }
+                                                : null
+                                        }
                                         radiusKm={radius}
                                         fit={mapFit}
                                         fitKey={fitKey}

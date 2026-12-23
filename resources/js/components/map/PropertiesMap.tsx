@@ -1,6 +1,12 @@
 import L from 'leaflet';
 import { useEffect, useRef } from 'react';
-import { Circle, useMap, useMapEvents } from 'react-leaflet';
+import {
+    Circle,
+    CircleMarker,
+    Tooltip,
+    useMap,
+    useMapEvents,
+} from 'react-leaflet';
 import { BaseMap } from '@/components/map/BaseMap';
 import type { LatLng, MapProperty } from '@/types/discovery';
 import { MapMarkers } from './MapMarkers';
@@ -22,6 +28,8 @@ export type PropertiesMapProps = {
     onSelect: (id: number) => void;
     /** Search centre (GPS or a picked point) and its radius ring. */
     center: LatLng | null;
+    /** A chosen landmark ("near <place>"): drawn as a small marker on the centre. */
+    landmark?: (LatLng & { name: string }) | null;
     radiusKm: number | null;
     /** How to frame the map when `fitKey` changes. */
     fit: MapFit;
@@ -177,6 +185,7 @@ export default function PropertiesMap({
     onHighlight,
     onSelect,
     center,
+    landmark,
     radiusKm,
     fit,
     fitKey,
@@ -209,6 +218,23 @@ export default function PropertiesMap({
                         fillOpacity: 0.08,
                     }}
                 />
+            ) : null}
+            {landmark ? (
+                <CircleMarker
+                    center={[landmark.lat, landmark.lng]}
+                    radius={9}
+                    interactive={false}
+                    pathOptions={{
+                        color: '#ffffff',
+                        weight: 3,
+                        fillColor: '#166534',
+                        fillOpacity: 1,
+                    }}
+                >
+                    <Tooltip permanent direction="top" offset={[0, -8]}>
+                        {landmark.name}
+                    </Tooltip>
+                </CircleMarker>
             ) : null}
             <MapMarkers
                 properties={properties}

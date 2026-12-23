@@ -164,5 +164,16 @@
     "activity.email_template.updated": "edited an email template",
     "activity.email_template.reset": "reset an email template to the default",
     "activity.email_preferences.updated": "changed their email preferences",
-    "activity.email_logs.pruned": "old email log entries were removed"
+    "activity.email_logs.pruned": "old email log entries were removed",
+    "activity.place.created": "added a place",
+    "activity.place.updated": "edited a place",
+    "activity.place.verified": "verified a place",
+    "activity.place.rejected": "rejected a place",
+    "activity.place.archived": "archived a place",
+    "activity.place.restored": "restored an archived place",
+    "activity.place.visibility_changed": "changed whether a place is public",
+    "activity.place.import_previewed": "previewed a place import file",
+    "activity.place.imported": "imported places from a file",
+    "activity.place.suggested": "suggested a missing place",
+    "activity.place.withdrawn": "withdrew a place suggestion"
 }

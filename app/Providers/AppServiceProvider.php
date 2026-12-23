@@ -6,6 +6,7 @@ use App\Models\ActivityLog;
 use App\Models\CmsPage;
 use App\Models\ContactMessage;
 use App\Models\Inquiry;
+use App\Models\Place;
 use App\Models\Property;
 use App\Models\PropertyReport;
 use App\Models\SupportTicket;
@@ -67,6 +68,7 @@ class AppServiceProvider extends ServiceProvider
             'contact_message' => ContactMessage::class,
             'support_ticket' => SupportTicket::class,
             'cms_page' => CmsPage::class,
+            'place' => Place::class,
         ]);
     }
 

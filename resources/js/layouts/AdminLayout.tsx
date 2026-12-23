@@ -5,6 +5,7 @@ import {
     CalendarCheck,
     FileText,
     Flag,
+    Landmark,
     LayoutDashboard,
     LayoutGrid,
     LifeBuoy,
@@ -65,6 +66,7 @@ const navItems = [
         icon: LayoutGrid,
     },
     { href: adminNav.locations, labelKey: 'nav.admin.locations', icon: MapPin },
+    { href: adminNav.places, labelKey: 'nav.admin.places', icon: Landmark },
     { href: adminNav.reports, labelKey: 'nav.admin.reports', icon: Flag },
     {
         href: adminNav.visits,

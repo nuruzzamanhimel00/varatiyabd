@@ -3,6 +3,7 @@
 use App\Enums\TicketStatus;
 use App\Enums\UserStatus;
 use App\Models\ContactMessage;
+use App\Models\Place;
 use App\Models\Property;
 use App\Models\SupportTicket;
 use App\Models\User;
@@ -11,6 +12,7 @@ use App\Notifications\AccountVerifiedNotification;
 use App\Notifications\BaseAppNotification;
 use App\Notifications\ContactMessageReceived;
 use App\Notifications\InquiryReceived;
+use App\Notifications\PlaceSuggested;
 use App\Notifications\PropertyApprovedNotification;
 use App\Notifications\PropertyChangesRequestedNotification;
 use App\Notifications\PropertyExpiredNotification;
@@ -44,6 +46,7 @@ function integrationNotifications(): array
     $admin = User::factory()->approved()->admin()->create();
     $ticket = SupportTicket::factory()->create(['user_id' => $seller->id]);
     $contactMessage = ContactMessage::factory()->create();
+    $place = Place::factory()->pending()->create();
 
     $cases = [
         InquiryReceived::class => [new InquiryReceived('Karim', 'Flat in Uttara'), $seller, '/my-inquiries?tab=received'],
@@ -61,6 +64,7 @@ function integrationNotifications(): array
         SupportTicketStatusChanged::class.':resolved' => [new SupportTicketStatusChanged($ticket->id, $ticket->number, $ticket->subject, TicketStatus::Resolved->value), $seller, "/support/{$ticket->id}"],
         SupportTicketStatusChanged::class.':closed' => [new SupportTicketStatusChanged($ticket->id, $ticket->number, $ticket->subject, TicketStatus::Closed->value), $seller, "/support/{$ticket->id}"],
         ContactMessageReceived::class => [new ContactMessageReceived($contactMessage->id, $contactMessage->subject), $admin, "/admin/contact-messages/{$contactMessage->id}"],
+        PlaceSuggested::class => [new PlaceSuggested($place->id, 'Dhaka Medical College'), $admin, "/admin/places/{$place->id}/edit"],
     ];
 
     foreach (VisitRequestNotification::SELLER_EVENTS as $event) {
