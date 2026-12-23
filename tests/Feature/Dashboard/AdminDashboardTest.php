@@ -1,12 +1,18 @@
 <?php
 
+use App\Enums\ContactMessageStatus;
 use App\Enums\PropertyStatus;
 use App\Enums\ReportStatus;
+use App\Enums\TicketStatus;
+use App\Enums\VisitStatus;
 use App\Models\ActivityLog;
+use App\Models\ContactMessage;
 use App\Models\Inquiry;
 use App\Models\Property;
 use App\Models\PropertyReport;
+use App\Models\SupportTicket;
 use App\Models\User;
+use App\Models\VisitRequest;
 use App\Services\AdminStats;
 use App\Support\ActivityLogger;
 use Illuminate\Support\Facades\Cache;
@@ -227,4 +233,19 @@ it('does not grow its query count with the amount of data', function (): void {
     $large = $measure();
 
     expect($large)->toBeLessThanOrEqual($small)->and($large)->toBeLessThan(40);
+});
+
+it('counts open tickets, new contact messages and pending visit requests', function (): void {
+    SupportTicket::factory()->count(2)->create(['status' => TicketStatus::Open]);
+    SupportTicket::factory()->resolved()->create();
+    ContactMessage::factory()->count(3)->create(['status' => ContactMessageStatus::New]);
+    ContactMessage::factory()->create(['status' => ContactMessageStatus::Read]);
+    VisitRequest::factory()->create(['status' => VisitStatus::Pending]);
+    VisitRequest::factory()->accepted()->create();
+
+    expect(AdminStats::summary()['support'])->toBe([
+        'open_tickets' => 2,
+        'new_messages' => 3,
+        'pending_visits' => 1,
+    ]);
 });

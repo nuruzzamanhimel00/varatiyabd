@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\ContactMessageStatus;
 use App\Enums\Furnishing;
 use App\Enums\InquiryContactType;
 use App\Enums\InquiryStatus;
@@ -9,10 +10,15 @@ use App\Enums\PropertyStatus;
 use App\Enums\ReportReason;
 use App\Enums\ReportStatus;
 use App\Enums\TenantType;
+use App\Enums\TicketCategory;
+use App\Enums\TicketPriority;
+use App\Enums\TicketStatus;
 use App\Enums\UserRole;
 use App\Enums\UserStatus;
+use App\Enums\VisitStatus;
 use App\Models\ActivityLog;
 use App\Models\Area;
+use App\Models\ContactMessage;
 use App\Models\District;
 use App\Models\Favourite;
 use App\Models\Inquiry;
@@ -24,13 +30,18 @@ use App\Models\PropertyReport;
 use App\Models\PropertyStatusHistory;
 use App\Models\PropertySubcategory;
 use App\Models\PropertyView;
+use App\Models\SavedSearch;
+use App\Models\SupportTicket;
+use App\Models\SupportTicketMessage;
 use App\Models\Upazila;
 use App\Models\User;
+use App\Models\VisitRequest;
 use App\Notifications\InquiryReceived;
 use App\Notifications\PropertyApprovedNotification;
 use App\Notifications\PropertyRejectedNotification;
 use App\Notifications\ReportResolved;
 use App\Services\PropertyImageService;
+use App\Services\SavedSearches\CriteriaNormalizer;
 use App\Support\ActivityLogger;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Seeder;
@@ -89,6 +100,8 @@ class DemoSeeder extends Seeder
         if ($created->isNotEmpty()) {
             $this->seedEngagement($created);
         }
+
+        $this->seedCommunity();
 
         $this->report($created->count());
     }
@@ -461,6 +474,167 @@ class DemoSeeder extends Seeder
         $this->seedInquiries($approved);
         $this->seedReports($approved);
         $this->seedAccountLogs();
+    }
+
+    /**
+     * Visit requests, saved searches, support tickets and contact messages.
+     * Independent of the listing seed so it can top up an older demo database;
+     * skipped when demo visit requests already exist.
+     */
+    private function seedCommunity(): void
+    {
+        $buyerIds = collect($this->buyers)->pluck('id');
+
+        if (VisitRequest::query()->whereIn('buyer_id', $buyerIds)->exists()) {
+            $this->command?->warn('Demo visit requests, saved searches and tickets already exist; skipping.');
+
+            return;
+        }
+
+        $approved = Property::query()
+            ->whereIn('user_id', collect($this->sellers)->pluck('id'))
+            ->where('status', PropertyStatus::Approved->value)
+            ->orderBy('id')
+            ->get();
+
+        $this->seedVisits($approved);
+        $this->seedSavedSearches();
+        $this->seedSupport();
+    }
+
+    /**
+     * @param  Collection<int, Property>  $approved
+     */
+    private function seedVisits(Collection $approved): void
+    {
+        $plan = [
+            VisitStatus::Pending, VisitStatus::Pending, VisitStatus::Pending, VisitStatus::Pending,
+            VisitStatus::Accepted, VisitStatus::Accepted, VisitStatus::Accepted,
+            VisitStatus::Rescheduled, VisitStatus::Completed, VisitStatus::Completed,
+            VisitStatus::Rejected, VisitStatus::Cancelled,
+        ];
+        $times = ['10:00', '11:30', '15:00', '17:30', '18:00'];
+
+        foreach ($plan as $position => $status) {
+            $property = $approved->get($position * 2);
+            $buyer = $this->buyers[$position % count($this->buyers)] ?? null;
+
+            if ($property === null || $buyer === null) {
+                continue;
+            }
+
+            $past = $status === VisitStatus::Completed;
+            $when = now()->subDays(mt_rand(0, 6))->subMinutes(mt_rand(0, 600));
+            $date = $past ? now('Asia/Dhaka')->subDays(mt_rand(1, 5)) : now('Asia/Dhaka')->addDays(mt_rand(1, 9));
+
+            $factory = VisitRequest::factory();
+            $factory = match ($status) {
+                VisitStatus::Accepted => $factory->accepted(),
+                VisitStatus::Rescheduled => $factory->rescheduled(),
+                VisitStatus::Completed => $factory->completed(),
+                VisitStatus::Rejected => $factory->rejected((string) $this->pick($this->data['visit_notes'])),
+                VisitStatus::Cancelled => $factory->cancelled(),
+                default => $factory,
+            };
+
+            $visit = $factory->create([
+                'property_id' => $property->id,
+                'seller_id' => $property->user_id,
+                'buyer_id' => $buyer->id,
+                'preferred_date' => $date->toDateString(),
+                'preferred_time' => $times[$position % count($times)],
+                'message' => $this->pick($this->data['visit_messages']),
+                'buyer_phone' => $status === VisitStatus::Accepted ? $buyer->phone : null,
+            ]);
+
+            $visit->forceFill(['created_at' => $when, 'updated_at' => $when])->save();
+        }
+    }
+
+    private function seedSavedSearches(): void
+    {
+        foreach (array_slice($this->buyers, 0, 3) as $offset => $buyer) {
+            foreach ($this->data['saved_searches'] as $position => $row) {
+                if (($position + $offset) % 2 === 1) {
+                    continue;
+                }
+
+                SavedSearch::query()->firstOrCreate(
+                    ['user_id' => $buyer->id, 'criteria_hash' => CriteriaNormalizer::hash($row['criteria'])],
+                    [
+                        'name' => $row['name'],
+                        'source' => SavedSearch::SOURCE_LIST,
+                        'criteria' => $row['criteria'],
+                        'notify' => $position !== 1,
+                        'last_checked_at' => now()->subHours(mt_rand(1, 20)),
+                    ],
+                );
+            }
+        }
+    }
+
+    private function seedSupport(): void
+    {
+        $statuses = [TicketStatus::Open, TicketStatus::InProgress, TicketStatus::WaitingForUser, TicketStatus::Resolved, TicketStatus::Closed];
+        $priorities = [TicketPriority::Normal, TicketPriority::High, TicketPriority::Normal, TicketPriority::Low, TicketPriority::Urgent];
+        $users = array_merge($this->buyers, $this->sellers);
+
+        foreach ($this->data['tickets'] as $position => $row) {
+            $owner = $users[$position % count($users)];
+            $status = $statuses[$position % count($statuses)];
+            $created = now()->subDays(mt_rand(1, 9))->subMinutes(mt_rand(0, 600));
+            $replied = $status !== TicketStatus::Open;
+
+            $ticket = SupportTicket::factory()->status($status)->create([
+                'user_id' => $owner->id,
+                'category' => TicketCategory::from($row['category']),
+                'subject' => $row['subject'],
+                'description' => $row['description'],
+                'priority' => $priorities[$position % count($priorities)],
+                'assigned_admin_id' => $replied ? $this->admin->id : null,
+                'last_reply_at' => $created,
+            ]);
+
+            $first = SupportTicketMessage::factory()->create([
+                'ticket_id' => $ticket->id,
+                'user_id' => $owner->id,
+                'body' => $row['description'],
+            ]);
+            $first->forceFill(['created_at' => $created, 'updated_at' => $created])->save();
+
+            if ($replied) {
+                $answerAt = $created->copy()->addHours(3);
+                $answer = SupportTicketMessage::factory()->create([
+                    'ticket_id' => $ticket->id,
+                    'user_id' => $this->admin->id,
+                    'body' => $row['reply'],
+                ]);
+                $note = SupportTicketMessage::factory()->internal()->create([
+                    'ticket_id' => $ticket->id,
+                    'user_id' => $this->admin->id,
+                    'body' => 'যাচাই করে দেখা হয়েছে, ব্যবহারকারীকে উত্তর দেওয়া হয়েছে।',
+                ]);
+                $answer->forceFill(['created_at' => $answerAt, 'updated_at' => $answerAt])->save();
+                $note->forceFill(['created_at' => $answerAt, 'updated_at' => $answerAt])->save();
+                $ticket->forceFill(['last_reply_at' => $answerAt])->save();
+            }
+
+            $ticket->forceFill(['created_at' => $created, 'updated_at' => $created])->save();
+        }
+
+        $messageStatuses = [ContactMessageStatus::New, ContactMessageStatus::New, ContactMessageStatus::Read, ContactMessageStatus::Replied];
+
+        foreach ($this->data['contact_messages'] as $position => $row) {
+            $message = ContactMessage::factory()->create([
+                'name' => $row['name'],
+                'email' => $row['email'],
+                'subject' => $row['subject'],
+                'message' => $row['message'],
+                'status' => $messageStatuses[$position % count($messageStatuses)],
+            ]);
+            $at = now()->subDays(mt_rand(0, 8))->subMinutes(mt_rand(0, 600));
+            $message->forceFill(['created_at' => $at, 'updated_at' => $at])->save();
+        }
     }
 
     /**

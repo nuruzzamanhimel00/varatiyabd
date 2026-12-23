@@ -1,10 +1,14 @@
 <?php
 
 use App\Enums\PropertyStatus;
+use App\Models\ContactMessage;
 use App\Models\Inquiry;
 use App\Models\Property;
 use App\Models\PropertyImage;
+use App\Models\SavedSearch;
+use App\Models\SupportTicket;
 use App\Models\User;
+use App\Models\VisitRequest;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
@@ -41,11 +45,26 @@ it('seeds a believable demo dataset with photos and changes nothing on a second 
             ->and($property->owner->isApproved())->toBeTrue();
     });
 
-    $counts = [Property::count(), PropertyImage::count(), User::count(), Inquiry::count()];
+    expect(VisitRequest::count())->toBeGreaterThanOrEqual(10)
+        ->and(SavedSearch::count())->toBeGreaterThanOrEqual(3)
+        ->and(SupportTicket::count())->toBe(5)
+        ->and(ContactMessage::count())->toBe(4);
+
+    // Every ticket has a thread, and internal notes are only ever written by an admin.
+    SupportTicket::query()->with('messages')->get()->each(function (SupportTicket $ticket): void {
+        expect($ticket->messages)->not->toBeEmpty();
+
+        $ticket->messages->where('is_internal', true)->each(function ($note): void {
+            expect(User::find($note->user_id)?->isAdmin())->toBeTrue();
+        });
+    });
+
+    $counts = fn (): array => [Property::count(), PropertyImage::count(), User::count(), Inquiry::count(), VisitRequest::count(), SavedSearch::count(), SupportTicket::count(), ContactMessage::count()];
+    $before = $counts();
 
     $this->seed(DemoSeeder::class);
 
-    expect([Property::count(), PropertyImage::count(), User::count(), Inquiry::count()])->toBe($counts);
+    expect($counts())->toBe($before);
 });
 
 it('refuses to run in production', function () {

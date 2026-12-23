@@ -1,7 +1,10 @@
 import { Deferred, usePage } from '@inertiajs/react';
 import {
     Building2,
+    CalendarCheck,
     Flag,
+    LifeBuoy,
+    Mail,
     MessageSquare,
     UserPlus,
     UsersRound,
@@ -18,9 +21,12 @@ import { useLocale } from '@/hooks/useLocale';
 import { useT } from '@/hooks/useT';
 import { AdminLayout } from '@/layouts';
 import { formatNumber } from '@/lib/format';
+import { index as contactMessagesIndex } from '@/routes/admin/contact-messages';
 import { index as propertiesIndex } from '@/routes/admin/properties';
 import { index as reportsIndex } from '@/routes/admin/reports';
+import { index as supportIndex } from '@/routes/admin/support';
 import { index as usersIndex } from '@/routes/admin/users';
+import { index as visitsIndex } from '@/routes/admin/visits';
 import type { ActivityEntry, AdminStatsData } from '@/types/dashboard';
 import type { PageProps } from '@/types/shared';
 
@@ -111,6 +117,66 @@ export default function AdminDashboard() {
                             }
                             href={reportsIndex.url({
                                 query: { status: 'open' },
+                            })}
+                        />
+                    </li>
+                    <li>
+                        <StatCard
+                            label={t('admin.dashboard.attention.tickets')}
+                            value={n(stats.support.open_tickets)}
+                            hint={
+                                stats.support.open_tickets === 0
+                                    ? t('admin.dashboard.attention.clear')
+                                    : t('admin.dashboard.attention.review')
+                            }
+                            icon={<LifeBuoy />}
+                            tone={
+                                stats.support.open_tickets > 0
+                                    ? 'attention'
+                                    : 'default'
+                            }
+                            href={supportIndex.url({
+                                query: { status: 'open' },
+                            })}
+                        />
+                    </li>
+                    <li>
+                        <StatCard
+                            label={t('admin.dashboard.attention.messages')}
+                            value={n(stats.support.new_messages)}
+                            hint={
+                                stats.support.new_messages === 0
+                                    ? t('admin.dashboard.attention.clear')
+                                    : t('admin.dashboard.attention.review')
+                            }
+                            icon={<Mail />}
+                            tone={
+                                stats.support.new_messages > 0
+                                    ? 'attention'
+                                    : 'default'
+                            }
+                            href={contactMessagesIndex.url({
+                                query: { status: 'new' },
+                            })}
+                        />
+                    </li>
+                    <li>
+                        <StatCard
+                            label={t('admin.dashboard.attention.visits')}
+                            value={n(stats.support.pending_visits)}
+                            hint={
+                                stats.support.pending_visits === 0
+                                    ? t('admin.dashboard.attention.clear')
+                                    : t('admin.dashboard.attention.review')
+                            }
+                            icon={<CalendarCheck />}
+                            tone={
+                                stats.support.pending_visits > 0
+                                    ? 'attention'
+                                    : 'default'
+                            }
+                            href={visitsIndex.url({
+                                query: { status: 'pending' },
                             })}
                         />
                     </li>

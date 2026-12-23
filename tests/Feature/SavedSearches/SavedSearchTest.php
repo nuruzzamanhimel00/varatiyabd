@@ -41,7 +41,8 @@ it('keeps only the whitelisted, normalised public filters', function (): void {
 
     $response->assertCreated()->assertJsonPath('status', 'created');
 
-    expect(SavedSearch::query()->sole()->criteria)->toBe([
+    // MySQL's JSON type reorders object keys, so compare without regard to key order.
+    expect(SavedSearch::query()->sole()->criteria)->toEqual([
         'bedrooms' => 2,
         'category' => $category->slug,
         'max_rent' => 15000,

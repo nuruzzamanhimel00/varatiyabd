@@ -2,13 +2,19 @@
 
 namespace App\Services;
 
+use App\Enums\ContactMessageStatus;
 use App\Enums\PropertyStatus;
 use App\Enums\ReportStatus;
+use App\Enums\TicketStatus;
 use App\Enums\UserStatus;
+use App\Enums\VisitStatus;
+use App\Models\ContactMessage;
 use App\Models\Inquiry;
 use App\Models\Property;
 use App\Models\PropertyReport;
+use App\Models\SupportTicket;
 use App\Models\User;
+use App\Models\VisitRequest;
 use Illuminate\Support\Facades\Cache;
 
 /**
@@ -33,12 +39,13 @@ class AdminStats
      *     users: array{total: int, new_7d: int, by_status: array<string, int>},
      *     properties: array{total: int, new_7d: int, by_status: array<string, int>},
      *     reports: array{open: int, reviewing: int},
-     *     inquiries: array{last_7d: int, last_30d: int}
+     *     inquiries: array{last_7d: int, last_30d: int},
+     *     support: array{open_tickets: int, new_messages: int, pending_visits: int}
      * }
      */
     public static function summary(): array
     {
-        /** @var array{users: array{total: int, new_7d: int, by_status: array<string, int>}, properties: array{total: int, new_7d: int, by_status: array<string, int>}, reports: array{open: int, reviewing: int}, inquiries: array{last_7d: int, last_30d: int}} */
+        /** @var array{users: array{total: int, new_7d: int, by_status: array<string, int>}, properties: array{total: int, new_7d: int, by_status: array<string, int>}, reports: array{open: int, reviewing: int}, inquiries: array{last_7d: int, last_30d: int}, support: array{open_tickets: int, new_messages: int, pending_visits: int}} */
         return Cache::remember(self::CACHE_KEY, self::CACHE_SECONDS, fn (): array => self::compute());
     }
 
@@ -55,7 +62,8 @@ class AdminStats
      *     users: array{total: int, new_7d: int, by_status: array<string, int>},
      *     properties: array{total: int, new_7d: int, by_status: array<string, int>},
      *     reports: array{open: int, reviewing: int},
-     *     inquiries: array{last_7d: int, last_30d: int}
+     *     inquiries: array{last_7d: int, last_30d: int},
+     *     support: array{open_tickets: int, new_messages: int, pending_visits: int}
      * }
      */
     private static function compute(): array
@@ -95,6 +103,11 @@ class AdminStats
             'inquiries' => [
                 'last_7d' => Inquiry::query()->where('created_at', '>=', $week)->count(),
                 'last_30d' => Inquiry::query()->where('created_at', '>=', $month)->count(),
+            ],
+            'support' => [
+                'open_tickets' => SupportTicket::query()->where('status', TicketStatus::Open->value)->count(),
+                'new_messages' => ContactMessage::query()->where('status', ContactMessageStatus::New->value)->count(),
+                'pending_visits' => VisitRequest::query()->where('status', VisitStatus::Pending->value)->count(),
             ],
         ];
     }

@@ -71,7 +71,8 @@ describe('opening a ticket', function (): void {
     });
 
     it('redirects to the English ticket page under /en', function (): void {
-        $this->actingAs(supportMember())->withSession(['locale' => 'en'])->post('/en/support', ticketPayload())->assertRedirect('/en/support/1');
+        $this->actingAs(supportMember())->withSession(['locale' => 'en'])->post('/en/support', ticketPayload())
+            ->assertRedirect('/en/support/'.SupportTicket::query()->latest('id')->value('id'));
     });
 
     it('ignores priority, status and assignee sent by the member', function (): void {

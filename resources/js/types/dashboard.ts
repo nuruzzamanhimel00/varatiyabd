@@ -76,6 +76,11 @@ export type AdminStatsData = {
     };
     reports: { open: number; reviewing: number };
     inquiries: { last_7d: number; last_30d: number };
+    support: {
+        open_tickets: number;
+        new_messages: number;
+        pending_visits: number;
+    };
 };
 
 export type ActivityEntry = {
