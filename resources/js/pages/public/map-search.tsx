@@ -22,6 +22,7 @@ import type { MapBounds } from '@/components/map/PropertiesMap';
 import { UserLocationControl } from '@/components/map/UserLocationControl';
 import { FavouriteSyncProvider } from '@/components/engagement/favouriteSync';
 import { PropertyCardFavourite } from '@/components/engagement/PropertyCardFavourite';
+import { SaveSearchButton } from '@/components/saved-searches/SaveSearchButton';
 import { PropertyCard } from '@/components/property/PropertyCard';
 import { PropertyCardSkeletonGrid } from '@/components/property/PropertyCardSkeleton';
 import { Alert, Button, Dialog, EmptyState, Skeleton } from '@/components/ui';
@@ -574,6 +575,11 @@ export default function MapSearch({
                         >
                             {t('discovery.map.filtersAndPlace')}
                         </Button>
+
+                        <SaveSearchButton
+                            source="map"
+                            params={viewport ? draftToParams(applied) : params}
+                        />
 
                         <div
                             role="group"

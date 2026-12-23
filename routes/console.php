@@ -10,3 +10,4 @@ Artisan::command('inspire', function () {
 
 Schedule::command('properties:expire')->daily();
 Schedule::command('properties:purge-archived')->daily();
+Schedule::command('saved-searches:notify')->hourly()->withoutOverlapping();

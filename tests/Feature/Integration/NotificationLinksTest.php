@@ -12,6 +12,7 @@ use App\Notifications\PropertyExpiredNotification;
 use App\Notifications\PropertyRejectedNotification;
 use App\Notifications\ReportDismissed;
 use App\Notifications\ReportResolved;
+use App\Notifications\SavedSearchDigest;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -39,6 +40,7 @@ function integrationNotifications(): array
         PropertyExpiredNotification::class => [new PropertyExpiredNotification($approvedListing->id, $approvedListing->title), $seller, '/my-properties?status=expired'],
         ReportResolved::class => [new ReportResolved('Flat in Uttara'), $seller, null],
         ReportDismissed::class => [new ReportDismissed('Flat in Uttara'), $seller, null],
+        SavedSearchDigest::class => [new SavedSearchDigest(1, 'Flat in Uttara', 3, ['Flat A'], '/properties?bedrooms=2'), $seller, '/properties?bedrooms=2'],
     ];
 
     $events = [
