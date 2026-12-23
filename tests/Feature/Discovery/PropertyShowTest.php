@@ -4,6 +4,7 @@ use App\Models\Property;
 use App\Models\PropertyAttribute;
 use App\Models\PropertyAttributeDefinition;
 use App\Models\User;
+use App\Support\PropertyUrl;
 
 require_once __DIR__.'/helpers.php';
 
@@ -73,6 +74,26 @@ it('never exposes contact details or owner internals', function () {
         'is_verified' => true,
     ]);
     expect(array_keys($response->inertiaProps('property.seller')))->not->toContain('id', 'email', 'phone');
+});
+
+it('shows the localized label of a select attribute instead of its stored key', function () {
+    $property = publicListing();
+    $definition = PropertyAttributeDefinition::factory()->create([
+        'category_id' => $property->category_id,
+        'label_bn' => 'কোনমুখী',
+        'label_en' => 'Facing',
+        'type' => 'select',
+        'options' => [
+            ['value' => 'north', 'label_bn' => 'উত্তর', 'label_en' => 'North'],
+            ['value' => 'south', 'label_bn' => 'দক্ষিণ', 'label_en' => 'South'],
+        ],
+    ]);
+    PropertyAttribute::factory()->create(['property_id' => $property->id, 'definition_id' => $definition->id, 'value' => 'north']);
+
+    $url = '/properties/'.PropertyUrl::segment($property);
+
+    expect($this->get('/en'.$url)->inertiaProps('property.attributes'))->toBe([['label' => 'Facing', 'value' => 'North']])
+        ->and($this->get($url)->inertiaProps('property.attributes'))->toBe([['label' => 'কোনমুখী', 'value' => 'উত্তর']]);
 });
 
 it('lists coordinates, localized location names and category attributes', function () {

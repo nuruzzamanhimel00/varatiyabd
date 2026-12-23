@@ -134,7 +134,7 @@ Checklist and target rules documented; no hardening applied yet.
 - Inquiries: new `Viewed` status (auto-set when the seller opens the inbox, `viewed_at` column). Admin accounts now sign in only at `/admin/login`; `/login` rejects them with the generic failure.
 - Listings: attributes can be scoped to subcategories (pivot table; mess/hostel fields only for mess and hostel), optional city select in the wizard, optimistic image move/cover, `properties:purge-archived` (daily, 90 days, `LISTING_ARCHIVE_RETENTION_DAYS`) and file removal on force delete.
 - SEO/infra: sitemap cache flushed by model observers on visibility changes, slug-redirect and hreflang tests, `ci-mysql` job in `.github/workflows/tests.yml` (first real run happens on the first PR/push to `master`).
-- Demo data: 61 Pexels photos with `CREDITS.json` under `database/seeders/demo/images/` are committed. The `DemoSeeder` itself is NOT written yet.
+- Demo data: `DemoSeeder` (`php artisan db:seed --class=DemoSeeder`; not part of `DatabaseSeeder`, refuses production, skips on a second run) creates 18 demo accounts (all password `password`; admin `admin@varatiyabd.test` via `/admin/login`), 41 listings in every moderation state with 61 Pexels photos (`database/seeders/demo/images/CREDITS.json`), inquiries, favourites, reports, views and an audit trail. It was run on the MySQL dev DB (after applying the two Wave 4 migrations) and checked in a browser (home, details, map search, admin dashboard and review list, mobile list). Browser check found and fixed: select attributes showed their stored key (`north`) instead of the label, and the CSP contained invalid `[::1]` sources.
 - Gate after the last merge: Pest 1004 passed on SQLite and on MySQL (`varatiyabd_test`); Pint, PHPStan (0 errors), `types:check`, `npm run build` pass. The optimistic image UI and the city/attribute UI were checked by tsc and lint only, not in a browser.
 
 ## Test results (2026-12-22, end of Wave 3)
@@ -181,4 +181,4 @@ Resolve the blocking product questions (roles/owner model, phone visibility, lis
 
 ## Last updated
 
-2026-12-22 — Wave 4 follow-ups merged on `mvp/integration`; work stopped for the day. Next: DemoSeeder, then Phase 2. Nothing committed to `master`, nothing pushed.
+2026-12-22 — DemoSeeder written and run; next: Phase 2. Nothing committed to `master`, nothing pushed.

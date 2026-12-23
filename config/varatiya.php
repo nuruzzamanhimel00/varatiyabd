@@ -53,6 +53,13 @@ return [
      */
     'csp_mode' => env('CSP_MODE', 'report-only'),
 
+    /*
+     | DemoSeeder only (local/staging). Caps photos per demo listing; the test suite lowers it to stay fast.
+     */
+    'demo' => [
+        'max_images_per_listing' => (int) env('DEMO_MAX_IMAGES', 99),
+    ],
+
     'map' => [
         'tile_url' => env('MAP_TILE_URL', 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'),
         'attribution' => env('MAP_ATTRIBUTION', '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'),

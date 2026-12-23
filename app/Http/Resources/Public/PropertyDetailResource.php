@@ -116,11 +116,29 @@ class PropertyDetailResource extends JsonResource
             }
 
             if (trim($value->value) !== '') {
-                $attributes[] = ['label' => $label, 'value' => $value->value];
+                $attributes[] = ['label' => $label, 'value' => $this->displayValue($value)];
             }
         }
 
         return [$attributes, $amenities];
+    }
+
+    /**
+     * Select attributes store the option key; show the option's label in the current locale.
+     */
+    private function displayValue(PropertyAttribute $value): string
+    {
+        if ($value->definition->type !== 'select') {
+            return $value->value;
+        }
+
+        foreach ((array) $value->definition->options as $option) {
+            if (is_array($option) && ($option['value'] ?? null) === $value->value) {
+                return Localized::pick($option['label_bn'] ?? null, $option['label_en'] ?? null) ?? $value->value;
+            }
+        }
+
+        return $value->value;
     }
 
     /**

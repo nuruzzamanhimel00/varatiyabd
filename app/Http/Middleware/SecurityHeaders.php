@@ -61,10 +61,10 @@ class SecurityHeaders
 
         if (app()->isLocal()) {
             // Vite dev server (HMR over http and websocket) and the React Refresh inline preamble.
-            $dev = ['http://localhost:*', 'http://127.0.0.1:*', 'http://[::1]:*'];
+            $dev = ['http://localhost:*', 'http://127.0.0.1:*'];
             $scripts = [...$scripts, "'unsafe-inline'", ...$dev];
             $styles = [...$styles, ...$dev];
-            $connect = [...$connect, ...$dev, 'ws://localhost:*', 'ws://127.0.0.1:*', 'ws://[::1]:*'];
+            $connect = [...$connect, ...$dev, 'ws://localhost:*', 'ws://127.0.0.1:*'];
         }
 
         return implode('; ', [
