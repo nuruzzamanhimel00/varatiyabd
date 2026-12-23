@@ -4,6 +4,7 @@ use App\Enums\UserStatus;
 use App\Models\Property;
 use App\Models\User;
 use App\Notifications\AccountStatusNotification;
+use App\Notifications\AccountVerifiedNotification;
 use App\Notifications\BaseAppNotification;
 use App\Notifications\InquiryReceived;
 use App\Notifications\PropertyApprovedNotification;
@@ -39,6 +40,7 @@ function integrationNotifications(): array
         PropertyExpiredNotification::class => [new PropertyExpiredNotification($approvedListing->id, $approvedListing->title), $seller, '/my-properties?status=expired'],
         ReportResolved::class => [new ReportResolved('Flat in Uttara'), $seller, null],
         ReportDismissed::class => [new ReportDismissed('Flat in Uttara'), $seller, null],
+        AccountVerifiedNotification::class => [new AccountVerifiedNotification, $seller, '/dashboard'],
     ];
 
     $events = [

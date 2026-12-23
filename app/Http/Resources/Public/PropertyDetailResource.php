@@ -8,6 +8,7 @@ use App\Models\PropertyAttribute;
 use App\Models\PropertyImage;
 use App\Support\Locale;
 use App\Support\PropertyUrl;
+use App\Support\SellerUrl;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -83,6 +84,8 @@ class PropertyDetailResource extends JsonResource
                 'name' => $property->owner?->name,
                 'member_since' => $property->owner?->created_at?->toIso8601String(),
                 'is_verified' => $property->owner?->isAdminVerified() ?? false,
+                'verification' => $property->owner === null ? null : SellerProfileResource::verification($property->owner),
+                'profile_url' => $property->owner === null ? null : SellerUrl::url($property->owner, false),
             ],
             'breadcrumbs' => $this->breadcrumbs($property),
         ];

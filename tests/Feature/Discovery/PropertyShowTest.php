@@ -72,6 +72,8 @@ it('never exposes contact details or owner internals', function () {
         'name' => 'Rahim Uddin',
         'member_since' => $owner->created_at->toIso8601String(),
         'is_verified' => true,
+        'verification' => ['level' => 'admin_verified', 'is_admin_verified' => true],
+        'profile_url' => '/sellers/'.$owner->id.'-rahim-uddin',
     ]);
     expect(array_keys($response->inertiaProps('property.seller')))->not->toContain('id', 'email', 'phone');
 });

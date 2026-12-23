@@ -114,6 +114,8 @@
     "activity.user.suspended": "suspended an account",
     "activity.user.blocked": "blocked an account",
     "activity.user.reactivated": "reactivated an account",
+    "activity.user.admin_verified": "verified an account",
+    "activity.user.admin_unverified": "removed verification from an account",
     "activity.property.created": "created a listing",
     "activity.property.updated": "edited a listing",
     "activity.property.submitted": "submitted a listing for review",
