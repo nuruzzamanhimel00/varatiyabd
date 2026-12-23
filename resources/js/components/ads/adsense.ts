@@ -42,9 +42,16 @@ export function useScriptState(): ScriptState {
     );
 }
 
-/** Add the AdSense script once. Safe to call from every slot and every navigation. */
-export function loadAdSenseScript(publisherId: string): void {
-    if (state !== 'idle' || typeof document === 'undefined') {
+/**
+ * Add the AdSense script once. Safe to call from every slot and every navigation.
+ * Without advertising consent (`consented` false) it does nothing, so no request
+ * to Google is ever made before the visitor agrees.
+ */
+export function loadAdSenseScript(
+    publisherId: string,
+    consented: boolean,
+): void {
+    if (!consented || state !== 'idle' || typeof document === 'undefined') {
         return;
     }
 

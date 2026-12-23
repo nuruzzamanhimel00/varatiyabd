@@ -1,0 +1,22 @@
+{
+    "consent.region": "Cookie consent",
+    "consent.title": "Cookies and privacy",
+    "consent.text": "We use necessary cookies to run the site. If you agree, we also use advertising cookies to show ads. You can change your choice at any time.",
+    "consent.acceptAll": "Accept all",
+    "consent.necessaryOnly": "Only necessary",
+    "consent.policy": "Read the privacy policy",
+    "consent.settings": "Cookie settings",
+    "consent.close": "Close",
+    "consent.current.all": "Your current choice: all cookies accepted.",
+    "consent.current.necessary": "Your current choice: necessary cookies only.",
+    "settings.group.privacy": "Privacy and cookies",
+    "settings.groupHint.privacy": "Set up the cookie consent banner. While it is on, advertising scripts do not load until the visitor agrees.",
+    "settings.privacy.consent_required": "Ask for cookie consent",
+    "settings.privacy.consent_required.hint": "While on (recommended), visitors are asked for consent whenever ads are active, and ads do not load without it. When off, ads are shown without asking; do not turn it off if the law or Google's policies require consent.",
+    "settings.privacy.banner_text_bn": "Banner text (Bangla)",
+    "settings.privacy.banner_text_bn.hint": "Optional, up to 300 characters. Left empty, the standard text is used.",
+    "settings.privacy.banner_text_en": "Banner text (English)",
+    "settings.privacy.banner_text_en.hint": "Optional, up to 300 characters. Left empty, the standard text is used.",
+    "settings.privacy.policy_url": "Privacy policy link",
+    "settings.privacy.policy_url.hint": "Optional. Start with https://. Left empty, the site's own privacy policy page is used."
+}
