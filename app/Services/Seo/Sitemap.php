@@ -8,6 +8,7 @@ use App\Models\Division;
 use App\Models\Property;
 use App\Models\PropertyCategory;
 use App\Models\Upazila;
+use App\Services\Cms\CmsPages;
 use App\Services\SellerProfile;
 use App\Support\Locale;
 use App\Support\PropertyUrl;
@@ -22,7 +23,8 @@ use XMLWriter;
  * Generates `/sitemap.xml` (a single file, or an index plus `sitemap-N.xml`
  * parts past {@see self::DEFAULT_MAX_URLS} URLs).
  *
- * Content: home, listing and map pages, the static pages, active category
+ * Content: home, listing and map pages, the static pages, published custom
+ * CMS pages (never drafts or pages scheduled for later), active category
  * landings, location landings that have at least one public listing, the profiles
  * of sellers that have at least one public listing, and every publicly visible
  * property. Each entry is emitted once per language with
@@ -191,6 +193,10 @@ final class Sitemap
 
         foreach (StaticPages::all() as $route) {
             $entries[] = ['route' => $route, 'parameters' => [], 'lastmod' => null];
+        }
+
+        foreach (app(CmsPages::class)->sitemapPages() as $page) {
+            $entries[] = ['route' => 'pages.custom.show', 'parameters' => ['slug' => $page['slug']], 'lastmod' => $page['updated_at']];
         }
 
         $categoryDates = Property::query()->publiclyVisible()

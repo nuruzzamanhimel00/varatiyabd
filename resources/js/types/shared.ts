@@ -68,6 +68,8 @@ export type PublicSettings = {
 };
 
 /** Props shared with every Inertia page (see HandleInertiaRequests::share). */
+import type { CmsFooterPage } from './cms';
+
 export type SharedProps = {
     name: string;
     locale: Locale;
@@ -77,6 +79,8 @@ export type SharedProps = {
     ads: AdsConfig | null;
     config: AppConfig;
     settings: PublicSettings;
+    /** Admin-created pages that are live and flagged for the footer, in the current language. */
+    cmsFooterPages: CmsFooterPage[];
 };
 
 /** Typing helper: `usePage<PageProps<{ properties: Paginated<X> }>>()`. */

@@ -27,6 +27,8 @@ type Props = {
     sections: Section[];
     faqs: Faq[];
     draft: boolean;
+    /** Set only on the admin preview: the page's state. */
+    preview?: { state: string | null } | null;
     links: { slug: string; url: string }[];
     seo: SeoData;
 };
@@ -59,11 +61,12 @@ export default function StaticPage({
     sections,
     faqs,
     draft,
+    preview,
     links,
     seo,
 }: Props) {
     const t = useT();
-    const showAds = !draft && !AD_FREE_PAGES.includes(page);
+    const showAds = !preview && !draft && !AD_FREE_PAGES.includes(page);
     const middleAdAfter =
         showAds && sections.length >= 4
             ? Math.floor(sections.length / 2) - 1
@@ -74,6 +77,18 @@ export default function StaticPage({
             <Seo seo={seo} />
 
             <div className="mx-auto max-w-page px-4 py-6 sm:px-6 lg:px-8">
+                {preview ? (
+                    <Alert
+                        tone="info"
+                        title={t('cms.preview.title')}
+                        className="mb-4"
+                    >
+                        {t('cms.preview.body', {
+                            state: t(`cms.state.${preview.state ?? 'draft'}`),
+                        })}
+                    </Alert>
+                ) : null}
+
                 <Breadcrumbs
                     items={[
                         { label: t('nav.home'), href: publicNav.home },
