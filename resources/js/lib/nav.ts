@@ -31,6 +31,9 @@ export const dashboardNav = {
     createProperty: '/my-properties/create',
     inquiries: '/my-inquiries',
     favourites: '/my-favorites',
+    visits: '/my-visits',
+    savedSearches: '/my-saved-searches',
+    support: '/support',
     notifications: '/notifications',
     profile: '/profile',
     settings: '/settings',
@@ -43,6 +46,9 @@ export const adminNav = {
     categories: '/admin/property-categories',
     locations: '/admin/locations',
     reports: '/admin/property-reports',
+    visits: '/admin/visit-requests',
+    support: '/admin/support-tickets',
+    contactMessages: '/admin/contact-messages',
 } as const;
 
 export const homeHref = publicNav.home;

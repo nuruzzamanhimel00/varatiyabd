@@ -1,8 +1,11 @@
 import { Link } from '@inertiajs/react';
 import {
+    CalendarCheck,
     ChevronDown,
     LayoutDashboard,
+    LifeBuoy,
     LogOut,
+    SearchCheck,
     Settings,
     ShieldCheck,
     UserRound,
@@ -100,6 +103,29 @@ export function UserMenu({ user, showName = true, className }: UserMenuProps) {
                         >
                             {t('nav.user.profile')}
                         </MenuLink>
+                        <div className="lg:hidden">
+                            <MenuLink
+                                onNavigate={close}
+                                href={dashboardNav.visits}
+                                icon={<CalendarCheck aria-hidden="true" />}
+                            >
+                                {t('nav.user.visits')}
+                            </MenuLink>
+                            <MenuLink
+                                onNavigate={close}
+                                href={dashboardNav.savedSearches}
+                                icon={<SearchCheck aria-hidden="true" />}
+                            >
+                                {t('nav.user.savedSearches')}
+                            </MenuLink>
+                            <MenuLink
+                                onNavigate={close}
+                                href={dashboardNav.support}
+                                icon={<LifeBuoy aria-hidden="true" />}
+                            >
+                                {t('nav.user.support')}
+                            </MenuLink>
+                        </div>
                         <MenuLink
                             onNavigate={close}
                             href={dashboardNav.settings}

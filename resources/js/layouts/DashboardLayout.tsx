@@ -2,9 +2,12 @@ import { usePage } from '@inertiajs/react';
 import {
     Bell,
     Building2,
+    CalendarCheck,
     Heart,
     LayoutDashboard,
+    LifeBuoy,
     MessageSquare,
+    SearchCheck,
     UserRound,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -61,6 +64,25 @@ const navItems = [
     },
 ] as const;
 
+/** Sidebar-only extras; on phones they are reached from the account menu. */
+const secondaryNavItems = [
+    {
+        href: dashboardNav.visits,
+        labelKey: 'nav.user.visits',
+        icon: CalendarCheck,
+    },
+    {
+        href: dashboardNav.savedSearches,
+        labelKey: 'nav.user.savedSearches',
+        icon: SearchCheck,
+    },
+    {
+        href: dashboardNav.support,
+        labelKey: 'nav.user.support',
+        icon: LifeBuoy,
+    },
+] as const;
+
 /**
  * Signed-in user area. Desktop (lg+): left sidebar + top bar. Mobile: top bar
  * (logo, language, bell, account) and a fixed bottom tab bar with the five
@@ -92,6 +114,16 @@ export function DashboardLayout({
                     className="flex-1 space-y-1 overflow-y-auto"
                 >
                     {navItems.map(({ href, labelKey, icon: Icon }) => (
+                        <SidebarLink
+                            key={href}
+                            href={href}
+                            active={isActivePath(url, href)}
+                            icon={<Icon aria-hidden="true" />}
+                        >
+                            {t(labelKey)}
+                        </SidebarLink>
+                    ))}
+                    {secondaryNavItems.map(({ href, labelKey, icon: Icon }) => (
                         <SidebarLink
                             key={href}
                             href={href}

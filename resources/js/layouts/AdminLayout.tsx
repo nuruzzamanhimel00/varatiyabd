@@ -1,9 +1,12 @@
 import { usePage } from '@inertiajs/react';
 import {
     Building2,
+    CalendarCheck,
     Flag,
     LayoutDashboard,
     LayoutGrid,
+    LifeBuoy,
+    Mail,
     MapPin,
     Menu,
     Users,
@@ -52,6 +55,21 @@ const navItems = [
     },
     { href: adminNav.locations, labelKey: 'nav.admin.locations', icon: MapPin },
     { href: adminNav.reports, labelKey: 'nav.admin.reports', icon: Flag },
+    {
+        href: adminNav.visits,
+        labelKey: 'nav.admin.visits',
+        icon: CalendarCheck,
+    },
+    {
+        href: adminNav.support,
+        labelKey: 'nav.admin.support',
+        icon: LifeBuoy,
+    },
+    {
+        href: adminNav.contactMessages,
+        labelKey: 'nav.admin.contactMessages',
+        icon: Mail,
+    },
 ] as const;
 
 /**
