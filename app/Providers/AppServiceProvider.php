@@ -3,9 +3,11 @@
 namespace App\Providers;
 
 use App\Models\ActivityLog;
+use App\Models\ContactMessage;
 use App\Models\Inquiry;
 use App\Models\Property;
 use App\Models\PropertyReport;
+use App\Models\SupportTicket;
 use App\Models\User;
 use App\Models\VisitRequest;
 use Carbon\CarbonImmutable;
@@ -60,6 +62,8 @@ class AppServiceProvider extends ServiceProvider
             'property_report' => PropertyReport::class,
             'visit_request' => VisitRequest::class,
             'activity_log' => ActivityLog::class,
+            'contact_message' => ContactMessage::class,
+            'support_ticket' => SupportTicket::class,
         ]);
     }
 

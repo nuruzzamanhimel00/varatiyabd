@@ -1,11 +1,15 @@
 <?php
 
+use App\Enums\TicketStatus;
 use App\Enums\UserStatus;
+use App\Models\ContactMessage;
 use App\Models\Property;
+use App\Models\SupportTicket;
 use App\Models\User;
 use App\Notifications\AccountStatusNotification;
 use App\Notifications\AccountVerifiedNotification;
 use App\Notifications\BaseAppNotification;
+use App\Notifications\ContactMessageReceived;
 use App\Notifications\InquiryReceived;
 use App\Notifications\PropertyApprovedNotification;
 use App\Notifications\PropertyChangesRequestedNotification;
@@ -15,6 +19,10 @@ use App\Notifications\ReportDismissed;
 use App\Notifications\ReportResolved;
 use App\Notifications\SavedSearchDigest;
 use App\Notifications\VisitRequestNotification;
+use App\Notifications\SupportTicketCreated;
+use App\Notifications\SupportTicketReplied;
+use App\Notifications\SupportTicketStatusChanged;
+use App\Notifications\SupportTicketUserReplied;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -33,6 +41,9 @@ function integrationNotifications(): array
     $seller = User::factory()->approved()->seller()->create();
     $approvedListing = Property::factory()->approved()->create(['user_id' => $seller->id]);
     $rejectedListing = Property::factory()->rejected()->create(['user_id' => $seller->id]);
+    $admin = User::factory()->approved()->admin()->create();
+    $ticket = SupportTicket::factory()->create(['user_id' => $seller->id]);
+    $contactMessage = ContactMessage::factory()->create();
 
     $cases = [
         InquiryReceived::class => [new InquiryReceived('Karim', 'Flat in Uttara'), $seller, '/my-inquiries?tab=received'],
@@ -44,6 +55,12 @@ function integrationNotifications(): array
         ReportDismissed::class => [new ReportDismissed('Flat in Uttara'), $seller, null],
         SavedSearchDigest::class => [new SavedSearchDigest(1, 'Flat in Uttara', 3, ['Flat A'], '/properties?bedrooms=2'), $seller, '/properties?bedrooms=2'],
         AccountVerifiedNotification::class => [new AccountVerifiedNotification, $seller, '/dashboard'],
+        SupportTicketCreated::class => [new SupportTicketCreated($ticket->id, $ticket->number, $ticket->subject), $admin, "/admin/support-tickets/{$ticket->id}"],
+        SupportTicketUserReplied::class => [new SupportTicketUserReplied($ticket->id, $ticket->number, $ticket->subject), $admin, "/admin/support-tickets/{$ticket->id}"],
+        SupportTicketReplied::class => [new SupportTicketReplied($ticket->id, $ticket->number, $ticket->subject), $seller, "/support/{$ticket->id}"],
+        SupportTicketStatusChanged::class.':resolved' => [new SupportTicketStatusChanged($ticket->id, $ticket->number, $ticket->subject, TicketStatus::Resolved->value), $seller, "/support/{$ticket->id}"],
+        SupportTicketStatusChanged::class.':closed' => [new SupportTicketStatusChanged($ticket->id, $ticket->number, $ticket->subject, TicketStatus::Closed->value), $seller, "/support/{$ticket->id}"],
+        ContactMessageReceived::class => [new ContactMessageReceived($contactMessage->id, $contactMessage->subject), $admin, "/admin/contact-messages/{$contactMessage->id}"],
     ];
 
     foreach (VisitRequestNotification::SELLER_EVENTS as $event) {

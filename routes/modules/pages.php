@@ -12,6 +12,11 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 foreach (StaticPages::all() as $slug => $routeName) {
+    // /contact is the Contact Us form: routes/modules/support.php owns it (same route name).
+    if ($slug === 'contact') {
+        continue;
+    }
+
     Route::get("/{$slug}", [PageController::class, 'show'])
         ->defaults('page', $slug)
         ->name($routeName);
