@@ -219,10 +219,19 @@ Checklist and target rules documented; no hardening applied yet.
 - Browser (Playwright, Bangla, MySQL dev DB, 8b browser-checked by its agent on a temp DB): `/admin/pages`, an email template edit page, `/admin/email-logs`, `/admin/settings/email` and `/privacy`, the account email preferences card render with no raw keys; public home with ads off shows no banner, ad units or Google scripts and has no console errors. Nothing was saved to the dev DB.
 - Not verified: saving a CMS page or template through the UI on the dev DB (covered by tests only), sending real mail, the consent banner with real AdSense, Bangla copy by a native speaker.
 
+## Wave 9 / Phase 6 (2026-12-23) — merged on `mvp/integration`
+
+- 9a Place management (SRS 7.7–7.10): `places` table (16 categories, source, verification status, visibility, Bangladesh coordinate bounds), admin `/admin/places` (filters, Leaflet picker, verify / reject / archive, duplicate detection with explicit confirm, CSV import with dry run and licence confirmation, audit), members suggest missing places at `/my-places` (rate limited, admins notified), public autocomplete and a landmark chip in map search ("near X, N km"). `PlaceSeeder` holds 24 approximate landmarks and is registered in `DatabaseSeeder`; it was NOT run on the dev DB. No geocoder or OSM import.
+- 9b Reviews (SRS 16): complete module shipped switched OFF (`reviews` settings group, `enabled` default false). Eligibility needs a recorded interaction (inquiry, or accepted/completed visit) inside a window; moderation queue, review reports, seller reply, notifications, cached aggregates. While off: public routes 404, no UI, no JSON-LD; admin pages stay reachable with an "off" banner. No fake reviews seeded.
+- Lead work: merged 9b then 9a (conflicts only in `AppServiceProvider` morph map and the `dashboard.*.json` tails, both sides kept).
+- Evidence: full Pest 2033 passed on SQLite and 2033 on MySQL `varatiyabd_test`; 13 JS tests (`npx vp test run`); PHPStan 0; Pint, `npm run check`, `types:check`, build pass. Dev DB migrations applied (non-destructive): reviews, review_reports, places.
+- Browser (Playwright, Bangla, dev DB): `/admin/places`, `/admin/reviews` (off banner), `/admin/settings/reviews`, `/map-search` (combobox and map render), no console errors from the pages. Agents also checked their screens at 390px and desktop on temp databases.
+- Not verified: keyboard arrow navigation in the landmark combobox in a real browser; place and review flows on the dev DB (empty tables, tests only); seeder coordinates are approximate; seller-profile JSON-LD `aggregateRating` sits on a `Person` entity, which schema.org does not define, so no rich result; Bangla copy not reviewed by a native speaker; "ডিফল্ট: 90" in the reviews settings shows ASCII digits.
+
 ## Next recommended task
 
 Resolve the blocking product questions (roles/owner model, phone visibility, listing moderation rules, map provider, location dataset), then build the foundation in this order: design tokens + Bangla font + layouts → auth (register/login/reset/verify + account-status middleware + safe shared props) → schema migrations/seeders → listings.
 
 ## Last updated
 
-2026-12-23 — Wave 8 (CMS pages, cookie consent, email templates/preferences/logs) merged on mvp/integration; next: decide push + PR or the next feature phase. Nothing committed to `master`, nothing pushed.
+2026-12-23 — Wave 9 (place management, reviews module switched off) merged on mvp/integration; next: decide push + PR or the next feature phase. Nothing committed to `master`, nothing pushed.
