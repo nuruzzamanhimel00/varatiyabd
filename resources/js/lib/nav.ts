@@ -35,6 +35,7 @@ export const dashboardNav = {
     savedSearches: '/my-saved-searches',
     support: '/support',
     notifications: '/notifications',
+    reviews: '/my-reviews',
     profile: '/profile',
     settings: '/settings',
 } as const;
@@ -53,6 +54,7 @@ export const adminNav = {
     pages: '/admin/pages',
     emailTemplates: '/admin/email-templates',
     emailLogs: '/admin/email-logs',
+    reviews: '/admin/reviews',
     settings: '/admin/settings',
 } as const;
 

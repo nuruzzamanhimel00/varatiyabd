@@ -14,6 +14,7 @@ import {
     Menu,
     ScrollText,
     Settings,
+    Star,
     Users,
 } from 'lucide-react';
 import { useState } from 'react';
@@ -92,6 +93,7 @@ const navItems = [
         labelKey: 'nav.admin.emailLogs',
         icon: ScrollText,
     },
+    { href: adminNav.reviews, labelKey: 'nav.admin.reviews', icon: Star },
     { href: adminNav.settings, labelKey: 'nav.admin.settings', icon: Settings },
 ] as const;
 

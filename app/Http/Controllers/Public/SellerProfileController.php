@@ -7,6 +7,8 @@ use App\Http\Resources\Public\PropertyCardResource;
 use App\Http\Resources\Public\SellerProfileResource;
 use App\Http\Resources\Public\SellerSeoResource;
 use App\Models\Property;
+use App\Services\Reviews\ReviewProfile;
+use App\Services\Reviews\Reviews;
 use App\Services\SellerProfile;
 use App\Support\SellerUrl;
 use Illuminate\Http\RedirectResponse;
@@ -23,7 +25,7 @@ class SellerProfileController extends Controller
      * redirected (301) to the canonical URL. Accounts that are not approved
      * sellers are a plain 404. Never exposes email or phone.
      */
-    public function __invoke(Request $request, string $seller, SellerProfile $profiles): Response|RedirectResponse
+    public function __invoke(Request $request, string $seller, SellerProfile $profiles, Reviews $reviews, ReviewProfile $reviewProfile): Response|RedirectResponse
     {
         $id = SellerUrl::idFrom($seller);
 
@@ -51,11 +53,14 @@ class SellerProfileController extends Controller
 
         $thin = $listings->currentPage() > max(1, $listings->lastPage());
 
+        $reviewsOn = $reviews->enabled();
+
         return Inertia::render('public/seller', [
             'seller' => SellerProfileResource::make($user)->counts($activeCount, $previousCount)->resolve($request),
             'listings' => PropertyCardResource::paginated($request, $listings),
             'previous' => $previous->map(fn (Property $property): array => SellerProfileResource::previousListing($property))->values()->all(),
-            'seo' => SellerSeoResource::make($user, $activeCount, $listings->currentPage(), $thin),
+            'seo' => SellerSeoResource::make($user, $activeCount, $listings->currentPage(), $thin, $reviewsOn ? $reviewProfile->aggregateRating($user) : null),
+            ...($reviewsOn ? ['reviews' => $reviewProfile->props($request, $user, $request->user())] : []),
         ]);
     }
 }

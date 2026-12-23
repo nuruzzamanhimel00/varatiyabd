@@ -15,6 +15,7 @@ use App\Notifications\PropertyExpiredNotification;
 use App\Notifications\PropertyRejectedNotification;
 use App\Notifications\ReportDismissed;
 use App\Notifications\ReportResolved;
+use App\Notifications\ReviewNotification;
 use App\Notifications\SavedSearchDigest;
 use App\Notifications\SupportTicketCreated;
 use App\Notifications\SupportTicketReplied;
@@ -80,6 +81,10 @@ final class EmailTemplateCatalog
             'support.contact_received' => fn (string $l) => new ContactMessageReceived(1, self::subject($l)),
             'report.resolved' => fn (string $l) => new ReportResolved(self::property($l)),
             'report.dismissed' => fn (string $l) => new ReportDismissed(self::property($l)),
+            'review.received' => fn (string $l) => new ReviewNotification('received', self::person($l), null, '/my-reviews'),
+            'review.approved' => fn (string $l) => new ReviewNotification('approved', self::person($l), null, '/sellers/1'),
+            'review.rejected' => fn (string $l) => new ReviewNotification('rejected', self::person($l), self::reason($l), '/sellers/1'),
+            'review.warned' => fn (string $l) => new ReviewNotification('warned', self::person($l), self::reason($l), '/sellers/1'),
         ];
     }
 

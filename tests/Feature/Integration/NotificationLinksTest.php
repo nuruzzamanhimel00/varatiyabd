@@ -17,12 +17,15 @@ use App\Notifications\PropertyExpiredNotification;
 use App\Notifications\PropertyRejectedNotification;
 use App\Notifications\ReportDismissed;
 use App\Notifications\ReportResolved;
+use App\Notifications\ReviewNotification;
 use App\Notifications\SavedSearchDigest;
 use App\Notifications\SupportTicketCreated;
 use App\Notifications\SupportTicketReplied;
 use App\Notifications\SupportTicketStatusChanged;
 use App\Notifications\SupportTicketUserReplied;
 use App\Notifications\VisitRequestNotification;
+use App\Services\Settings;
+use App\Support\SellerUrl;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -69,6 +72,13 @@ function integrationNotifications(): array
 
     foreach (VisitRequestNotification::BUYER_EVENTS as $event) {
         $cases[VisitRequestNotification::class.":{$event}"] = [new VisitRequestNotification($event, 'Rahim', 'Flat in Uttara'), $seller, '/my-visits?tab=sent'];
+    }
+
+    $profile = SellerUrl::url($seller, false, 'bn');
+    $cases[ReviewNotification::class.':received'] = [new ReviewNotification('received', 'Karim C.', null, '/my-reviews'), $seller, '/my-reviews'];
+
+    foreach (['approved', 'rejected', 'warned'] as $event) {
+        $cases[ReviewNotification::class.":{$event}"] = [new ReviewNotification($event, 'Rahim U.', 'Reason', $profile), $seller, $profile];
     }
 
     $events = [
@@ -147,6 +157,9 @@ it('produces a url that matches a registered route, in both languages', function
 });
 
 it('opens a real page for the recipient', function (): void {
+    // The review pages only exist while the (default-off) module is on.
+    app(Settings::class)->update('reviews', ['enabled' => true]);
+
     foreach (integrationNotifications() as $name => $case) {
         $url = $case['notification']->toArray($case['recipient'])['url'];
 

@@ -59,6 +59,10 @@ export type PublicSettings = {
     maintenance: {
         enabled: boolean;
     };
+    /** Reviews and ratings module; everything review related hides while false. */
+    reviews: {
+        enabled: boolean;
+    };
     privacy: {
         consent_required: boolean;
         banner_text_bn: string | null;
