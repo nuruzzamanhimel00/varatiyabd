@@ -41,6 +41,7 @@ export const dashboardNav = {
 
 export const adminNav = {
     dashboard: '/admin/dashboard',
+    analytics: '/admin/analytics',
     users: '/admin/users',
     properties: '/admin/properties',
     categories: '/admin/property-categories',

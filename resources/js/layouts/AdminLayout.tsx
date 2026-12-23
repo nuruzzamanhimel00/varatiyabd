@@ -1,5 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import {
+    BarChart3,
     Building2,
     CalendarCheck,
     Flag,
@@ -41,6 +42,11 @@ const navItems = [
         href: adminNav.dashboard,
         labelKey: 'nav.admin.dashboard',
         icon: LayoutDashboard,
+    },
+    {
+        href: adminNav.analytics,
+        labelKey: 'nav.admin.analytics',
+        icon: BarChart3,
     },
     { href: adminNav.users, labelKey: 'nav.admin.users', icon: Users },
     {
