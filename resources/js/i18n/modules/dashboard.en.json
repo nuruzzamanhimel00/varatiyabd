@@ -131,5 +131,13 @@
     "activity.property.note_added": "added an internal note to a listing",
     "activity.report.resolved": "resolved a report",
     "activity.report.dismissed": "dismissed a report",
-    "activity.inquiry.contact_revealed": "viewed an owner's contact details"
+    "activity.inquiry.contact_revealed": "viewed an owner's contact details",
+    "activity.contact_message.status_changed": "changed a contact message status",
+    "activity.support_ticket.created": "opened a support ticket",
+    "activity.support_ticket.replied": "replied to a support ticket",
+    "activity.support_ticket.admin_replied": "replied to a user's support ticket",
+    "activity.support_ticket.note_added": "added an internal note to a support ticket",
+    "activity.support_ticket.status_changed": "changed a support ticket status",
+    "activity.support_ticket.assigned": "assigned a support ticket",
+    "activity.support_ticket.priority_changed": "changed a support ticket priority"
 }

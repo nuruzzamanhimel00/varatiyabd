@@ -3,9 +3,11 @@
 namespace App\Providers;
 
 use App\Models\ActivityLog;
+use App\Models\ContactMessage;
 use App\Models\Inquiry;
 use App\Models\Property;
 use App\Models\PropertyReport;
+use App\Models\SupportTicket;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -58,6 +60,8 @@ class AppServiceProvider extends ServiceProvider
             'inquiry' => Inquiry::class,
             'property_report' => PropertyReport::class,
             'activity_log' => ActivityLog::class,
+            'contact_message' => ContactMessage::class,
+            'support_ticket' => SupportTicket::class,
         ]);
     }
 

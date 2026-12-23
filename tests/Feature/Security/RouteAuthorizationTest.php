@@ -66,13 +66,18 @@ it('classifies every route: protected, guest-only or on the explicit public allo
         }
 
         if (! $isAuth && ! $isGuest) {
-            $isPublic = in_array($base, $publicNames, true) || in_array($entry['uri'], matrixFrameworkPublicUris(), true);
+            $isPublicPost = $entry['method'] === 'POST' && in_array($base, matrixPublicPostAllowList(), true);
+            $isPublic = in_array($base, $publicNames, true) || in_array($entry['uri'], matrixFrameworkPublicUris(), true) || $isPublicPost;
 
             if (! $isPublic) {
                 $violations[] = "UNPROTECTED and not on the public allow-list: $label";
             }
 
-            if ($isPublic && ! in_array($entry['method'], ['GET'], true)) {
+            if ($isPublicPost && ! matrixHas($entry, 'throttle')) {
+                $violations[] = "public POST endpoint without throttle: $label";
+            }
+
+            if ($isPublic && ! $isPublicPost && ! in_array($entry['method'], ['GET'], true)) {
                 $violations[] = "public route with a state-changing method: $label";
             }
 

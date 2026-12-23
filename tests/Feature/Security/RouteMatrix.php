@@ -46,6 +46,16 @@ function matrixPublicAllowList(): array
 }
 
 /**
+ * Public (no authentication) routes that deliberately accept POST. Each must be throttled.
+ *
+ * @return list<string>
+ */
+function matrixPublicPostAllowList(): array
+{
+    return ['contact.store'];
+}
+
+/**
  * Routes that need a signed-in user but deliberately NOT an approved account
  * (the status screen, sign-out and email verification).
  *

@@ -1,12 +1,13 @@
 <?php
 
 use App\Services\Seo\StaticPages;
+use Inertia\Testing\AssertableInertia;
 
 beforeEach(function () {
     $this->withoutVite();
 });
 
-it('serves every static page in Bangla and English', function (string $slug) {
+it('serves every text-based static page in Bangla and English', function (string $slug) {
     $bn = $this->get("/{$slug}")->assertOk();
     $en = $this->get("/en/{$slug}")->assertOk();
 
@@ -18,7 +19,18 @@ it('serves every static page in Bangla and English', function (string $slug) {
 
     $bn->assertSee('<html lang="bn"', false);
     $en->assertSee('<html lang="en"', false);
-})->with(array_keys(StaticPages::all()));
+})->with(array_values(array_diff(array_keys(StaticPages::all()), ['contact'])));
+
+it('serves the contact form from the support module under the stable pages.contact name', function () {
+    $bn = $this->get('/contact')->assertOk();
+    $en = $this->get('/en/contact')->assertOk();
+
+    expect($bn->inertiaProps('seo.title'))->not->toBe($en->inertiaProps('seo.title'));
+
+    $bn->assertInertia(fn (AssertableInertia $page) => $page->component('public/contact'));
+    $bn->assertSee('<html lang="bn"', false);
+    $en->assertSee('<html lang="en"', false);
+});
 
 it('gives every static page a unique title and description, and indexes it', function () {
     $titles = [];
@@ -65,14 +77,16 @@ it('adds breadcrumb data to every page and FAQPage data to the FAQ only', functi
         ->and(collect($about['@graph'])->pluck('@type')->all())->toBe(['BreadcrumbList']);
 });
 
-it('does not invent contact details or a mail form on the contact page', function () {
-    $response = $this->get('/en/contact')->assertOk();
-    $text = json_encode($response->inertiaProps('sections'));
+it('does not invent contact details on the contact page', function () {
+    $props = $this->get('/en/contact')->assertOk()->inertiaProps();
+    unset($props['form_token']);
+    $text = json_encode($props);
 
     expect($text)->not->toMatch('/@[a-z0-9-]+\.[a-z]/i')
         ->and($text)->not->toMatch('/\+?880|01[3-9]\d{8}/');
 
-    $this->post('/contact')->assertNotFound();
+    // The form posts to the same URL; a bare request is a validation failure, not a missing page.
+    $this->post('/contact')->assertRedirect()->assertSessionHasErrors(['name', 'email', 'subject', 'message']);
 });
 
 it('lists the other pages as related links', function () {
