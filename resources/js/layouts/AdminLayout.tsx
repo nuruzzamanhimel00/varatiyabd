@@ -3,6 +3,7 @@ import {
     BarChart3,
     Building2,
     CalendarCheck,
+    FileText,
     Flag,
     LayoutDashboard,
     LayoutGrid,
@@ -78,6 +79,7 @@ const navItems = [
         labelKey: 'nav.admin.contactMessages',
         icon: Mail,
     },
+    { href: adminNav.pages, labelKey: 'nav.admin.pages', icon: FileText },
     { href: adminNav.settings, labelKey: 'nav.admin.settings', icon: Settings },
 ] as const;
 

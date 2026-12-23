@@ -152,5 +152,13 @@
     "activity.support_ticket.status_changed": "changed a support ticket status",
     "activity.support_ticket.assigned": "assigned a support ticket",
     "activity.support_ticket.priority_changed": "changed a support ticket priority",
-    "activity.settings.updated": "changed the site settings"
+    "activity.settings.updated": "changed the site settings",
+    "activity.cms_page.created": "created an information page",
+    "activity.cms_page.updated": "edited an information page",
+    "activity.cms_page.published": "published an information page",
+    "activity.cms_page.scheduled": "scheduled an information page",
+    "activity.cms_page.unpublished": "unpublished an information page",
+    "activity.cms_page.deleted": "deleted or reset an information page",
+    "activity.cms_page.image_updated": "changed the sharing image of a page",
+    "activity.cms_page.image_removed": "removed the sharing image of a page"
 }

@@ -76,6 +76,7 @@ export function PublicLayout({
     const [drawerOpen, setDrawerOpen] = useState(false);
     const closeDrawer = () => setDrawerOpen(false);
     const { tagline } = useSiteContact();
+    const cmsFooterPages = props.cmsFooterPages ?? [];
 
     return (
         <div className="flex min-h-dvh flex-col bg-surface-muted">
@@ -284,6 +285,16 @@ export function PublicLayout({
                                             className="inline-flex min-h-11 items-center text-base text-slate-300 underline-offset-4 hover:text-white hover:underline focus-visible:outline-white"
                                         >
                                             {t(item.labelKey)}
+                                        </AppLink>
+                                    </li>
+                                ))}
+                                {cmsFooterPages.map((item) => (
+                                    <li key={item.slug}>
+                                        <AppLink
+                                            href={item.url}
+                                            className="inline-flex min-h-11 items-center text-base text-slate-300 underline-offset-4 hover:text-white hover:underline focus-visible:outline-white"
+                                        >
+                                            {item.title}
                                         </AppLink>
                                     </li>
                                 ))}

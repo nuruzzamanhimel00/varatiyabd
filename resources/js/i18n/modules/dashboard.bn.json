@@ -152,5 +152,13 @@
     "activity.support_ticket.status_changed": "একটি সাপোর্ট টিকেটের অবস্থা পরিবর্তন করেছেন",
     "activity.support_ticket.assigned": "একটি সাপোর্ট টিকেট দায়িত্ব দিয়েছেন",
     "activity.support_ticket.priority_changed": "একটি সাপোর্ট টিকেটের অগ্রাধিকার পরিবর্তন করেছেন",
-    "activity.settings.updated": "সাইটের সেটিংস পরিবর্তন করেছেন"
+    "activity.settings.updated": "সাইটের সেটিংস পরিবর্তন করেছেন",
+    "activity.cms_page.created": "একটি তথ্য পাতা তৈরি করেছেন",
+    "activity.cms_page.updated": "একটি তথ্য পাতা সম্পাদনা করেছেন",
+    "activity.cms_page.published": "একটি তথ্য পাতা প্রকাশ করেছেন",
+    "activity.cms_page.scheduled": "একটি তথ্য পাতা পরে প্রকাশের জন্য নির্ধারণ করেছেন",
+    "activity.cms_page.unpublished": "একটি তথ্য পাতার প্রকাশ বন্ধ করেছেন",
+    "activity.cms_page.deleted": "একটি তথ্য পাতা মুছেছেন বা সাধারণ লেখায় ফিরিয়েছেন",
+    "activity.cms_page.image_updated": "একটি পাতার শেয়ারের ছবি বদলেছেন",
+    "activity.cms_page.image_removed": "একটি পাতার শেয়ারের ছবি সরিয়েছেন"
 }

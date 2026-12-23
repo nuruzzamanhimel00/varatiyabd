@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\ActivityLog;
+use App\Models\CmsPage;
 use App\Models\ContactMessage;
 use App\Models\Inquiry;
 use App\Models\Property;
@@ -65,6 +66,7 @@ class AppServiceProvider extends ServiceProvider
             'activity_log' => ActivityLog::class,
             'contact_message' => ContactMessage::class,
             'support_ticket' => SupportTicket::class,
+            'cms_page' => CmsPage::class,
         ]);
     }
 
