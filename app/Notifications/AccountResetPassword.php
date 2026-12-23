@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\User;
+use App\Support\Email\MailSender;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -49,7 +50,7 @@ class AccountResetPassword extends ResetPassword implements ShouldQueue
     {
         $broker = Config::string('auth.defaults.passwords');
 
-        return (new MailMessage)
+        return MailSender::apply((new MailMessage)
             ->subject(__('account.mail.reset.subject'))
             ->greeting(__('account.mail.greeting'))
             ->line(__('account.mail.reset.line'))
@@ -57,6 +58,6 @@ class AccountResetPassword extends ResetPassword implements ShouldQueue
             ->line(__('account.mail.reset.expires', [
                 'count' => Config::integer('auth.passwords.'.$broker.'.expire'),
             ]))
-            ->line(__('account.mail.reset.ignore'));
+            ->line(__('account.mail.reset.ignore')));
     }
 }

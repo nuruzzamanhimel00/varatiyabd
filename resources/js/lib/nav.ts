@@ -51,6 +51,8 @@ export const adminNav = {
     support: '/admin/support-tickets',
     contactMessages: '/admin/contact-messages',
     pages: '/admin/pages',
+    emailTemplates: '/admin/email-templates',
+    emailLogs: '/admin/email-logs',
     settings: '/admin/settings',
 } as const;
 

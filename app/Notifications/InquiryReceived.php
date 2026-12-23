@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Enums\EmailCategory;
 use App\Support\Locale;
 use Illuminate\Notifications\Messages\MailMessage;
 
@@ -23,6 +24,11 @@ class InquiryReceived extends BaseAppNotification
     public function type(): string
     {
         return 'inquiry.received';
+    }
+
+    public function category(): EmailCategory
+    {
+        return EmailCategory::Inquiries;
     }
 
     /**

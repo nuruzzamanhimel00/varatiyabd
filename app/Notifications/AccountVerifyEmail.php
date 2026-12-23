@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\User;
+use App\Support\Email\MailSender;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -48,11 +49,11 @@ class AccountVerifyEmail extends VerifyEmail implements ShouldQueue
      */
     protected function buildMailMessage($url): MailMessage
     {
-        return (new MailMessage)
+        return MailSender::apply((new MailMessage)
             ->subject(__('account.mail.verify.subject'))
             ->greeting(__('account.mail.greeting'))
             ->line(__('account.mail.verify.line'))
             ->action(__('account.mail.verify.action'), $url)
-            ->line(__('account.mail.verify.ignore'));
+            ->line(__('account.mail.verify.ignore')));
     }
 }

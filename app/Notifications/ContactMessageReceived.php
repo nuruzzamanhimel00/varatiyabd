@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Enums\EmailCategory;
 use App\Support\Locale;
 use Illuminate\Notifications\Messages\MailMessage;
 
@@ -26,12 +27,19 @@ class ContactMessageReceived extends BaseAppNotification
      */
     public function via(object $notifiable): array
     {
-        return config('support.contact.notify_by_mail') ? ['database', 'mail'] : ['database'];
+        $channels = parent::via($notifiable);
+
+        return config('support.contact.notify_by_mail') ? $channels : ['database'];
     }
 
     public function type(): string
     {
         return 'support.contact_received';
+    }
+
+    public function category(): EmailCategory
+    {
+        return EmailCategory::Support;
     }
 
     /**

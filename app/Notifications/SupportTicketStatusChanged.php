@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Enums\EmailCategory;
 use App\Enums\TicketStatus;
 use App\Support\Locale;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -26,6 +27,11 @@ class SupportTicketStatusChanged extends BaseAppNotification
         return $this->status === TicketStatus::Closed->value
             ? 'support.ticket_closed'
             : 'support.ticket_resolved';
+    }
+
+    public function category(): EmailCategory
+    {
+        return EmailCategory::Support;
     }
 
     /**

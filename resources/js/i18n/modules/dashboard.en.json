@@ -160,5 +160,9 @@
     "activity.cms_page.unpublished": "unpublished an information page",
     "activity.cms_page.deleted": "deleted or reset an information page",
     "activity.cms_page.image_updated": "changed the sharing image of a page",
-    "activity.cms_page.image_removed": "removed the sharing image of a page"
+    "activity.cms_page.image_removed": "removed the sharing image of a page",
+    "activity.email_template.updated": "edited an email template",
+    "activity.email_template.reset": "reset an email template to the default",
+    "activity.email_preferences.updated": "changed their email preferences",
+    "activity.email_logs.pruned": "old email log entries were removed"
 }

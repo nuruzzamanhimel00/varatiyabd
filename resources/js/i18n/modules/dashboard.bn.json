@@ -160,5 +160,9 @@
     "activity.cms_page.unpublished": "একটি তথ্য পাতার প্রকাশ বন্ধ করেছেন",
     "activity.cms_page.deleted": "একটি তথ্য পাতা মুছেছেন বা সাধারণ লেখায় ফিরিয়েছেন",
     "activity.cms_page.image_updated": "একটি পাতার শেয়ারের ছবি বদলেছেন",
-    "activity.cms_page.image_removed": "একটি পাতার শেয়ারের ছবি সরিয়েছেন"
+    "activity.cms_page.image_removed": "একটি পাতার শেয়ারের ছবি সরিয়েছেন",
+    "activity.email_template.updated": "একটি ইমেইল টেমপ্লেট সম্পাদনা করেছেন",
+    "activity.email_template.reset": "একটি ইমেইল টেমপ্লেট ডিফল্টে ফিরিয়েছেন",
+    "activity.email_preferences.updated": "নিজের ইমেইল পছন্দ বদলেছেন",
+    "activity.email_logs.pruned": "পুরনো ইমেইল লগ মুছে ফেলা হয়েছে"
 }

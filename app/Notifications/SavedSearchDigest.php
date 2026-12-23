@@ -2,8 +2,10 @@
 
 namespace App\Notifications;
 
+use App\Enums\EmailCategory;
 use App\Support\Locale;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Support\Arr;
 
 /**
  * One digest per saved search: how many new listings match, the newest few
@@ -33,6 +35,11 @@ class SavedSearchDigest extends BaseAppNotification
         return 'saved_search.digest';
     }
 
+    public function category(): EmailCategory
+    {
+        return EmailCategory::SavedSearches;
+    }
+
     /**
      * @return array<string, scalar|null>
      */
@@ -43,6 +50,18 @@ class SavedSearchDigest extends BaseAppNotification
             'name' => $this->searchName,
             'count' => $this->count,
             'titles' => implode(', ', $this->titles),
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function templateValues(object $notifiable, ?MailMessage $mail = null): array
+    {
+        return [
+            ...Arr::except(parent::templateValues($notifiable, $mail), ['saved_search_id']),
+            'search_name' => $this->searchName,
+            'count' => Locale::digits($this->count),
         ];
     }
 
