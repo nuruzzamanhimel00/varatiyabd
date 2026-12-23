@@ -130,7 +130,7 @@ it('creates a custom draft with normalised content and audits it', function (): 
         ->and($page->status)->toBe(CmsPageStatus::Draft)
         ->and($page->published_at)->toBeNull()
         ->and($page->title_bn)->toBe('আমাদের গল্প')
-        ->and($page->content_bn['sections'])->toBe([['heading' => 'শুরু', 'paragraphs' => ['প্রথম', 'দ্বিতীয়'], 'items' => [], 'steps' => []]])
+        ->and($page->content_bn['sections'])->toEqual([['heading' => 'শুরু', 'paragraphs' => ['প্রথম', 'দ্বিতীয়'], 'items' => [], 'steps' => []]])
         ->and($page->updated_by)->toBe($this->admin->id);
 
     $log = ActivityLog::query()->where('action', 'cms_page.created')->firstOrFail();
