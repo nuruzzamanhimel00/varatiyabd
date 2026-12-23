@@ -151,5 +151,6 @@
     "activity.support_ticket.note_added": "added an internal note to a support ticket",
     "activity.support_ticket.status_changed": "changed a support ticket status",
     "activity.support_ticket.assigned": "assigned a support ticket",
-    "activity.support_ticket.priority_changed": "changed a support ticket priority"
+    "activity.support_ticket.priority_changed": "changed a support ticket priority",
+    "activity.settings.updated": "changed the site settings"
 }

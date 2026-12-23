@@ -11,6 +11,7 @@ use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
@@ -135,7 +136,7 @@ final class Settings
             $rules[$key] = ['nullable', ...$this->typeRules($byKey[$key]), ...$byKey[$key]->rules];
         }
 
-        Validator::make($input, $rules)->validate();
+        Validator::make($input, $rules, [], $this->attributeNames($group, array_keys($input)))->validate();
 
         $changes = DB::transaction(function () use ($group, $input, $byKey): array {
             $changes = [];
@@ -258,6 +259,27 @@ final class Settings
             'text' => ['string', 'max:5000'],
             default => ['string', 'max:500'],
         };
+    }
+
+    /**
+     * Human field names for validation messages (`settings.attributes.<group>.<key>`).
+     *
+     * @param  list<int|string>  $keys
+     * @return array<string, string>
+     */
+    private function attributeNames(string $group, array $keys): array
+    {
+        $names = [];
+
+        foreach ($keys as $key) {
+            $translationKey = 'settings.attributes.'.$group.'.'.$key;
+
+            if (Lang::has($translationKey)) {
+                $names[(string) $key] = (string) __($translationKey);
+            }
+        }
+
+        return $names;
     }
 
     private function normalise(mixed $raw): ?string

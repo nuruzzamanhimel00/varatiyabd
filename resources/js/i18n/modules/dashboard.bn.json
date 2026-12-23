@@ -151,5 +151,6 @@
     "activity.support_ticket.note_added": "একটি সাপোর্ট টিকেটে অভ্যন্তরীণ নোট যোগ করেছেন",
     "activity.support_ticket.status_changed": "একটি সাপোর্ট টিকেটের অবস্থা পরিবর্তন করেছেন",
     "activity.support_ticket.assigned": "একটি সাপোর্ট টিকেট দায়িত্ব দিয়েছেন",
-    "activity.support_ticket.priority_changed": "একটি সাপোর্ট টিকেটের অগ্রাধিকার পরিবর্তন করেছেন"
+    "activity.support_ticket.priority_changed": "একটি সাপোর্ট টিকেটের অগ্রাধিকার পরিবর্তন করেছেন",
+    "activity.settings.updated": "সাইটের সেটিংস পরিবর্তন করেছেন"
 }

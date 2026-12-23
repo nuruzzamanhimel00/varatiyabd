@@ -9,12 +9,14 @@ import {
     Mail,
     MapPin,
     Menu,
+    Settings,
     Users,
 } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
 import { Logo } from '@/components/layout/Logo';
+import { MaintenanceBanner } from '@/components/layout/MaintenanceBanner';
 import { NotificationBell } from '@/components/layout/NotificationBell';
 import { SidebarLink } from '@/components/layout/SidebarLink';
 import { MAIN_CONTENT_ID, SkipLink } from '@/components/layout/SkipLink';
@@ -70,6 +72,7 @@ const navItems = [
         labelKey: 'nav.admin.contactMessages',
         icon: Mail,
     },
+    { href: adminNav.settings, labelKey: 'nav.admin.settings', icon: Settings },
 ] as const;
 
 /**
@@ -150,6 +153,7 @@ export function AdminLayout({
             </Dialog>
 
             <div className="flex min-w-0 flex-col">
+                <MaintenanceBanner />
                 <header className="sticky top-0 z-30 border-b border-line bg-surface">
                     <div className="flex h-16 items-center gap-2 px-4 sm:px-6 lg:px-8">
                         <Button

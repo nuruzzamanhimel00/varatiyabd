@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnforceMaintenanceMode;
 use App\Http\Middleware\EnsureAccountApproved;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -44,6 +45,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: EnsureRole::class);
         // The gates build locale-aware redirects, so the locale must be resolved before them.
         $middleware->prependToPriorityList(before: EnsureAccountApproved::class, prepend: SetLocale::class);
+        // Maintenance mode answers before any role or approval gate can (needs the locale and session).
+        $middleware->prependToPriorityList(before: EnsureAccountApproved::class, prepend: EnforceMaintenanceMode::class);
 
         // Reject unknown Host headers (poisoned reset/verification links). Laravel skips this in the
         // local environment and in tests; production trusts APP_URL, its subdomains and TRUSTED_HOSTS.
@@ -54,6 +57,7 @@ return Application::configure(basePath: dirname(__DIR__))
             EncryptHistory::class,
             SetLocale::class,
             HandleInertiaRequests::class,
+            EnforceMaintenanceMode::class,
             AddLinkHeadersForPreloadedAssets::class,
         ]);
     })
