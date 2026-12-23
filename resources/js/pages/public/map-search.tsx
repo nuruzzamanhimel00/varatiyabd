@@ -7,8 +7,10 @@ import {
     SearchX,
     SlidersHorizontal,
 } from 'lucide-react';
-import { Suspense, lazy, useEffect, useState } from 'react';
+import { Fragment, Suspense, lazy, useEffect, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
+import { AdSlotListItem } from '@/components/ads/AdSlot';
+import { isAdBreak } from '@/components/ads/isAdBreak';
 import { FilterPanel } from '@/components/discovery/FilterPanel';
 import {
     draftFromFilters,
@@ -483,46 +485,64 @@ export default function MapSearch({
             ) : (
                 <>
                     <ul className={cn('space-y-4', loading && 'opacity-60')}>
-                        {properties.slice(0, visibleCount).map((property) => (
-                            <li key={property.id}>
-                                <PropertyCard
-                                    id={`map-card-${property.id}`}
-                                    property={property}
-                                    highlighted={property.id === highlightedId}
-                                    onMouseEnter={() =>
-                                        setHighlightedId(property.id)
-                                    }
-                                    onMouseLeave={() => setHighlightedId(null)}
-                                    onFocus={() =>
-                                        setHighlightedId(property.id)
-                                    }
-                                    onBlur={() => setHighlightedId(null)}
-                                    actions={
-                                        <div className="flex items-center gap-2">
-                                            <PropertyCardFavourite
-                                                property={property}
-                                            />
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    select(property.id, true)
-                                                }
-                                                aria-label={t(
-                                                    'discovery.map.showOnMap',
-                                                    { title: property.title },
-                                                )}
-                                                className="inline-flex size-11 items-center justify-center rounded-full bg-surface/95 text-brand-700 shadow-card hover:bg-surface"
-                                            >
-                                                <MapPin
-                                                    aria-hidden="true"
-                                                    className="size-5"
-                                                />
-                                            </button>
-                                        </div>
-                                    }
-                                />
-                            </li>
-                        ))}
+                        {properties
+                            .slice(0, visibleCount)
+                            .map((property, index, shown) => (
+                                <Fragment key={property.id}>
+                                    <li>
+                                        <PropertyCard
+                                            id={`map-card-${property.id}`}
+                                            property={property}
+                                            highlighted={
+                                                property.id === highlightedId
+                                            }
+                                            onMouseEnter={() =>
+                                                setHighlightedId(property.id)
+                                            }
+                                            onMouseLeave={() =>
+                                                setHighlightedId(null)
+                                            }
+                                            onFocus={() =>
+                                                setHighlightedId(property.id)
+                                            }
+                                            onBlur={() =>
+                                                setHighlightedId(null)
+                                            }
+                                            actions={
+                                                <div className="flex items-center gap-2">
+                                                    <PropertyCardFavourite
+                                                        property={property}
+                                                    />
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            select(
+                                                                property.id,
+                                                                true,
+                                                            )
+                                                        }
+                                                        aria-label={t(
+                                                            'discovery.map.showOnMap',
+                                                            {
+                                                                title: property.title,
+                                                            },
+                                                        )}
+                                                        className="inline-flex size-11 items-center justify-center rounded-full bg-surface/95 text-brand-700 shadow-card hover:bg-surface"
+                                                    >
+                                                        <MapPin
+                                                            aria-hidden="true"
+                                                            className="size-5"
+                                                        />
+                                                    </button>
+                                                </div>
+                                            }
+                                        />
+                                    </li>
+                                    {isAdBreak(index, shown.length) ? (
+                                        <AdSlotListItem placement="listing_in_results" />
+                                    ) : null}
+                                </Fragment>
+                            ))}
                     </ul>
                     {properties.length > visibleCount ? (
                         <Button

@@ -41,7 +41,7 @@ function matrixPublicAllowList(): array
         'pages.privacy', 'pages.safety', 'pages.terms',
         'reference.divisions', 'reference.districts', 'reference.cities', 'reference.upazilas',
         'reference.areas', 'reference.categories',
-        'seo.robots', 'seo.sitemap', 'seo.sitemap.part',
+        'seo.robots', 'seo.ads-txt', 'seo.sitemap', 'seo.sitemap.part',
     ];
 }
 

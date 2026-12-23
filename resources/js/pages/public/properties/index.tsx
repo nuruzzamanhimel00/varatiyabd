@@ -1,7 +1,9 @@
 import { router, usePage } from '@inertiajs/react';
 import { Map as MapIcon, SearchX, SlidersHorizontal } from 'lucide-react';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import type { ReactNode } from 'react';
+import { AdSlot, AdSlotListItem } from '@/components/ads/AdSlot';
+import { isAdBreak } from '@/components/ads/isAdBreak';
 import { AppLink } from '@/components/AppLink';
 import { ActiveFilters } from '@/components/discovery/ActiveFilters';
 import { Breadcrumbs } from '@/components/discovery/Breadcrumbs';
@@ -200,6 +202,9 @@ export default function PropertiesIndex({
                             {t('discovery.filters.title')}
                         </h2>
                         {panel('side')}
+                        <div className="mt-8 border-t border-line pt-2">
+                            <AdSlot placement="listing_sidebar" />
+                        </div>
                     </aside>
 
                     <section
@@ -345,17 +350,25 @@ export default function PropertiesIndex({
                         ) : (
                             <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                                 {properties.data.map((property, index) => (
-                                    <li key={property.id}>
-                                        <PropertyCard
-                                            property={property}
-                                            priority={index < 3}
-                                            actions={
-                                                <PropertyCardFavourite
-                                                    property={property}
-                                                />
-                                            }
-                                        />
-                                    </li>
+                                    <Fragment key={property.id}>
+                                        <li>
+                                            <PropertyCard
+                                                property={property}
+                                                priority={index < 3}
+                                                actions={
+                                                    <PropertyCardFavourite
+                                                        property={property}
+                                                    />
+                                                }
+                                            />
+                                        </li>
+                                        {isAdBreak(
+                                            index,
+                                            properties.data.length,
+                                        ) ? (
+                                            <AdSlotListItem placement="listing_in_results" />
+                                        ) : null}
+                                    </Fragment>
                                 ))}
                             </ul>
                         )}
