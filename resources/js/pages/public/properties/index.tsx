@@ -19,6 +19,7 @@ import type {
 import { Seo } from '@/components/discovery/Seo';
 import { useNavigationState } from '@/components/discovery/useNavigationState';
 import { PropertyCardFavourite } from '@/components/engagement/PropertyCardFavourite';
+import { SaveSearchButton } from '@/components/saved-searches/SaveSearchButton';
 import { PropertyCard } from '@/components/property/PropertyCard';
 import { PropertyCardSkeletonGrid } from '@/components/property/PropertyCardSkeleton';
 import {
@@ -261,6 +262,16 @@ export default function PropertiesIndex({
                                         ))}
                                     </Select>
                                 </FormField>
+
+                                {landing === null ? (
+                                    <SaveSearchButton
+                                        source="list"
+                                        params={paramsFromFilters(
+                                            filters,
+                                            selected,
+                                        )}
+                                    />
+                                ) : null}
 
                                 <ButtonLink
                                     href={mapHref}
