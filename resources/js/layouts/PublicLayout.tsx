@@ -3,6 +3,8 @@ import { Menu, PlusCircle, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { AppLink } from '@/components/AppLink';
+import { ConsentBanner } from '@/components/consent/ConsentBanner';
+import { CookieSettingsLink } from '@/components/consent/CookieSettingsLink';
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
 import { Logo } from '@/components/layout/Logo';
 import { MaintenanceBanner } from '@/components/layout/MaintenanceBanner';
@@ -291,16 +293,20 @@ export function PublicLayout({
                         </nav>
                     </div>
                     <div className="border-t border-white/10">
-                        <p className="mx-auto max-w-page px-4 py-4 text-sm text-slate-300 sm:px-6 lg:px-8">
-                            {t('footer.copyright', {
-                                year: new Date().getFullYear(),
-                            })}
-                        </p>
+                        <div className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-6 px-4 sm:px-6 lg:px-8">
+                            <p className="py-4 text-sm text-slate-300">
+                                {t('footer.copyright', {
+                                    year: new Date().getFullYear(),
+                                })}
+                            </p>
+                            <CookieSettingsLink />
+                        </div>
                     </div>
                 </footer>
             )}
 
             <FlashToasts />
+            <ConsentBanner />
         </div>
     );
 }

@@ -1,5 +1,6 @@
 import { usePage } from '@inertiajs/react';
 import { useEffect, useRef } from 'react';
+import { useConsent } from '@/hooks/useConsent';
 import { useT } from '@/hooks/useT';
 import { cn } from '@/lib/utils';
 import type { SeoData } from '@/types/discovery';
@@ -49,19 +50,24 @@ type Placement = { config: AdPlacementConfig | null; publisherId: string };
 /**
  * The placement's configuration while it may render here, otherwise `config`
  * is null. Ads need the shared `ads` prop, a configured and enabled placement,
- * an indexable public page (a `seo` prop without `noindex`) and an ad script
- * that has not been blocked.
+ * an indexable public page (a `seo` prop without `noindex`), advertising
+ * consent (while `privacy.consent_required` is on) and an ad script that has
+ * not been blocked. Pending or declined consent renders nothing at all: no
+ * placeholder, no script, no request to Google.
  */
 export function useAdPlacement(placement: AdPlacement): Placement {
     const { props } = usePage<SharedProps & { seo?: SeoData }>();
     const scriptState = useScriptState();
+    const { advertising } = useConsent();
     const { ads, seo } = props;
 
     const config = ads?.placements[placement] ?? null;
     const indexable = seo !== undefined && !seo.robots.includes('noindex');
+    const allowed =
+        indexable && advertising === 'granted' && scriptState !== 'failed';
 
     return {
-        config: indexable && scriptState !== 'failed' ? config : null,
+        config: allowed ? config : null,
         publisherId: ads?.publisher_id ?? '',
     };
 }
@@ -94,7 +100,7 @@ export function AdSlot({ placement, className }: Props) {
             return;
         }
 
-        loadAdSenseScript(publisherId);
+        loadAdSenseScript(publisherId, true);
 
         // A unit inside a hidden container (desktop-only rule, closed tab) has no
         // width, and AdSense refuses to fill it: wait until it is visible.

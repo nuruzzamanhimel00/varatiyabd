@@ -59,6 +59,12 @@ export type PublicSettings = {
     maintenance: {
         enabled: boolean;
     };
+    privacy: {
+        consent_required: boolean;
+        banner_text_bn: string | null;
+        banner_text_en: string | null;
+        policy_url: string | null;
+    };
 };
 
 /** Props shared with every Inertia page (see HandleInertiaRequests::share). */
