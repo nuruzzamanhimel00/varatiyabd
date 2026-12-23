@@ -164,5 +164,12 @@
     "activity.email_template.updated": "edited an email template",
     "activity.email_template.reset": "reset an email template to the default",
     "activity.email_preferences.updated": "changed their email preferences",
-    "activity.email_logs.pruned": "old email log entries were removed"
+    "activity.email_logs.pruned": "old email log entries were removed",
+    "activity.review.approved": "approved a review",
+    "activity.review.rejected": "rejected a review",
+    "activity.review.hidden": "hid a review",
+    "activity.review.restored": "restored a hidden review",
+    "activity.review_report.dismissed": "dismissed a review report",
+    "activity.review_report.hidden": "hid a reported review",
+    "activity.review_report.warned": "warned a reviewer after a report"
 }

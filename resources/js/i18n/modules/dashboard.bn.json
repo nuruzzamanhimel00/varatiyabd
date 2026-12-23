@@ -164,5 +164,12 @@
     "activity.email_template.updated": "একটি ইমেইল টেমপ্লেট সম্পাদনা করেছেন",
     "activity.email_template.reset": "একটি ইমেইল টেমপ্লেট ডিফল্টে ফিরিয়েছেন",
     "activity.email_preferences.updated": "নিজের ইমেইল পছন্দ বদলেছেন",
-    "activity.email_logs.pruned": "পুরনো ইমেইল লগ মুছে ফেলা হয়েছে"
+    "activity.email_logs.pruned": "পুরনো ইমেইল লগ মুছে ফেলা হয়েছে",
+    "activity.review.approved": "একটি রিভিউ অনুমোদন করেছেন",
+    "activity.review.rejected": "একটি রিভিউ প্রত্যাখ্যান করেছেন",
+    "activity.review.hidden": "একটি রিভিউ লুকিয়েছেন",
+    "activity.review.restored": "একটি লুকানো রিভিউ ফিরিয়ে এনেছেন",
+    "activity.review_report.dismissed": "একটি রিভিউ রিপোর্ট খারিজ করেছেন",
+    "activity.review_report.hidden": "রিপোর্ট হওয়া রিভিউ লুকিয়েছেন",
+    "activity.review_report.warned": "রিপোর্টের পর রিভিউদাতাকে সতর্ক করেছেন"
 }

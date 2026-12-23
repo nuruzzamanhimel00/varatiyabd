@@ -8,6 +8,7 @@ import {
     LifeBuoy,
     MessageSquare,
     SearchCheck,
+    Star,
     UserRound,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -102,6 +103,16 @@ export function DashboardLayout({
     const { url, props } = usePage();
     const { user } = useAuth();
     const unread = unreadNotifications ?? props.unreadNotifications;
+    const reviewsNav =
+        props.settings.reviews.enabled && user?.roles.includes('seller')
+            ? ([
+                  {
+                      href: dashboardNav.reviews,
+                      labelKey: 'nav.user.reviews',
+                      icon: Star,
+                  },
+              ] as const)
+            : [];
 
     return (
         <div className="min-h-dvh bg-surface-muted lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
@@ -123,16 +134,18 @@ export function DashboardLayout({
                             {t(labelKey)}
                         </SidebarLink>
                     ))}
-                    {secondaryNavItems.map(({ href, labelKey, icon: Icon }) => (
-                        <SidebarLink
-                            key={href}
-                            href={href}
-                            active={isActivePath(url, href)}
-                            icon={<Icon aria-hidden="true" />}
-                        >
-                            {t(labelKey)}
-                        </SidebarLink>
-                    ))}
+                    {[...secondaryNavItems, ...reviewsNav].map(
+                        ({ href, labelKey, icon: Icon }) => (
+                            <SidebarLink
+                                key={href}
+                                href={href}
+                                active={isActivePath(url, href)}
+                                icon={<Icon aria-hidden="true" />}
+                            >
+                                {t(labelKey)}
+                            </SidebarLink>
+                        ),
+                    )}
                     <SidebarLink
                         href={dashboardNav.notifications}
                         active={isActivePath(url, dashboardNav.notifications)}

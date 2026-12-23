@@ -18,9 +18,10 @@ use Illuminate\Support\Str;
 final class SellerSeoResource
 {
     /**
+     * @param  array<string, mixed>|null  $aggregateRating  Only while the review module is on and approved reviews exist.
      * @return SeoPayload
      */
-    public static function make(User $seller, int $activeCount, int $page, bool $thin): array
+    public static function make(User $seller, int $activeCount, int $page, bool $thin, ?array $aggregateRating = null): array
     {
         $since = $seller->created_at === null ? '' : Locale::digits($seller->created_at->format('Y'));
         $count = Locale::digits($activeCount);
@@ -40,14 +41,15 @@ final class SellerSeoResource
             query: $page > 1 ? ['page' => $page] : [],
             noindex: $activeCount === 0 || $thin,
             image: $image,
-            jsonLd: self::jsonLd($seller, $image),
+            jsonLd: self::jsonLd($seller, $image, $aggregateRating),
         );
     }
 
     /**
+     * @param  array<string, mixed>|null  $aggregateRating
      * @return array<string, mixed>
      */
-    private static function jsonLd(User $seller, ?string $image): array
+    private static function jsonLd(User $seller, ?string $image, ?array $aggregateRating): array
     {
         $person = array_filter([
             '@type' => 'Person',
@@ -57,6 +59,7 @@ final class SellerSeoResource
                 : Str::limit(trim((string) preg_replace('/\s+/u', ' ', $seller->bio)), 300),
             'image' => $image === null ? null : SeoData::absolute($image),
             'url' => SeoData::absolute(SellerUrl::url($seller, false)),
+            'aggregateRating' => $aggregateRating,
         ], fn (mixed $value): bool => $value !== null);
 
         return array_filter([

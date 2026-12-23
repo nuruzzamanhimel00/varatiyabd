@@ -10,8 +10,8 @@ function storeSettings(string $group, array $values): void
     app(Settings::class)->update($group, $values);
 }
 
-it('registers the general, ads, email, maintenance, privacy, seo and social groups', function (): void {
-    expect(array_keys(SettingsRegistry::groups()))->toEqual(['general', 'ads', 'email', 'maintenance', 'privacy', 'seo', 'social']);
+it('registers the general, ads, email, maintenance, privacy, reviews, seo and social groups', function (): void {
+    expect(array_keys(SettingsRegistry::groups()))->toEqual(['general', 'ads', 'email', 'maintenance', 'privacy', 'reviews', 'seo', 'social']);
 });
 
 it('keeps current behaviour when nothing is stored', function (): void {
@@ -95,7 +95,7 @@ it('renders every group page for an admin with its fields', function (string $gr
         ->assertInertia(fn ($page) => $page
             ->component('admin/settings/show')
             ->where('group', $group)
-            ->where('groups', ['general', 'ads', 'email', 'maintenance', 'privacy', 'seo', 'social'])
+            ->where('groups', ['general', 'ads', 'email', 'maintenance', 'privacy', 'reviews', 'seo', 'social'])
             ->has('fields', $fields));
 })->with([['general', 5], ['email', 3], ['maintenance', 3], ['privacy', 4], ['seo', 3], ['social', 5]]);
 

@@ -8,6 +8,8 @@ use App\Models\ContactMessage;
 use App\Models\Inquiry;
 use App\Models\Property;
 use App\Models\PropertyReport;
+use App\Models\Review;
+use App\Models\ReviewReport;
 use App\Models\SupportTicket;
 use App\Models\User;
 use App\Models\VisitRequest;
@@ -67,6 +69,8 @@ class AppServiceProvider extends ServiceProvider
             'contact_message' => ContactMessage::class,
             'support_ticket' => SupportTicket::class,
             'cms_page' => CmsPage::class,
+            'review' => Review::class,
+            'review_report' => ReviewReport::class,
         ]);
     }
 

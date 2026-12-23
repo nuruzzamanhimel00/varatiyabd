@@ -7,6 +7,7 @@ import { useNavigationState } from '@/components/discovery/useNavigationState';
 import { PropertyCardFavourite } from '@/components/engagement/PropertyCardFavourite';
 import { PropertyCard } from '@/components/property/PropertyCard';
 import { PropertyCardSkeletonGrid } from '@/components/property/PropertyCardSkeleton';
+import { ReviewsSection } from '@/components/reviews/ReviewsSection';
 import { SellerVerificationBadge } from '@/components/seller/SellerVerificationBadge';
 import {
     Alert,
@@ -22,6 +23,7 @@ import { useT } from '@/hooks/useT';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { formatDate, formatNumber, formatTaka } from '@/lib/format';
 import { publicNav } from '@/lib/nav';
+import type { SellerReviewsProps } from '@/types/reviews';
 import type { SellerPageProps } from '@/types/seller';
 
 export default function SellerProfile({
@@ -29,7 +31,8 @@ export default function SellerProfile({
     listings,
     previous,
     seo,
-}: SellerPageProps) {
+    reviews,
+}: SellerPageProps & { reviews?: SellerReviewsProps }) {
     const t = useT();
     const { locale } = useLocale();
     const { busy, failed, clearFailed } = useNavigationState();
@@ -255,6 +258,8 @@ export default function SellerProfile({
                         </ul>
                     </section>
                 ) : null}
+
+                {reviews ? <ReviewsSection reviews={reviews} /> : null}
             </div>
         </>
     );
