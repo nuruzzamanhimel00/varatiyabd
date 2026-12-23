@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\User;
 use App\Models\UserRoleAssignment;
+use App\Services\Settings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Middleware;
@@ -56,6 +57,7 @@ class HandleInertiaRequests extends Middleware
                 'info' => $request->session()->get('info'),
             ]),
             'unreadNotifications' => fn (): int => $user?->unreadNotifications()->count() ?? 0,
+            'settings' => fn (): array => app(Settings::class)->publicSettings(),
             'config' => [
                 'currency' => config('varatiya.currency.symbol'),
                 'radiusOptions' => config('varatiya.search.radius_options'),

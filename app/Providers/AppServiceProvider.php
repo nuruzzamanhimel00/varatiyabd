@@ -10,6 +10,7 @@ use App\Models\PropertyReport;
 use App\Models\SupportTicket;
 use App\Models\User;
 use App\Models\VisitRequest;
+use App\Services\Settings;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Middleware\TrustProxies;
@@ -25,7 +26,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(Settings::class);
     }
 
     /**

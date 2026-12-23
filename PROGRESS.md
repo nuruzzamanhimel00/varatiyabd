@@ -147,7 +147,7 @@ Checklist and target rules documented; no hardening applied yet.
 - Reviews/ratings are NOT built on purpose (SRS 16: architecture only until enough interaction).
 - Test hygiene fix: `tests/TestCase.php` now fakes the `public` and `local` disks for every test. Before this, tests that force-delete a listing removed the real `storage/app/public/properties/{id}` folder (test ids start at 1) and deleted demo photos on the dev machine.
 - Gate: Pest 1449 passed on SQLite; 1449 on MySQL `varatiyabd_test` except two tests that only fail on MySQL (JSON key order, auto-increment id), fixed afterwards and re-run on MySQL; Pint, PHPStan 0, `types:check`, `npm run check`, `npm run build` pass. Not browser-tested: saved-search button/page, visit dialog, ticket reply UI, contact form submit, English pages.
-- Incident: the MySQL dev DB `varatiyabd` was found recreated (all 17 migrations in batch 1, no users or listings) at 04:52 UTC while checking photos. The test suite and `tinker` were ruled out with a canary row. Cause not established. The demo data was restored with DemoSeeder (18 accounts, 41 listings, 157 photos).
+- Incident: the MySQL dev DB `varatiyabd` was found recreated (all 17 migrations in batch 1, no users or listings) at 04:52 UTC while checking photos. The test suite and `tinker` were ruled out with a canary row. Cause: the owner ran `migrate:fresh --seed` by hand (confirmed 2026-12-23), so this was not a bug. The demo data was restored with DemoSeeder (18 accounts, 41 listings, 157 photos).
 
 ## Test results (2026-12-22, end of Wave 3)
 
@@ -190,9 +190,9 @@ Checklist and target rules documented; no hardening applied yet.
 ## Wave 6 / Hardening (2026-12-23) — on `mvp/integration`
 
 - Read-only review of the Wave 5 diff found no authorization or privacy holes (IDOR, phone/email exposure, internal notes, attachments, saved-search command all checked). Three smaller issues were confirmed and fixed:
-  - A visit "accept" sent through the wrong route notified the actor instead of the other party; the event is now derived from the previous status (test added).
-  - Ticket replies had no throttle; `support.reply` now allows 10 per 10 minutes.
-  - The contact form token was replayable; it now carries a nonce and is single-use (test added).
+    - A visit "accept" sent through the wrong route notified the actor instead of the other party; the event is now derived from the previous status (test added).
+    - Ticket replies had no throttle; `support.reply` now allows 10 per 10 minutes.
+    - The contact form token was replayable; it now carries a nonce and is single-use (test added).
 - "Verified owner" copy replaced by "Verified by admin" / admin-verified advertiser (the badge never meant ownership). Demo data text updated to match.
 - Mobile visit tabs no longer wrap their labels.
 - Evidence: Pest 1451 passed on SQLite; the full suite (1449 tests, before these fixes) also passed on MySQL `varatiyabd_test`; PHPStan 0; Pint, `npm run check`, `types:check`, build all pass.
