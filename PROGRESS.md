@@ -187,10 +187,21 @@ Checklist and target rules documented; no hardening applied yet.
 - Skill frontmatter accepts only documented fields; `license`/`metadata` are accepted but unused. Skills were not trigger-tested in separate fresh sessions.
 - Font availability on bunny.net (Hind Siliguri, Noto Sans Bengali) was confirmed by HTTP 200 only; weight lists unverified.
 
+## Wave 6 / Hardening (2026-12-23) — on `mvp/integration`
+
+- Read-only review of the Wave 5 diff found no authorization or privacy holes (IDOR, phone/email exposure, internal notes, attachments, saved-search command all checked). Three smaller issues were confirmed and fixed:
+  - A visit "accept" sent through the wrong route notified the actor instead of the other party; the event is now derived from the previous status (test added).
+  - Ticket replies had no throttle; `support.reply` now allows 10 per 10 minutes.
+  - The contact form token was replayable; it now carries a nonce and is single-use (test added).
+- "Verified owner" copy replaced by "Verified by admin" / admin-verified advertiser (the badge never meant ownership). Demo data text updated to match.
+- Mobile visit tabs no longer wrap their labels.
+- Evidence: Pest 1451 passed on SQLite; the full suite (1449 tests, before these fixes) also passed on MySQL `varatiyabd_test`; PHPStan 0; Pint, `npm run check`, `types:check`, build all pass.
+- Browser (Playwright, Bangla): contact form (mobile), save-search button, saved-searches page and delete dialog, visit request dialog, admin visit list, admin contact messages (list and detail), admin user page with verification card — no console errors. Not browser-checked: ticket reply, English pages, form submits (covered by tests only, to avoid writing fake rows into the dev DB).
+
 ## Next recommended task
 
 Resolve the blocking product questions (roles/owner model, phone visibility, listing moderation rules, map provider, location dataset), then build the foundation in this order: design tokens + Bangla font + layouts → auth (register/login/reset/verify + account-status middleware + safe shared props) → schema migrations/seeders → listings.
 
 ## Last updated
 
-2026-12-23 — Phase 2 (Wave 5) merged on mvp/integration; next: decide Phase 3 / push + PR. Nothing committed to `master`, nothing pushed.
+2026-12-23 — Wave 6 hardening done on mvp/integration; next: decide push + PR or the next feature phase. Nothing committed to `master`, nothing pushed.

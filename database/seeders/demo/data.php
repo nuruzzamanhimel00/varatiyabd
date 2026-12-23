@@ -212,7 +212,7 @@ return [
     'saved_searches' => [
         ['name' => 'মিরপুরে ২ বেডরুমের ফ্ল্যাট', 'criteria' => ['bedrooms' => 2, 'max_rent' => 25000]],
         ['name' => '১৫ হাজারের মধ্যে রুম', 'criteria' => ['max_rent' => 15000]],
-        ['name' => 'পার্কিংসহ ফ্ল্যাট (যাচাইকৃত মালিক)', 'criteria' => ['parking' => true, 'verified' => true, 'bedrooms' => 3]],
+        ['name' => 'পার্কিংসহ ফ্ল্যাট (অ্যাডমিন যাচাইকৃত)', 'criteria' => ['parking' => true, 'verified' => true, 'bedrooms' => 3]],
         ['name' => 'ঢাকায় ছোট পরিবারের জন্য বাসা', 'criteria' => ['min_rent' => 12000, 'max_rent' => 30000, 'tenant_type' => 'family']],
     ],
 
