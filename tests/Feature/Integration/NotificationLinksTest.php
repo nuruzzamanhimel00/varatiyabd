@@ -12,6 +12,7 @@ use App\Notifications\PropertyExpiredNotification;
 use App\Notifications\PropertyRejectedNotification;
 use App\Notifications\ReportDismissed;
 use App\Notifications\ReportResolved;
+use App\Notifications\VisitRequestNotification;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
@@ -40,6 +41,14 @@ function integrationNotifications(): array
         ReportResolved::class => [new ReportResolved('Flat in Uttara'), $seller, null],
         ReportDismissed::class => [new ReportDismissed('Flat in Uttara'), $seller, null],
     ];
+
+    foreach (VisitRequestNotification::SELLER_EVENTS as $event) {
+        $cases[VisitRequestNotification::class.":{$event}"] = [new VisitRequestNotification($event, 'Karim', 'Flat in Uttara'), $seller, '/my-visits?tab=received'];
+    }
+
+    foreach (VisitRequestNotification::BUYER_EVENTS as $event) {
+        $cases[VisitRequestNotification::class.":{$event}"] = [new VisitRequestNotification($event, 'Rahim', 'Flat in Uttara'), $seller, '/my-visits?tab=sent'];
+    }
 
     $events = [
         'approved' => ['approved', '/dashboard'],

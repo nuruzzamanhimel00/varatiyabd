@@ -131,5 +131,12 @@
     "activity.property.note_added": "added an internal note to a listing",
     "activity.report.resolved": "resolved a report",
     "activity.report.dismissed": "dismissed a report",
-    "activity.inquiry.contact_revealed": "viewed an owner's contact details"
+    "activity.inquiry.contact_revealed": "viewed an owner's contact details",
+    "activity.visit.requested": "asked to visit a property",
+    "activity.visit.accepted": "accepted a visit request",
+    "activity.visit.rejected": "declined a visit request",
+    "activity.visit.rescheduled": "suggested another visit time",
+    "activity.visit.completed": "marked a visit as completed",
+    "activity.visit.cancelled": "cancelled a visit request",
+    "activity.visit.reschedule_accepted": "accepted a new visit time"
 }

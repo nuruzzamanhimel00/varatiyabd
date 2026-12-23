@@ -22,6 +22,7 @@ import { useIsClient } from '@/components/discovery/useIsClient';
 import { ListingEngagement } from '@/components/engagement/ListingEngagement';
 import { PropertyCardFavourite } from '@/components/engagement/PropertyCardFavourite';
 import { PropertyCard } from '@/components/property/PropertyCard';
+import { VisitRequestButton } from '@/components/visits/VisitRequestButton';
 import {
     Alert,
     Avatar,
@@ -323,6 +324,14 @@ export default function PropertyShow({
                                         propertyId={property.id}
                                         propertyTitle={property.title}
                                         engagement={engagement}
+                                    />
+                                    <VisitRequestButton
+                                        propertyId={property.id}
+                                        propertyTitle={property.title}
+                                        available={
+                                            engagement.can_engage &&
+                                            !engagement.is_owner
+                                        }
                                     />
                                 </CardBody>
                             </Card>

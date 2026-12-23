@@ -7,6 +7,7 @@ use App\Models\Inquiry;
 use App\Models\Property;
 use App\Models\PropertyReport;
 use App\Models\User;
+use App\Models\VisitRequest;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Middleware\TrustProxies;
@@ -57,6 +58,7 @@ class AppServiceProvider extends ServiceProvider
             'property' => Property::class,
             'inquiry' => Inquiry::class,
             'property_report' => PropertyReport::class,
+            'visit_request' => VisitRequest::class,
             'activity_log' => ActivityLog::class,
         ]);
     }
