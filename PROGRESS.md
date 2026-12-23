@@ -209,10 +209,20 @@ Checklist and target rules documented; no hardening applied yet.
 - Browser (Playwright, Bangla, MySQL dev DB): analytics page; settings pages (desktop and 390px); saving settings and seeing them in the footer and `/contact`; maintenance mode (guest 503 with Retry-After, admin sees banner and the site); public pages with ads off show no ad units and no console errors. All test values were removed afterwards.
 - Not verified: real AdSense rendering (needs an approved account and publisher id), the CSP host list (taken from third-party guides; CSP stays report-only), no consent banner yet (SRS 22.6), Bangla copy not reviewed by a native speaker.
 
+## Wave 8 / Phase 5 (2026-12-23) — merged on `mvp/integration`
+
+- 8a CMS pages (SRS 17.1, 17.7, lean): `cms_pages` table; admin CRUD at `/admin/pages` with Bangla/English tabs, section and FAQ editors (plain text only, no HTML), draft / published / scheduled (Dhaka time), preview with noindex, share image upload. A published row overrides a built-in page (about, help, faq, how-it-works, safety, terms, privacy) per locale and field and falls back to `lang/` text; custom pages live at `/p/{slug}`; sitemap and footer links included. No section builder, no seeded legal text: the owner pastes the real Terms and Privacy via `/admin/pages`.
+- 8b Cookie consent (SRS 22.6): `privacy` settings group (`consent_required`, banner text override, policy URL), `useConsent` store and `ConsentBanner`, footer "কুকি সেটিংস" link. AdSense script and slots do not load until advertising consent is granted; Global Privacy Control / DNT counts as declined. The banner appears only when ads are active (with ads off nothing needs consent).
+- 8c Email (SRS 14.3–14.6, lean): per-user email preferences by category (mandatory mail always sends; only the mail channel is affected), admin-editable templates for 27 notification types (subject and message lines, placeholders, preview, reset; verification and reset mails are not templatable), email log with filters and a 90-day prune command, `email` settings group (from name, from address, reply-to). Not built: SMTP credential storage, test-email button, duplicate-send prevention.
+- Lead fixes after the merge: conflicts in dashboard i18n, `AdminLayout`, `nav.ts` and `SettingsGroupsTest` resolved (group order: general, ads, email, maintenance, privacy, seo, social), one MySQL-only JSON key-order assertion in `CmsAdminTest` changed to `toEqual`.
+- Evidence: Pest 1794 passed on SQLite; the full suite on MySQL `varatiyabd_test` ran 1794 with that single JSON-order failure, fixed and the CMS tests (83) re-run green on both databases; PHPStan 0; Pint, `npm run check`, `types:check`, build pass. The full MySQL suite was not re-run after that one assertion change. Migrations applied to the dev DB (non-destructive): cms_pages, email_preferences, email_templates, email_logs.
+- Browser (Playwright, Bangla, MySQL dev DB, 8b browser-checked by its agent on a temp DB): `/admin/pages`, an email template edit page, `/admin/email-logs`, `/admin/settings/email` and `/privacy`, the account email preferences card render with no raw keys; public home with ads off shows no banner, ad units or Google scripts and has no console errors. Nothing was saved to the dev DB.
+- Not verified: saving a CMS page or template through the UI on the dev DB (covered by tests only), sending real mail, the consent banner with real AdSense, Bangla copy by a native speaker.
+
 ## Next recommended task
 
 Resolve the blocking product questions (roles/owner model, phone visibility, listing moderation rules, map provider, location dataset), then build the foundation in this order: design tokens + Bangla font + layouts → auth (register/login/reset/verify + account-status middleware + safe shared props) → schema migrations/seeders → listings.
 
 ## Last updated
 
-2026-12-23 — Wave 7 (settings, AdSense, analytics) merged on mvp/integration; next: decide push + PR or the next feature phase. Nothing committed to `master`, nothing pushed.
+2026-12-23 — Wave 8 (CMS pages, cookie consent, email templates/preferences/logs) merged on mvp/integration; next: decide push + PR or the next feature phase. Nothing committed to `master`, nothing pushed.
