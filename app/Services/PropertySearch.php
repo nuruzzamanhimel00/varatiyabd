@@ -156,7 +156,7 @@ final class PropertySearch
             'city:id,district_id,name_bn,name_en',
             'upazila:id,district_id,name_bn,name_en,slug',
             'area:id,upazila_id,name_bn,name_en,slug',
-            'owner:id,name,phone,email_verified_at,phone_verified_at,admin_verified_at,created_at',
+            'owner:id,name,phone,avatar_path,email_verified_at,phone_verified_at,admin_verified_at,created_at',
             'images',
             'attributeValues.definition.subcategories',
         ];

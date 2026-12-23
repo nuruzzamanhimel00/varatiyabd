@@ -82,6 +82,7 @@ class PropertyDetailResource extends JsonResource
             'amenities' => $amenities,
             'seller' => [
                 'name' => $property->owner?->name,
+                'avatar_url' => Localized::fileUrl($property->owner?->avatar_path),
                 'member_since' => $property->owner?->created_at?->toIso8601String(),
                 'is_verified' => $property->owner?->isAdminVerified() ?? false,
                 'verification' => $property->owner === null ? null : SellerProfileResource::verification($property->owner),

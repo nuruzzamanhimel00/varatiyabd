@@ -228,10 +228,17 @@ Checklist and target rules documented; no hardening applied yet.
 - Browser (Playwright, Bangla, dev DB): `/admin/places`, `/admin/reviews` (off banner), `/admin/settings/reviews`, `/map-search` (combobox and map render), no console errors from the pages. Agents also checked their screens at 390px and desktop on temp databases.
 - Not verified: keyboard arrow navigation in the landmark combobox in a real browser; place and review flows on the dev DB (empty tables, tests only); seeder coordinates are approximate; seller-profile JSON-LD `aggregateRating` sits on a `Person` entity, which schema.org does not define, so no rich result; Bangla copy not reviewed by a native speaker; "ডিফল্ট: 90" in the reviews settings shows ASCII digits.
 
+## One-command demo seed (2026-12-23) — on `mvp/integration`
+
+- `php artisan db:seed` now also runs `DemoSeeder` and the new `DemoContentSeeder` outside production (reference data only in production). Demo password is `12345678` for every `@varatiyabd.test` account (older demo accounts are reset to it on the next seed). `WithoutModelEvents` was removed from `DatabaseSeeder` because the CMS/sitemap observers need model events.
+- `DemoContentSeeder`: generated (copyright-free) silhouette avatars for every demo account, 3 CMS pages (2 published, 1 draft), 12 reviews (approved/pending/hidden, 1 report) and switches `reviews.enabled` on. `DemoSeeder` also creates the `public/storage` link when missing.
+- Listing page seller card now shows the seller avatar (`avatar_url`; `PropertySearch` selects `avatar_path`).
+- Evidence: real `db:seed` on a temp SQLite file took about 2m14s: 18 users, 41 listings, 157 images, 12 reviews, 3 pages, 24 places, no broken images on home, list, detail and seller pages, admin login with `12345678` worked. Dev MySQL DB was not seeded. Manual and PDF updated.
+
 ## Next recommended task
 
 Resolve the blocking product questions (roles/owner model, phone visibility, listing moderation rules, map provider, location dataset), then build the foundation in this order: design tokens + Bangla font + layouts → auth (register/login/reset/verify + account-status middleware + safe shared props) → schema migrations/seeders → listings.
 
 ## Last updated
 
-2026-12-23 — Wave 9 (place management, reviews module switched off) merged on mvp/integration; next: decide push + PR or the next feature phase. Nothing committed to `master`, nothing pushed.
+2026-12-23 — One-command demo seed (`db:seed`, password 12345678) on mvp/integration after Wave 9; next: decide push + PR or the next feature phase. Nothing committed to `master`, nothing pushed.

@@ -70,12 +70,24 @@ it('never exposes contact details or owner internals', function () {
 
     expect($response->inertiaProps('property.seller'))->toBe([
         'name' => 'Rahim Uddin',
+        'avatar_url' => null,
         'member_since' => $owner->created_at->toIso8601String(),
         'is_verified' => true,
         'verification' => ['level' => 'admin_verified', 'is_admin_verified' => true],
         'profile_url' => '/sellers/'.$owner->id.'-rahim-uddin',
     ]);
     expect(array_keys($response->inertiaProps('property.seller')))->not->toContain('id', 'email', 'phone');
+});
+
+it('shows the seller profile picture on the listing page', function () {
+    $owner = User::factory()->approved()->seller()->create(['avatar_path' => 'avatars/demo-photo.jpg']);
+    $property = publicListing(['user_id' => $owner->id]);
+
+    $seller = $this->get("/properties/{$property->id}-{$property->slug}")
+        ->assertOk()
+        ->inertiaProps('property.seller');
+
+    expect($seller['avatar_url'])->toEndWith('/storage/avatars/demo-photo.jpg');
 });
 
 it('shows the localized label of a select attribute instead of its stored key', function () {

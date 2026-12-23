@@ -55,9 +55,11 @@ use RuntimeException;
  * Local/staging demo content: users in every moderation state, ~40 listings with photos, inquiries,
  * favourites, reports, views and an audit trail, so the public site and the admin panel look lived-in.
  *
- * Not part of DatabaseSeeder. Run with `php artisan db:seed --class=DemoSeeder`. It only adds rows
- * (never deletes), refuses to run in production and skips anything it already created, so a second
- * run changes nothing. Photos come from database/seeders/demo/images (see CREDITS.json there).
+ * Called by DatabaseSeeder outside production (`php artisan db:seed`), or alone with
+ * `php artisan db:seed --class=DemoSeeder`. It only adds rows (never deletes), refuses to run in
+ * production and skips anything it already created, so a second run changes nothing. Photos come
+ * from database/seeders/demo/images (see CREDITS.json there). Every demo account gets the password
+ * in demo/data.php (12345678).
  */
 class DemoSeeder extends Seeder
 {
@@ -94,6 +96,7 @@ class DemoSeeder extends Seeder
 
         $this->call([LocationSeeder::class, CategorySeeder::class, AttributeSeeder::class]);
 
+        $this->ensureStorageLink();
         $this->seedUsers();
         $created = $this->seedProperties($images);
 
@@ -104,6 +107,20 @@ class DemoSeeder extends Seeder
         $this->seedCommunity();
 
         $this->report($created->count());
+    }
+
+    /**
+     * Uploaded photos are served from public/storage; without the link every image would be blank.
+     */
+    private function ensureStorageLink(): void
+    {
+        if (config('varatiya.uploads.disk') !== 'public' || app()->runningUnitTests()) {
+            return;
+        }
+
+        if (! file_exists(public_path('storage')) && ! is_link(public_path('storage'))) {
+            $this->command?->call('storage:link');
+        }
     }
 
     private function seedUsers(): void
@@ -155,6 +172,9 @@ class DemoSeeder extends Seeder
                 'admin_verified_at' => $verified && $role !== UserRole::Admin ? now()->subDays(mt_rand(5, 40)) : null,
             ]);
             $user->save();
+        } elseif (! Hash::check($this->data['password'], $user->password)) {
+            // Demo accounts always use the documented demo password, even on a database seeded earlier.
+            $user->forceFill(['password' => $this->passwordHash])->save();
         }
 
         $user->assignRole($role);

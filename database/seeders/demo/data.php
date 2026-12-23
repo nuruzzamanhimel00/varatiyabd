@@ -6,7 +6,7 @@
  * @return array<string, mixed>
  */
 return [
-    'password' => 'password',
+    'password' => '12345678',
 
     'admin' => ['name' => 'অ্যাডমিন', 'email' => 'admin@varatiyabd.test', 'phone' => '01700000001'],
 

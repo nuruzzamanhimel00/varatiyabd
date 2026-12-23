@@ -346,6 +346,7 @@ export default function PropertyShow({
                                     <div className="flex items-center gap-3">
                                         <Avatar
                                             name={property.seller.name ?? '?'}
+                                            src={property.seller.avatar_url}
                                             size="lg"
                                         />
                                         <div className="min-w-0">

@@ -167,6 +167,7 @@ export type PropertyDetail = {
     amenities: string[];
     seller: {
         name: string | null;
+        avatar_url: string | null;
         member_since: string | null;
         is_verified: boolean;
         verification: SellerVerification | null;
