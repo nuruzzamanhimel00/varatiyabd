@@ -137,6 +137,18 @@ Checklist and target rules documented; no hardening applied yet.
 - Demo data: `DemoSeeder` (`php artisan db:seed --class=DemoSeeder`; not part of `DatabaseSeeder`, refuses production, skips on a second run) creates 18 demo accounts (all password `password`; admin `admin@varatiyabd.test` via `/admin/login`), 41 listings in every moderation state with 61 Pexels photos (`database/seeders/demo/images/CREDITS.json`), inquiries, favourites, reports, views and an audit trail. It was run on the MySQL dev DB (after applying the two Wave 4 migrations) and checked in a browser (home, details, map search, admin dashboard and review list, mobile list). Browser check found and fixed: select attributes showed their stored key (`north`) instead of the label, and the CSP contained invalid `[::1]` sources.
 - Gate after the last merge: Pest 1004 passed on SQLite and on MySQL (`varatiyabd_test`); Pint, PHPStan (0 errors), `types:check`, `npm run build` pass. The optimistic image UI and the city/attribute UI were checked by tsc and lint only, not in a browser.
 
+## Wave 5 / Phase 2 (2026-12-23) — merged on `mvp/integration`
+
+- Visit requests (SRS 12): `visit_requests`, `VisitStatus` transition table in one place, buyer/seller dashboard `/my-visits`, admin read-only list, phone shown only once Accepted, rate limit 10/hour.
+- Saved searches (SRS 11.2): `saved_searches` with whitelisted/normalised criteria, max 20 per user, `saved-searches:notify` hourly digest (one per search per 6 h), save button on `/properties` and `/map-search`.
+- Contact + support (SRS 13): public `/contact` form (honeypot, signed min-fill-time, throttle, private attachment), `contact_messages`, `support_tickets` (`TKT-YYYY-NNNNN`), threaded replies, internal notes, assign/priority/status, admin pages.
+- Seller public profile (SRS 15): `/sellers/{id}-{slug}`, `VerificationLevel`, admin verify/unverify, sitemap and SEO, never shows phone/email.
+- Wiring done by the lead: nav links (sidebar, account menu on phones, admin sidebar), admin dashboard cards (open tickets, new messages, pending visits), DemoSeeder data for all of it (12 visits, 6 saved searches, 5 tickets, 4 contact messages).
+- Reviews/ratings are NOT built on purpose (SRS 16: architecture only until enough interaction).
+- Test hygiene fix: `tests/TestCase.php` now fakes the `public` and `local` disks for every test. Before this, tests that force-delete a listing removed the real `storage/app/public/properties/{id}` folder (test ids start at 1) and deleted demo photos on the dev machine.
+- Gate: Pest 1449 passed on SQLite; 1449 on MySQL `varatiyabd_test` except two tests that only fail on MySQL (JSON key order, auto-increment id), fixed afterwards and re-run on MySQL; Pint, PHPStan 0, `types:check`, `npm run check`, `npm run build` pass. Not browser-tested: saved-search button/page, visit dialog, ticket reply UI, contact form submit, English pages.
+- Incident: the MySQL dev DB `varatiyabd` was found recreated (all 17 migrations in batch 1, no users or listings) at 04:52 UTC while checking photos. The test suite and `tinker` were ruled out with a canary row. Cause not established. The demo data was restored with DemoSeeder (18 accounts, 41 listings, 157 photos).
+
 ## Test results (2026-12-22, end of Wave 3)
 
 - `php artisan test --compact`: 925 passed on SQLite `:memory:` and 925 passed on MySQL (`varatiyabd_test`); `pint --test` pass; `phpstan analyse` 0 errors (PowerShell); `npm run types:check` pass; `npm run check` pass (0 warnings); `npm run build` pass.
@@ -181,4 +193,4 @@ Resolve the blocking product questions (roles/owner model, phone visibility, lis
 
 ## Last updated
 
-2026-12-22 — DemoSeeder written and run; next: Phase 2. Nothing committed to `master`, nothing pushed.
+2026-12-23 — Phase 2 (Wave 5) merged on mvp/integration; next: decide Phase 3 / push + PR. Nothing committed to `master`, nothing pushed.
