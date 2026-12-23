@@ -23,6 +23,7 @@ import { ListingEngagement } from '@/components/engagement/ListingEngagement';
 import { PropertyCardFavourite } from '@/components/engagement/PropertyCardFavourite';
 import { PropertyCard } from '@/components/property/PropertyCard';
 import { VisitRequestButton } from '@/components/visits/VisitRequestButton';
+import { SellerVerificationBadge } from '@/components/seller/SellerVerificationBadge';
 import {
     Alert,
     Avatar,
@@ -366,20 +367,24 @@ export default function PropertyShow({
                                             ) : null}
                                         </div>
                                     </div>
-                                    {property.seller.is_verified ? (
-                                        <Badge
-                                            tone="brand"
-                                            icon={
-                                                <BadgeCheck aria-hidden="true" />
+                                    {property.seller.verification ? (
+                                        <SellerVerificationBadge
+                                            level={
+                                                property.seller.verification
+                                                    .level
                                             }
+                                            explain
+                                        />
+                                    ) : null}
+                                    {property.seller.profile_url ? (
+                                        <ButtonLink
+                                            href={property.seller.profile_url}
+                                            variant="outline"
+                                            size="sm"
                                         >
-                                            {t('property.verifiedOwner')}
-                                        </Badge>
-                                    ) : (
-                                        <p className="text-sm text-ink-muted">
-                                            {t('discovery.seller.notVerified')}
-                                        </p>
-                                    )}
+                                            {t('sellers.viewProfile')}
+                                        </ButtonLink>
+                                    ) : null}
                                 </CardBody>
                             </Card>
 

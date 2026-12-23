@@ -62,6 +62,25 @@ class UserPolicy
     }
 
     /**
+     * Grant the "Admin Verified" badge: approved accounts that are not yet verified.
+     */
+    public function verify(User $actor, User $target): bool
+    {
+        return $this->isModerator($actor)
+            && ! $actor->is($target)
+            && $target->isApproved()
+            && ! $target->isAdminVerified();
+    }
+
+    /**
+     * Take the "Admin Verified" badge away again.
+     */
+    public function unverify(User $actor, User $target): bool
+    {
+        return $this->isModerator($actor) && $target->isAdminVerified();
+    }
+
+    /**
      * Whether `$action` is a legal move from the target's current status.
      */
     public static function canTransition(string $action, User $target): bool

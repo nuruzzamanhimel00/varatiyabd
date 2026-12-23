@@ -4,6 +4,7 @@ use App\Enums\UserStatus;
 use App\Models\Property;
 use App\Models\User;
 use App\Notifications\AccountStatusNotification;
+use App\Notifications\AccountVerifiedNotification;
 use App\Notifications\BaseAppNotification;
 use App\Notifications\InquiryReceived;
 use App\Notifications\PropertyApprovedNotification;
@@ -42,6 +43,7 @@ function integrationNotifications(): array
         ReportResolved::class => [new ReportResolved('Flat in Uttara'), $seller, null],
         ReportDismissed::class => [new ReportDismissed('Flat in Uttara'), $seller, null],
         SavedSearchDigest::class => [new SavedSearchDigest(1, 'Flat in Uttara', 3, ['Flat A'], '/properties?bedrooms=2'), $seller, '/properties?bedrooms=2'],
+        AccountVerifiedNotification::class => [new AccountVerifiedNotification, $seller, '/dashboard'],
     ];
 
     foreach (VisitRequestNotification::SELLER_EVENTS as $event) {

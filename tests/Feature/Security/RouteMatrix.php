@@ -35,7 +35,7 @@ use Illuminate\Support\Str;
 function matrixPublicAllowList(): array
 {
     return [
-        'home', 'categories.show', 'locations.show', 'properties.index', 'properties.show',
+        'home', 'categories.show', 'locations.show', 'properties.index', 'properties.show', 'sellers.show',
         'map-search', 'map-search.data',
         'pages.about', 'pages.contact', 'pages.faq', 'pages.help', 'pages.how-it-works',
         'pages.privacy', 'pages.safety', 'pages.terms',

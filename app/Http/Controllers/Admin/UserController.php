@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\UserStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Account\StatusReasonRequest;
+use App\Http\Resources\Public\SellerProfileResource;
 use App\Models\ActivityLog;
 use App\Models\User;
 use App\Models\UserRoleAssignment;
@@ -105,6 +106,11 @@ class UserController extends Controller
                     $action => Gate::allows($action, $user) && UserPolicy::canTransition($action, $user),
                 ])
                 ->all(),
+            'verification' => [
+                ...SellerProfileResource::verification($user),
+                'can_verify' => Gate::allows('verify', $user),
+                'can_unverify' => Gate::allows('unverify', $user),
+            ],
             'history' => $history,
             'reasonMax' => StatusReasonRequest::MAX_LENGTH,
         ]);

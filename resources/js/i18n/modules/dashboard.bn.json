@@ -114,6 +114,8 @@
     "activity.user.suspended": "একটি অ্যাকাউন্ট স্থগিত করেছেন",
     "activity.user.blocked": "একটি অ্যাকাউন্ট ব্লক করেছেন",
     "activity.user.reactivated": "একটি অ্যাকাউন্ট আবার চালু করেছেন",
+    "activity.user.admin_verified": "একটি অ্যাকাউন্ট যাচাই করেছেন",
+    "activity.user.admin_unverified": "একটি অ্যাকাউন্টের যাচাই সরিয়েছেন",
     "activity.property.created": "একটি বিজ্ঞাপন তৈরি করেছেন",
     "activity.property.updated": "একটি বিজ্ঞাপন সম্পাদনা করেছেন",
     "activity.property.submitted": "পর্যালোচনার জন্য একটি বিজ্ঞাপন জমা দিয়েছেন",

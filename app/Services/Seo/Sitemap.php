@@ -8,8 +8,10 @@ use App\Models\Division;
 use App\Models\Property;
 use App\Models\PropertyCategory;
 use App\Models\Upazila;
+use App\Services\SellerProfile;
 use App\Support\Locale;
 use App\Support\PropertyUrl;
+use App\Support\SellerUrl;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
@@ -21,8 +23,9 @@ use XMLWriter;
  * parts past {@see self::DEFAULT_MAX_URLS} URLs).
  *
  * Content: home, listing and map pages, the static pages, active category
- * landings, location landings that have at least one public listing, and every
- * publicly visible property. Each entry is emitted once per language with
+ * landings, location landings that have at least one public listing, the profiles
+ * of sellers that have at least one public listing, and every publicly visible
+ * property. Each entry is emitted once per language with
  * `xhtml:link` alternates for bn, en and x-default. Only URLs are written,
  * never titles or free text. Results are cached for 15 minutes and dropped early by {@see self::flush()}.
  */
@@ -240,6 +243,32 @@ final class Sitemap
                     'lastmod' => $lastmod,
                 ];
             }
+        }
+
+        return [...$entries, ...$this->sellerEntries()];
+    }
+
+    /**
+     * Profiles of approved sellers with at least one public listing (a profile
+     * without one is rendered noindex, so it is not submitted).
+     *
+     * @return list<array{route: string, parameters: array<string, string>, lastmod: CarbonInterface|null}>
+     */
+    private function sellerEntries(): array
+    {
+        $dates = Property::query()->publiclyVisible()
+            ->groupBy('properties.user_id')
+            ->selectRaw('properties.user_id as group_id, max(properties.updated_at) as last_updated')
+            ->pluck('last_updated', 'group_id');
+
+        $entries = [];
+
+        foreach (app(SellerProfile::class)->sellersWithPublicListings()->orderBy('id')->get(['id', 'name']) as $seller) {
+            $entries[] = [
+                'route' => 'sellers.show',
+                'parameters' => ['seller' => SellerUrl::segment($seller)],
+                'lastmod' => $this->parseDate($dates[$seller->id] ?? null),
+            ];
         }
 
         return $entries;

@@ -1,5 +1,6 @@
 import type { PaginatorLink } from './pagination';
 import type { PropertyCardData } from './property';
+import type { SellerVerification } from './seller';
 
 /** A reference row (category, division, ...) already named in the page locale. */
 export type Option = { id: number; slug: string; name: string };
@@ -168,6 +169,8 @@ export type PropertyDetail = {
         name: string | null;
         member_since: string | null;
         is_verified: boolean;
+        verification: SellerVerification | null;
+        profile_url: string | null;
     };
     breadcrumbs: RelatedLink[];
 };

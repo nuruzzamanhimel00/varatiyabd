@@ -4,6 +4,7 @@ import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { AppLink } from '@/components/AppLink';
 import { PageTitle } from '@/components/PageTitle';
+import { SellerVerificationBadge } from '@/components/seller/SellerVerificationBadge';
 import {
     Alert,
     Badge,
@@ -29,8 +30,11 @@ import {
     reactivate,
     reject,
     suspend,
+    unverify,
+    verify,
 } from '@/routes/admin/users';
 import type { UserRole, UserStatus } from '@/types/auth';
+import type { SellerVerification } from '@/types/seller';
 import { useLocalizedUrl } from '../../auth/partials/useLocalizedUrl';
 
 type Action = 'approve' | 'reject' | 'suspend' | 'block' | 'reactivate';
@@ -57,6 +61,10 @@ type ShowProps = {
         properties_count: number;
     };
     abilities: Record<Action, boolean>;
+    verification: SellerVerification & {
+        can_verify: boolean;
+        can_unverify: boolean;
+    };
     history: {
         id: number;
         action: string;
@@ -72,6 +80,7 @@ const routes = { approve, reject, suspend, block, reactivate } as const;
 export default function UsersShow({
     account,
     abilities,
+    verification,
     history,
     reasonMax,
 }: ShowProps) {
@@ -81,6 +90,9 @@ export default function UsersShow({
     const [reasonAction, setReasonAction] = useState<ReasonAction | null>(null);
     const [confirmAction, setConfirmAction] = useState<
         'approve' | 'reactivate' | null
+    >(null);
+    const [verifyAction, setVerifyAction] = useState<
+        'verify' | 'unverify' | null
     >(null);
     const [busy, setBusy] = useState(false);
 
@@ -94,6 +106,23 @@ export default function UsersShow({
                 onFinish: () => {
                     setBusy(false);
                     setConfirmAction(null);
+                },
+            },
+        );
+    };
+
+    const runVerification = (action: 'verify' | 'unverify') => {
+        const route = action === 'verify' ? verify : unverify;
+
+        router.post(
+            localized(route.url(account.id)),
+            {},
+            {
+                preserveScroll: true,
+                onStart: () => setBusy(true),
+                onFinish: () => {
+                    setBusy(false);
+                    setVerifyAction(null);
                 },
             },
         );
@@ -222,6 +251,44 @@ export default function UsersShow({
                 </CardBody>
             </Card>
 
+            <Card as="section" aria-labelledby="user-verification">
+                <CardHeader>
+                    <CardTitle id="user-verification">
+                        {t('admin.users.verification.title')}
+                    </CardTitle>
+                </CardHeader>
+                <CardBody className="space-y-4">
+                    <div>
+                        <p className="mb-1.5 text-sm text-ink-muted">
+                            {t('admin.users.verification.current')}
+                        </p>
+                        <SellerVerificationBadge
+                            level={verification.level}
+                            explain
+                        />
+                    </div>
+                    {verification.can_verify || verification.can_unverify ? (
+                        <div className="flex flex-wrap gap-3">
+                            {verification.can_verify ? (
+                                <Button
+                                    onClick={() => setVerifyAction('verify')}
+                                >
+                                    {t('admin.users.verification.verify')}
+                                </Button>
+                            ) : null}
+                            {verification.can_unverify ? (
+                                <Button
+                                    variant="outline"
+                                    onClick={() => setVerifyAction('unverify')}
+                                >
+                                    {t('admin.users.verification.unverify')}
+                                </Button>
+                            ) : null}
+                        </div>
+                    ) : null}
+                </CardBody>
+            </Card>
+
             <Card as="section" aria-labelledby="user-details">
                 <CardHeader>
                     <CardTitle id="user-details">
@@ -292,6 +359,23 @@ export default function UsersShow({
                 )}
                 confirmLabel={t(
                     `admin.users.action.${confirmAction ?? 'approve'}`,
+                )}
+                loading={busy}
+            />
+
+            <ConfirmDialog
+                open={verifyAction !== null}
+                onClose={() => setVerifyAction(null)}
+                onConfirm={() => verifyAction && runVerification(verifyAction)}
+                title={t(
+                    `admin.users.verification.confirm.${verifyAction ?? 'verify'}`,
+                    { name: account.name },
+                )}
+                description={t(
+                    `admin.users.verification.confirm.${verifyAction ?? 'verify'}.body`,
+                )}
+                confirmLabel={t(
+                    `admin.users.verification.${verifyAction ?? 'verify'}`,
                 )}
                 loading={busy}
             />
