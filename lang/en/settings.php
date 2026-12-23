@@ -34,6 +34,11 @@ return [
             'x_url' => 'X (Twitter) link',
             'linkedin_url' => 'LinkedIn link',
         ],
+        'email' => [
+            'from_name' => 'sender name',
+            'from_address' => 'sender email address',
+            'reply_to' => 'reply-to address',
+        ],
         'maintenance' => [
             'enabled' => 'maintenance mode',
             'message_bn' => 'maintenance message (Bangla)',

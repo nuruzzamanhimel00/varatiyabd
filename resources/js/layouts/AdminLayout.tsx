@@ -8,8 +8,10 @@ import {
     LayoutGrid,
     LifeBuoy,
     Mail,
+    MailCheck,
     MapPin,
     Menu,
+    ScrollText,
     Settings,
     Users,
 } from 'lucide-react';
@@ -77,6 +79,16 @@ const navItems = [
         href: adminNav.contactMessages,
         labelKey: 'nav.admin.contactMessages',
         icon: Mail,
+    },
+    {
+        href: adminNav.emailTemplates,
+        labelKey: 'nav.admin.emailTemplates',
+        icon: MailCheck,
+    },
+    {
+        href: adminNav.emailLogs,
+        labelKey: 'nav.admin.emailLogs',
+        icon: ScrollText,
     },
     { href: adminNav.settings, labelKey: 'nav.admin.settings', icon: Settings },
 ] as const;

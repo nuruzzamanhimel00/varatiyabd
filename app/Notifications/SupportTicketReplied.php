@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Enums\EmailCategory;
 use App\Support\Locale;
 use Illuminate\Notifications\Messages\MailMessage;
 
@@ -21,6 +22,11 @@ class SupportTicketReplied extends BaseAppNotification
     public function type(): string
     {
         return 'support.ticket_replied';
+    }
+
+    public function category(): EmailCategory
+    {
+        return EmailCategory::Support;
     }
 
     /**

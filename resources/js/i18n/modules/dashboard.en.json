@@ -152,5 +152,9 @@
     "activity.support_ticket.status_changed": "changed a support ticket status",
     "activity.support_ticket.assigned": "assigned a support ticket",
     "activity.support_ticket.priority_changed": "changed a support ticket priority",
-    "activity.settings.updated": "changed the site settings"
+    "activity.settings.updated": "changed the site settings",
+    "activity.email_template.updated": "edited an email template",
+    "activity.email_template.reset": "reset an email template to the default",
+    "activity.email_preferences.updated": "changed their email preferences",
+    "activity.email_logs.pruned": "old email log entries were removed"
 }

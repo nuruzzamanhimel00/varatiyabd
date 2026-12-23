@@ -1,6 +1,8 @@
 import { Form, usePage } from '@inertiajs/react';
 import { Bell, UserRound } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { EmailPreferencesCard } from '@/components/email/EmailPreferencesCard';
+import type { EmailPreferenceValues } from '@/components/email/EmailPreferencesCard';
 import { PageTitle } from '@/components/PageTitle';
 import {
     Button,
@@ -19,12 +21,15 @@ import { update } from '@/routes/settings';
 import type { Locale, PageProps } from '@/types/shared';
 import { useLocalizedUrl } from '../auth/partials/useLocalizedUrl';
 
-type Props = PageProps<{ settings: { locale: Locale } }>;
+type Props = PageProps<{
+    settings: { locale: Locale };
+    emailPreferences: EmailPreferenceValues;
+}>;
 
 export default function Settings() {
     const t = useT();
     const localized = useLocalizedUrl();
-    const { settings } = usePage<Props>().props;
+    const { settings, emailPreferences } = usePage<Props>().props;
 
     return (
         <div className="mx-auto max-w-3xl space-y-6 p-4 sm:p-6 lg:p-8">
@@ -109,6 +114,8 @@ export default function Settings() {
                     </ButtonLink>
                 </CardBody>
             </Card>
+
+            <EmailPreferencesCard preferences={emailPreferences} />
 
             <Card as="section" aria-labelledby="settings-account">
                 <CardHeader>

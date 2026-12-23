@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Enums\EmailCategory;
 use App\Support\Locale;
 use Illuminate\Notifications\Messages\MailMessage;
 
@@ -45,6 +46,11 @@ class VisitRequestNotification extends BaseAppNotification
         return 'visit.'.$this->event;
     }
 
+    public function category(): EmailCategory
+    {
+        return EmailCategory::Visits;
+    }
+
     /**
      * @return array<string, scalar|null>
      */
@@ -53,6 +59,18 @@ class VisitRequestNotification extends BaseAppNotification
         return [
             'actor' => $this->actorFirstName,
             'property' => $this->propertyTitle,
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function templateValues(object $notifiable, ?MailMessage $mail = null): array
+    {
+        return [
+            ...parent::templateValues($notifiable, $mail),
+            'date' => Locale::digits((string) $this->date),
+            'time' => Locale::digits((string) $this->time),
         ];
     }
 

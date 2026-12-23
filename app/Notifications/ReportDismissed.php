@@ -2,6 +2,7 @@
 
 namespace App\Notifications;
 
+use App\Enums\EmailCategory;
 use Illuminate\Notifications\Messages\MailMessage;
 
 /**
@@ -18,6 +19,11 @@ class ReportDismissed extends BaseAppNotification
     public function type(): string
     {
         return 'report.dismissed';
+    }
+
+    public function category(): EmailCategory
+    {
+        return EmailCategory::Support;
     }
 
     /**
