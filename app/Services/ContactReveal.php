@@ -193,7 +193,11 @@ class ContactReveal
         }
     }
 
-    private function phoneNumber(Property $property): ?string
+    /**
+     * The number the owner shares for calls, or null when they hide it.
+     * Only reveal it to a user the owner has agreed to be reached by.
+     */
+    public function phoneNumber(Property $property): ?string
     {
         if (! $property->show_phone) {
             return null;

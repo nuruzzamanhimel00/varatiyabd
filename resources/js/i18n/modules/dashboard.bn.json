@@ -131,5 +131,12 @@
     "activity.property.note_added": "একটি বিজ্ঞাপনে অভ্যন্তরীণ নোট যোগ করেছেন",
     "activity.report.resolved": "একটি রিপোর্টের নিষ্পত্তি করেছেন",
     "activity.report.dismissed": "একটি রিপোর্ট খারিজ করেছেন",
-    "activity.inquiry.contact_revealed": "একজন মালিকের যোগাযোগের তথ্য দেখেছেন"
+    "activity.inquiry.contact_revealed": "একজন মালিকের যোগাযোগের তথ্য দেখেছেন",
+    "activity.visit.requested": "একটি সম্পত্তি দেখার অনুরোধ করেছেন",
+    "activity.visit.accepted": "একটি ভিজিটের অনুরোধ গ্রহণ করেছেন",
+    "activity.visit.rejected": "একটি ভিজিটের অনুরোধ প্রত্যাখ্যান করেছেন",
+    "activity.visit.rescheduled": "ভিজিটের জন্য অন্য সময় প্রস্তাব করেছেন",
+    "activity.visit.completed": "একটি ভিজিট সম্পন্ন হিসেবে চিহ্নিত করেছেন",
+    "activity.visit.cancelled": "একটি ভিজিটের অনুরোধ বাতিল করেছেন",
+    "activity.visit.reschedule_accepted": "ভিজিটের নতুন সময় গ্রহণ করেছেন"
 }
