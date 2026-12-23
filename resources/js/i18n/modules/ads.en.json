@@ -1,6 +1,7 @@
 {
     "ads.label": "Advertisement",
     "settings.group.ads": "Advertising (Google AdSense)",
+    "settings.groupHint.ads": "Settings for showing Google AdSense ads on the site. Everything starts switched off. Enter your publisher ID and slot IDs, then turn the main switch on.",
     "settings.ads.enabled": "Turn on Google AdSense",
     "settings.ads.enabled.hint": "The main switch for showing ads on the site. AdSense approval and earnings are not guaranteed; they depend on Google's policies, content quality and traffic. Clicking your own ads, encouraging others to click, or using fake traffic is against Google's policies. Add a visitor consent notice where the law or Google requires it.",
     "settings.ads.publisher_id": "Publisher ID",

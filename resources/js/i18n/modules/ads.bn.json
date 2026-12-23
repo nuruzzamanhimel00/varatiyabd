@@ -1,6 +1,7 @@
 {
     "ads.label": "বিজ্ঞাপন",
     "settings.group.ads": "বিজ্ঞাপন (Google AdSense)",
+    "settings.groupHint.ads": "সাইটে Google AdSense বিজ্ঞাপন দেখানোর সেটিংস। শুরুতে সবকিছু বন্ধ থাকে। Publisher ID ও slot ID বসিয়ে মূল সুইচ চালু করুন।",
     "settings.ads.enabled": "Google AdSense চালু করুন",
     "settings.ads.enabled.hint": "সাইটে বিজ্ঞাপন দেখানোর মূল সুইচ। AdSense অনুমোদন এবং আয় নিশ্চিত নয়; তা Google-এর নীতি, কনটেন্টের মান ও ট্রাফিকের ওপর নির্ভর করে। নিজের বিজ্ঞাপনে ক্লিক করা, অন্যকে ক্লিক করতে উৎসাহ দেওয়া বা নকল ট্রাফিক আনা Google-এর নীতিতে নিষিদ্ধ। প্রয়োজন হলে ভিজিটরের সম্মতি (consent) নেওয়ার ব্যবস্থা করুন।",
     "settings.ads.publisher_id": "পাবলিশার আইডি",

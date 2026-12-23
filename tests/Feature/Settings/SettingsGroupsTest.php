@@ -146,3 +146,29 @@ it('leaves SEO data untouched when no default is stored', function (): void {
 
     expect($seo['description'])->toBe('')->and($seo['image'])->toBeNull();
 });
+
+it('translates every group, field label and hint in both languages', function (string $locale): void {
+    $strings = [];
+
+    foreach (glob(resource_path("js/i18n/modules/*.{$locale}.json")) ?: [] as $file) {
+        $strings += json_decode((string) file_get_contents($file), true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    $missing = [];
+
+    foreach (SettingsRegistry::groups() as $group => $definitions) {
+        foreach (["settings.group.{$group}", "settings.groupHint.{$group}"] as $key) {
+            if (! isset($strings[$key])) {
+                $missing[] = $key;
+            }
+        }
+
+        foreach ($definitions as $definition) {
+            if (! isset($strings["settings.{$group}.{$definition->key}"])) {
+                $missing[] = "settings.{$group}.{$definition->key}";
+            }
+        }
+    }
+
+    expect($missing)->toBe([]);
+})->with(['bn', 'en']);

@@ -198,10 +198,21 @@ Checklist and target rules documented; no hardening applied yet.
 - Evidence: Pest 1451 passed on SQLite; the full suite (1449 tests, before these fixes) also passed on MySQL `varatiyabd_test`; PHPStan 0; Pint, `npm run check`, `types:check`, build all pass.
 - Browser (Playwright, Bangla): contact form (mobile), save-search button, saved-searches page and delete dialog, visit request dialog, admin visit list, admin contact messages (list and detail), admin user page with verification card — no console errors. Not browser-checked: ticket reply, English pages, form submits (covered by tests only, to avoid writing fake rows into the dev DB).
 
+## Wave 7 / Phase 4 (2026-12-23) — merged on `mvp/integration`
+
+- Settings foundation (lead): `system_settings` table, allowlisted `SettingsRegistry` (groups auto-discovered from `app/Support/Settings/Groups`, General always first), `App\Services\Settings` (cached, transactional, validated, audited in `activity_logs` with sensitive values masked, falls back to defaults), schema-driven admin controller at `/admin/settings/{group}`.
+- 7a: admin settings page; groups General, SEO, Social, Maintenance; maintenance mode (503 + Retry-After for everyone except signed-in admins; admin login, `/up`, robots and sitemaps stay reachable; banner for admins); footer, `/contact` and SEO default description read the stored values.
+- 7b: AdSense — `ads` group (master switch, publisher id, 10 placements with slot id and device rule), shared `ads` prop (null while off), `<AdSlot>` (never on auth/dashboard/admin/noindex pages, labelled, reserves space), `/ads.txt`, CSP extended only when ads are active.
+- 7c: admin Analytics at `/admin/analytics` (7/30/90 days, KPIs with change %, daily series bucketed in Asia/Dhaka, funnel, top listings and locations, status and category splits) with SVG charts and no chart dependency; one migration adds `created_at` indexes.
+- Fixes by the lead after merging: General group first in the registry, `ads` group in settings tests, MySQL-safe audit assertion, missing `settings.groupHint.ads` translation (found in the browser) and a test that every group, hint and field is translated in both languages.
+- Evidence: Pest 1564 passed on SQLite; the full suite (1562 tests before the last small fixes) passed on MySQL `varatiyabd_test`; PHPStan 0; Pint, `npm run check`, `types:check`, build pass. Migrations applied to the dev DB (non-destructive).
+- Browser (Playwright, Bangla, MySQL dev DB): analytics page; settings pages (desktop and 390px); saving settings and seeing them in the footer and `/contact`; maintenance mode (guest 503 with Retry-After, admin sees banner and the site); public pages with ads off show no ad units and no console errors. All test values were removed afterwards.
+- Not verified: real AdSense rendering (needs an approved account and publisher id), the CSP host list (taken from third-party guides; CSP stays report-only), no consent banner yet (SRS 22.6), Bangla copy not reviewed by a native speaker.
+
 ## Next recommended task
 
 Resolve the blocking product questions (roles/owner model, phone visibility, listing moderation rules, map provider, location dataset), then build the foundation in this order: design tokens + Bangla font + layouts → auth (register/login/reset/verify + account-status middleware + safe shared props) → schema migrations/seeders → listings.
 
 ## Last updated
 
-2026-12-23 — Wave 6 hardening done on mvp/integration; next: decide push + PR or the next feature phase. Nothing committed to `master`, nothing pushed.
+2026-12-23 — Wave 7 (settings, AdSense, analytics) merged on mvp/integration; next: decide push + PR or the next feature phase. Nothing committed to `master`, nothing pushed.
