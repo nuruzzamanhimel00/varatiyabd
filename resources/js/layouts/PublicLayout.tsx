@@ -5,8 +5,14 @@ import type { ReactNode } from 'react';
 import { AppLink } from '@/components/AppLink';
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
 import { Logo } from '@/components/layout/Logo';
+import { MaintenanceBanner } from '@/components/layout/MaintenanceBanner';
 import { NotificationBell } from '@/components/layout/NotificationBell';
 import { SidebarLink } from '@/components/layout/SidebarLink';
+import {
+    ContactDetails,
+    SocialLinks,
+    useSiteContact,
+} from '@/components/layout/SiteContact';
 import { MAIN_CONTENT_ID, SkipLink } from '@/components/layout/SkipLink';
 import { UserMenu } from '@/components/layout/UserMenu';
 import { Button } from '@/components/ui/Button';
@@ -69,10 +75,12 @@ export function PublicLayout({
     const { user } = useAuth();
     const [drawerOpen, setDrawerOpen] = useState(false);
     const closeDrawer = () => setDrawerOpen(false);
+    const { tagline } = useSiteContact();
 
     return (
         <div className="flex min-h-dvh flex-col bg-surface-muted">
             <SkipLink />
+            <MaintenanceBanner />
 
             <header className="sticky top-0 z-40 border-b border-line bg-surface">
                 <div className="mx-auto flex h-16 max-w-page items-center gap-2 px-4 sm:gap-3 sm:px-6 lg:px-8">
@@ -235,7 +243,7 @@ export function PublicLayout({
                         <div className="space-y-3">
                             <Logo tone="dark" />
                             <p className="max-w-xs text-base text-slate-300">
-                                {t('footer.tagline')}
+                                {tagline ?? t('footer.tagline')}
                             </p>
                             <p className="flex max-w-xs items-start gap-2 rounded-card bg-navy-800 p-3 text-sm text-slate-200">
                                 <ShieldCheck
@@ -244,6 +252,8 @@ export function PublicLayout({
                                 />
                                 {t('footer.safetyNote')}
                             </p>
+                            <ContactDetails tone="dark" />
+                            <SocialLinks tone="dark" />
                         </div>
                         <nav aria-label={t('footer.trustTitle')}>
                             <h2 className="text-base font-semibold text-white">

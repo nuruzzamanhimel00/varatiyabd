@@ -36,6 +36,31 @@ export type AdsConfig = {
     placements: Partial<Record<string, AdPlacementConfig>>;
 };
 
+/**
+ * Admin settings flagged `public` (SettingDefinition::$public), grouped by
+ * settings group. Unset text values are `null`; `maintenance.enabled` only
+ * drives the banner admins see (the 503 itself is enforced on the server).
+ */
+export type PublicSettings = {
+    general: {
+        contact_email: string | null;
+        phone_number: string | null;
+        whatsapp: string | null;
+        tagline_bn: string | null;
+        tagline_en: string | null;
+    };
+    social: {
+        facebook_url: string | null;
+        youtube_url: string | null;
+        instagram_url: string | null;
+        x_url: string | null;
+        linkedin_url: string | null;
+    };
+    maintenance: {
+        enabled: boolean;
+    };
+};
+
 /** Props shared with every Inertia page (see HandleInertiaRequests::share). */
 export type SharedProps = {
     name: string;
@@ -45,6 +70,7 @@ export type SharedProps = {
     unreadNotifications: number;
     ads: AdsConfig | null;
     config: AppConfig;
+    settings: PublicSettings;
 };
 
 /** Typing helper: `usePage<PageProps<{ properties: Paginated<X> }>>()`. */

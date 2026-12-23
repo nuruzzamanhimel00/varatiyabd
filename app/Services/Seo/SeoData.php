@@ -2,6 +2,7 @@
 
 namespace App\Services\Seo;
 
+use App\Services\Settings;
 use App\Support\Locale;
 
 /**
@@ -74,6 +75,12 @@ final class SeoData
         ];
 
         $ogLocale = self::OG_LOCALES[$current] ?? self::OG_LOCALES[Locale::default()];
+
+        // Site-wide defaults from the admin SEO settings, used only when the page gave none.
+        $settings = app(Settings::class);
+        $fallbackDescription = $settings->string('seo', 'meta_description_'.($current === 'en' ? 'en' : 'bn'));
+        $description = trim($description) === '' ? (string) $fallbackDescription : $description;
+        $image ??= $settings->string('seo', 'og_default_image_url');
 
         return [
             'title' => $title,

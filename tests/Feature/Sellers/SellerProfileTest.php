@@ -354,6 +354,9 @@ it('uses a constant number of queries however many listings there are', function
         return $queries;
     };
 
+    // Warm the cached site settings so only the listing queries are compared.
+    $this->get(profileUrl($seller))->assertOk();
+
     $few = $count();
 
     Property::factory()->count(6)->approved()->withImages(1)->create(['user_id' => $seller->id]);

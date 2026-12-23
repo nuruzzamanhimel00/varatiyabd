@@ -50,6 +50,7 @@ export const adminNav = {
     visits: '/admin/visit-requests',
     support: '/admin/support-tickets',
     contactMessages: '/admin/contact-messages',
+    settings: '/admin/settings',
 } as const;
 
 export const homeHref = publicNav.home;

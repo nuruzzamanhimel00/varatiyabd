@@ -1,11 +1,16 @@
 import { useForm, usePage } from '@inertiajs/react';
-import { CircleCheck, LifeBuoy, Mail, ShieldCheck } from 'lucide-react';
+import { CircleCheck, LifeBuoy, Mail, ShieldCheck, Phone } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import { AppLink } from '@/components/AppLink';
 import { Breadcrumbs } from '@/components/discovery/Breadcrumbs';
 import { Seo } from '@/components/discovery/Seo';
 import { useLocalizedUrl } from '@/components/engagement/useLocalizedUrl';
+import {
+    ContactDetails,
+    SocialLinks,
+    useSiteContact,
+} from '@/components/layout/SiteContact';
 import { ErrorSummary } from '@/components/support/ErrorSummary';
 import { FileField } from '@/components/support/FileField';
 import { Button } from '@/components/ui/Button';
@@ -55,6 +60,9 @@ export default function Contact() {
     const { locale } = useLocale();
     const localize = useLocalizedUrl();
     const { isGuest } = useAuth();
+    const { email, phone, whatsapp, socials } = useSiteContact();
+    const hasDirectContact =
+        Boolean(email || phone || whatsapp) || socials.length > 0;
     const {
         form_token: freshToken,
         prefill,
@@ -355,6 +363,21 @@ export default function Contact() {
                     </div>
 
                     <aside className="space-y-4">
+                        {hasDirectContact ? (
+                            <Card as="section">
+                                <CardBody className="space-y-2">
+                                    <h2 className="flex items-center gap-2 text-lg font-semibold text-ink">
+                                        <Phone
+                                            aria-hidden="true"
+                                            className="size-5 text-brand-600"
+                                        />
+                                        {t('settings.public.contactTitle')}
+                                    </h2>
+                                    <ContactDetails />
+                                    <SocialLinks />
+                                </CardBody>
+                            </Card>
+                        ) : null}
                         <Card as="section">
                             <CardBody className="space-y-3">
                                 <h2 className="flex items-center gap-2 text-lg font-semibold text-ink">
