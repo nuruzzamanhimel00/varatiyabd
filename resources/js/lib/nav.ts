@@ -47,6 +47,7 @@ export const adminNav = {
     properties: '/admin/properties',
     categories: '/admin/property-categories',
     locations: '/admin/locations',
+    places: '/admin/places',
     reports: '/admin/property-reports',
     visits: '/admin/visit-requests',
     support: '/admin/support-tickets',

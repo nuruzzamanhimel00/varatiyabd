@@ -9,6 +9,7 @@ use App\Notifications\AccountVerifiedNotification;
 use App\Notifications\BaseAppNotification;
 use App\Notifications\ContactMessageReceived;
 use App\Notifications\InquiryReceived;
+use App\Notifications\PlaceSuggested;
 use App\Notifications\PropertyApprovedNotification;
 use App\Notifications\PropertyChangesRequestedNotification;
 use App\Notifications\PropertyExpiredNotification;
@@ -79,6 +80,7 @@ final class EmailTemplateCatalog
             'support.ticket_resolved' => fn (string $l) => new SupportTicketStatusChanged(1, 'TKT-2026-00001', self::subject($l), 'resolved'),
             'support.ticket_closed' => fn (string $l) => new SupportTicketStatusChanged(1, 'TKT-2026-00001', self::subject($l), 'closed'),
             'support.contact_received' => fn (string $l) => new ContactMessageReceived(1, self::subject($l)),
+            'place.suggested' => fn (string $l) => new PlaceSuggested(1, self::landmark($l)),
             'report.resolved' => fn (string $l) => new ReportResolved(self::property($l)),
             'report.dismissed' => fn (string $l) => new ReportDismissed(self::property($l)),
             'review.received' => fn (string $l) => new ReviewNotification('received', self::person($l), null, '/my-reviews'),
@@ -166,6 +168,11 @@ final class EmailTemplateCatalog
     private static function property(string $locale): string
     {
         return $locale === 'bn' ? 'ধানমন্ডিতে ২ বেডরুমের ফ্ল্যাট' : '2-bedroom flat in Dhanmondi';
+    }
+
+    private static function landmark(string $locale): string
+    {
+        return $locale === 'bn' ? 'ঢাকা মেডিকেল কলেজ' : 'Dhaka Medical College';
     }
 
     private static function person(string $locale): string

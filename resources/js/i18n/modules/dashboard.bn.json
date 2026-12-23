@@ -171,5 +171,16 @@
     "activity.review.restored": "একটি লুকানো রিভিউ ফিরিয়ে এনেছেন",
     "activity.review_report.dismissed": "একটি রিভিউ রিপোর্ট খারিজ করেছেন",
     "activity.review_report.hidden": "রিপোর্ট হওয়া রিভিউ লুকিয়েছেন",
-    "activity.review_report.warned": "রিপোর্টের পর রিভিউদাতাকে সতর্ক করেছেন"
+    "activity.review_report.warned": "রিপোর্টের পর রিভিউদাতাকে সতর্ক করেছেন",
+    "activity.place.created": "একটি স্থান যোগ করেছেন",
+    "activity.place.updated": "একটি স্থান সম্পাদনা করেছেন",
+    "activity.place.verified": "একটি স্থান যাচাই করেছেন",
+    "activity.place.rejected": "একটি স্থান বাতিল করেছেন",
+    "activity.place.archived": "একটি স্থান আর্কাইভ করেছেন",
+    "activity.place.restored": "আর্কাইভ করা একটি স্থান ফিরিয়ে এনেছেন",
+    "activity.place.visibility_changed": "একটি স্থান প্রকাশ্য কি না, তা বদলেছেন",
+    "activity.place.import_previewed": "স্থান ইমপোর্টের ফাইলের প্রিভিউ দেখেছেন",
+    "activity.place.imported": "ফাইল থেকে স্থান ইমপোর্ট করেছেন",
+    "activity.place.suggested": "একটি অনুপস্থিত স্থানের পরামর্শ দিয়েছেন",
+    "activity.place.withdrawn": "একটি স্থানের পরামর্শ প্রত্যাহার করেছেন"
 }

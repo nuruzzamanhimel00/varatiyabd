@@ -6,6 +6,7 @@ use App\Models\ActivityLog;
 use App\Models\CmsPage;
 use App\Models\ContactMessage;
 use App\Models\Inquiry;
+use App\Models\Place;
 use App\Models\Property;
 use App\Models\PropertyReport;
 use App\Models\Review;
@@ -71,6 +72,7 @@ class AppServiceProvider extends ServiceProvider
             'cms_page' => CmsPage::class,
             'review' => Review::class,
             'review_report' => ReviewReport::class,
+            'place' => Place::class,
         ]);
     }
 

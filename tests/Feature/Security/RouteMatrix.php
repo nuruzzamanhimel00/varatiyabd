@@ -40,7 +40,7 @@ function matrixPublicAllowList(): array
         'pages.about', 'pages.contact', 'pages.faq', 'pages.help', 'pages.how-it-works',
         'pages.privacy', 'pages.safety', 'pages.terms', 'pages.custom.show',
         'reference.divisions', 'reference.districts', 'reference.cities', 'reference.upazilas',
-        'reference.areas', 'reference.categories',
+        'reference.areas', 'reference.categories', 'places.autocomplete',
         'seo.robots', 'seo.ads-txt', 'seo.sitemap', 'seo.sitemap.part',
     ];
 }

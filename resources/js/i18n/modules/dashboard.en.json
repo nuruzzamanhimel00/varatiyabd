@@ -171,5 +171,16 @@
     "activity.review.restored": "restored a hidden review",
     "activity.review_report.dismissed": "dismissed a review report",
     "activity.review_report.hidden": "hid a reported review",
-    "activity.review_report.warned": "warned a reviewer after a report"
+    "activity.review_report.warned": "warned a reviewer after a report",
+    "activity.place.created": "added a place",
+    "activity.place.updated": "edited a place",
+    "activity.place.verified": "verified a place",
+    "activity.place.rejected": "rejected a place",
+    "activity.place.archived": "archived a place",
+    "activity.place.restored": "restored an archived place",
+    "activity.place.visibility_changed": "changed whether a place is public",
+    "activity.place.import_previewed": "previewed a place import file",
+    "activity.place.imported": "imported places from a file",
+    "activity.place.suggested": "suggested a missing place",
+    "activity.place.withdrawn": "withdrew a place suggestion"
 }

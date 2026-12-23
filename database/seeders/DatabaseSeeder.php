@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             LocationSeeder::class,
             CategorySeeder::class,
             AttributeSeeder::class,
+            PlaceSeeder::class,
         ]);
     }
 }
