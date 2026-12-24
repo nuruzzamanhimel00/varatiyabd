@@ -9,10 +9,24 @@ export type GeolocationStatus =
     | 'timeout'
     | 'unsupported';
 
+const FAILURES: readonly GeolocationStatus[] = [
+    'denied',
+    'unavailable',
+    'timeout',
+    'unsupported',
+];
+
+export function isGeolocationFailure(status: GeolocationStatus): boolean {
+    return FAILURES.includes(status);
+}
+
+/** A GPS position with its error margin in metres. */
+export type LocatedPosition = LatLng & { accuracy: number };
+
 export type UseGeolocation = {
     status: GeolocationStatus;
     /** Ask the browser for the position; resolves to null on any failure. */
-    locate: () => Promise<LatLng | null>;
+    locate: () => Promise<LocatedPosition | null>;
     reset: () => void;
 };
 
@@ -24,7 +38,7 @@ export type UseGeolocation = {
 export function useGeolocation(): UseGeolocation {
     const [status, setStatus] = useState<GeolocationStatus>('idle');
 
-    const locate = useCallback((): Promise<LatLng | null> => {
+    const locate = useCallback((): Promise<LocatedPosition | null> => {
         if (typeof navigator === 'undefined' || !navigator.geolocation) {
             setStatus('unsupported');
 
@@ -40,6 +54,7 @@ export function useGeolocation(): UseGeolocation {
                     resolve({
                         lat: position.coords.latitude,
                         lng: position.coords.longitude,
+                        accuracy: position.coords.accuracy,
                     });
                 },
                 (error) => {

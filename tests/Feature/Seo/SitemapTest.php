@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\PropertyWorkflow;
 use App\Services\Seo\Sitemap;
 use App\Services\Seo\StaticPages;
+use App\Services\Settings;
 use Illuminate\Support\Facades\Cache;
 
 require_once __DIR__.'/../Discovery/helpers.php';
@@ -306,6 +307,7 @@ it('refreshes through the workflow approval path', function () {
 it('uses a constant number of queries per sitemap regardless of listing count', function () {
     publicListing();
     Cache::flush();
+    app(Settings::class)->forget();
 
     DB::enableQueryLog();
     $this->get('/sitemap.xml')->assertOk();
@@ -317,6 +319,7 @@ it('uses a constant number of queries per sitemap regardless of listing count', 
     }
 
     Cache::flush();
+    app(Settings::class)->forget();
     DB::flushQueryLog();
     $this->get('/sitemap.xml')->assertOk();
 

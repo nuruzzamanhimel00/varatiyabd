@@ -56,7 +56,7 @@ export function FilterPanel({
 }: FilterPanelProps) {
     const t = useT();
     const { locale } = useLocale();
-    const { config } = usePage<SharedProps>().props;
+    const { config, settings } = usePage<SharedProps>().props;
     const geolocation = useGeolocation();
     const set = <K extends keyof FilterDraft>(key: K, value: FilterDraft[K]) =>
         onDraftChange({ ...draft, [key]: value });
@@ -356,7 +356,10 @@ export function FilterPanel({
                 />
             </FieldGroup>
 
-            <div className="space-y-3">
+            <div
+                className="space-y-3"
+                hidden={!hasCenter && !settings.map.gps_enabled}
+            >
                 <p className="text-sm font-medium text-ink">
                     {t('discovery.filters.nearMe')}
                 </p>

@@ -36,7 +36,7 @@ function matrixPublicAllowList(): array
 {
     return [
         'home', 'categories.show', 'locations.show', 'properties.index', 'properties.show', 'sellers.show',
-        'map-search', 'map-search.data',
+        'map-search', 'map-search.data', 'map-search.markers', 'map-search.card', 'map.search', 'map.places', 'map.route',
         'pages.about', 'pages.contact', 'pages.faq', 'pages.help', 'pages.how-it-works',
         'pages.privacy', 'pages.safety', 'pages.terms', 'pages.custom.show',
         'reference.divisions', 'reference.districts', 'reference.cities', 'reference.upazilas',

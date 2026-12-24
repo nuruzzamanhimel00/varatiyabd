@@ -200,7 +200,7 @@ it('shows the edit form with the duplicates of the place', function (): void {
         ->where('place.id', $place->id)
         ->has('duplicates', 1)
         ->where('duplicates.0.id', $twin->id)
-        ->has('categories', 16)
+        ->has('categories', 26)
         ->where('bounds.lat', [20.5, 26.7]));
 });
 

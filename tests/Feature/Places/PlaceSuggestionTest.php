@@ -198,5 +198,5 @@ it('serves the pages in English too', function (): void {
     $this->actingAs($this->user)->get('/en/my-places')->assertOk();
     $this->actingAs($this->user)->get('/en/my-places/create')->assertInertia(fn (AssertableInertia $page) => $page
         ->component('dashboard/places/create')
-        ->has('categories', 16));
+        ->has('categories', 26));
 });

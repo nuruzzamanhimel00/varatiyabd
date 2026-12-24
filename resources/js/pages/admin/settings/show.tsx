@@ -30,6 +30,8 @@ type SettingField = {
     value: string | number | boolean | null;
     default: string | number | boolean | null;
     sensitive: boolean;
+    /** Fixed choices: rendered as a select. */
+    options: string[];
     has_value: boolean;
 };
 
@@ -383,7 +385,9 @@ function SettingControl({
           ? t(field.default ? 'settings.on' : 'settings.off')
           : field.default === null || field.default === ''
             ? t('settings.defaultEmpty')
-            : String(field.default);
+            : field.options.length > 0
+              ? t(`settings.${group}.${field.key}.option.${field.default}`)
+              : String(field.default);
 
     const footer = (
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
@@ -444,7 +448,9 @@ function SettingControl({
         value: typeof value === 'string' ? value : '',
         disabled,
         onChange: (
-            event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+            event: ChangeEvent<
+                HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+            >,
         ) => onChange(event.target.value),
     };
 
@@ -456,7 +462,17 @@ function SettingControl({
                 helper={hasHint ? hint : undefined}
                 error={error}
             >
-                {field.type === 'text' ? (
+                {field.options.length > 0 ? (
+                    <Select {...control}>
+                        {field.options.map((option) => (
+                            <option key={option} value={option}>
+                                {t(
+                                    `settings.${group}.${field.key}.option.${option}`,
+                                )}
+                            </option>
+                        ))}
+                    </Select>
+                ) : field.type === 'text' ? (
                     <Textarea
                         {...control}
                         rows={4}

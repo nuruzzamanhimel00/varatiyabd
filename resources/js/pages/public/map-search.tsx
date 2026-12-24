@@ -19,10 +19,19 @@ import {
 } from '@/components/discovery/filterParams';
 import type { FilterDraft } from '@/components/discovery/filterParams';
 import { Seo } from '@/components/discovery/Seo';
+import {
+    isGeolocationFailure,
+    useGeolocation,
+} from '@/components/discovery/useGeolocation';
+import type { LocatedPosition } from '@/components/discovery/useGeolocation';
 import { useIsClient } from '@/components/discovery/useIsClient';
 import { PlaceAutocomplete } from '@/components/places/PlaceAutocomplete';
 import { placeName } from '@/components/places/placeName';
-import { useMapResults } from '@/components/discovery/useMapResults';
+import { useMapFetch } from '@/components/discovery/useMapFetch';
+import { useMapList } from '@/components/discovery/useMapList';
+import { usePropertyCard } from '@/components/discovery/usePropertyCard';
+import { DirectionsPanel } from '@/components/map/directions/DirectionsPanel';
+import { useDirections } from '@/components/map/directions/useDirections';
 import type { MapBounds } from '@/components/map/PropertiesMap';
 import { UserLocationControl } from '@/components/map/UserLocationControl';
 import { FavouriteSyncProvider } from '@/components/engagement/favouriteSync';
@@ -30,40 +39,70 @@ import { PropertyCardFavourite } from '@/components/engagement/PropertyCardFavou
 import { SaveSearchButton } from '@/components/saved-searches/SaveSearchButton';
 import { PropertyCard } from '@/components/property/PropertyCard';
 import { PropertyCardSkeletonGrid } from '@/components/property/PropertyCardSkeleton';
-import { Alert, Button, Dialog, EmptyState, Skeleton } from '@/components/ui';
+import {
+    Alert,
+    Button,
+    Checkbox,
+    Dialog,
+    EmptyState,
+    Skeleton,
+} from '@/components/ui';
 import { useLocale } from '@/hooks/useLocale';
 import { useT } from '@/hooks/useT';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { formatDecimal, formatNumber } from '@/lib/format';
 import { localizedHref } from '@/lib/locale';
 import { cn } from '@/lib/utils';
-import { data as mapData } from '@/routes/map-search';
+import { data as mapData, markers as mapMarkers } from '@/routes/map-search';
 import type {
     FilterLists,
     LatLng,
-    MapProperty,
     SearchFilters,
     SelectedFilters,
     SeoData,
 } from '@/types/discovery';
+import type {
+    DirectionsTarget,
+    MapMarkersResponse,
+    MapPageConfig,
+    MapPoint,
+    MapRoute,
+    MapSearchHit,
+    RoutePoint,
+    TravelMode,
+} from '@/types/map';
 import type { PlaceSuggestion } from '@/types/places';
 import type { SharedProps } from '@/types/shared';
 
-const PropertiesMap = lazy(() => import('@/components/map/PropertiesMap'));
+const PropertiesGlMap = lazy(
+    () => import('@/components/map/gl/PropertiesGlMap'),
+);
 
 type Props = {
     filters: SearchFilters;
     selected: SelectedFilters;
     options: FilterLists;
-    markerLimit: number;
+    map: MapPageConfig;
     /** The landmark named by `?place=` (verified, public), if any. */
     place: PlaceSuggestion | null;
+    /** Where a directions link (`?to=`) leads, if this is one. */
+    directions: DirectionsTarget | null;
     seo: SeoData;
 };
 
 type Tab = 'list' | 'map';
 
-const PAGE_SIZE = 30;
+/** A chosen point to search around: a landmark (with its id), a road or an address. */
+type Spot = LatLng & { id: number | null; name: string };
+
+type Region = Extract<MapSearchHit, { kind: 'region' }>;
+
+/** Following every pan needs a calmer pace than a single click does. */
+const FOLLOW_DELAY_MS = 600;
+
+const NO_POINTS: MapPoint[] = [];
+
+function ignoreMove(): void {}
 
 const EMPTY_LOCATION = {
     division: null,
@@ -80,13 +119,15 @@ export default function MapSearch({
     filters,
     selected,
     options,
-    markerLimit,
+    map,
     place: initialPlace,
+    directions: initialDirections,
     seo,
 }: Props) {
     const t = useT();
     const { locale } = useLocale();
-    const { config } = usePage<SharedProps>().props;
+    const { config, settings } = usePage<SharedProps>().props;
+    const geolocation = useGeolocation();
     const isClient = useIsClient();
 
     const [applied, setApplied] = useState<FilterDraft>(() =>
@@ -99,11 +140,67 @@ export default function MapSearch({
     const [highlightedId, setHighlightedId] = useState<number | null>(null);
     const [selectedId, setSelectedId] = useState<number | null>(null);
     const [tab, setTab] = useState<Tab>('list');
-    const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
     const [attempt, setAttempt] = useState(0);
-    const [landmark, setLandmark] = useState<PlaceSuggestion | null>(
-        initialPlace,
+    const [userPosition, setUserPosition] = useState<LocatedPosition | null>(
+        null,
     );
+    const [landmark, setLandmark] = useState<Spot | null>(() =>
+        initialPlace
+            ? {
+                  id: initialPlace.id,
+                  name: placeName(initialPlace, locale),
+                  lat: initialPlace.latitude,
+                  lng: initialPlace.longitude,
+              }
+            : null,
+    );
+    const [region, setRegion] = useState<Region | null>(null);
+    const [followMoves, setFollowMoves] = useState(false);
+    const [stepSpot, setStepSpot] = useState<LatLng | null>(null);
+    const [noGuidance, setNoGuidance] = useState(false);
+    const [trip, setTrip] = useState<{
+        route: MapRoute;
+        mode: TravelMode;
+        points: RoutePoint[];
+    } | null>(null);
+
+    const locate = async (): Promise<LocatedPosition | null> => {
+        const position = settings.map.gps_enabled
+            ? await geolocation.locate()
+            : null;
+
+        if (position) {
+            setUserPosition(position);
+        }
+
+        return position;
+    };
+
+    const directions = useDirections({
+        initial: initialDirections,
+        position: userPosition,
+        locate,
+    });
+    const destination = directions.open
+        ? directions.points[directions.points.length - 1]
+        : null;
+    // The link says where to and how, never where from: that may be the visitor's own position.
+    const linkQuery: Record<string, string> = destination
+        ? {
+              to: destination.propertyId
+                  ? String(destination.propertyId)
+                  : `${toFixed(destination.lat)},${toFixed(destination.lng)}`,
+              ...(destination.propertyId || !destination.name
+                  ? {}
+                  : { to_name: destination.name.slice(0, 80) }),
+              ...(directions.choice === 'best'
+                  ? {}
+                  : { mode: directions.choice }),
+          }
+        : {};
+    const linkParams = new URLSearchParams(
+        destination?.kind === 'gps' ? {} : linkQuery,
+    ).toString();
 
     const defaultCenter: LatLng = {
         lat: config.map.center[0],
@@ -115,10 +212,21 @@ export default function MapSearch({
             : null;
     // The landmark only counts while the centre is still on it.
     const activeLandmark =
-        landmark &&
-        applied.lat === landmark.latitude &&
-        applied.lng === landmark.longitude
+        landmark && applied.lat === landmark.lat && applied.lng === landmark.lng
             ? landmark
+            : null;
+    // Likewise the searched-for area, while the filters still name it.
+    const activeRegion =
+        region &&
+        applied.lat === null &&
+        (['division', 'district', 'upazila', 'area'] as const).every(
+            (level) => applied[level] === region[level],
+        )
+            ? region
+            : null;
+    const regionCenter: LatLng | null =
+        activeRegion?.latitude != null && activeRegion.longitude != null
+            ? { lat: activeRegion.latitude, lng: activeRegion.longitude }
             : null;
     const hasLocation = [
         applied.division,
@@ -161,12 +269,32 @@ export default function MapSearch({
     const query = new URLSearchParams(
         Object.entries(params).map(([key, value]) => [key, String(value)]),
     ).toString();
-    const results = useMapResults(
+    const delay = followMoves && viewport ? FOLLOW_DELAY_MS : undefined;
+    const list = useMapList(
         `${localizedHref(mapData.url(), locale)}?${query}`,
         attempt,
+        delay,
     );
-    const properties: MapProperty[] = results.data?.data ?? [];
-    const loading = results.status === 'loading';
+    const markers = useMapFetch<MapMarkersResponse>(
+        `${localizedHref(mapMarkers.url(), locale)}?${query}`,
+        attempt,
+        delay,
+    );
+    const properties = list.items ?? [];
+    const points = markers.data?.data ?? [];
+    const loading = list.status === 'loading' || markers.status === 'loading';
+    // Nothing to keep on screen while loading: show placeholders, not "0 properties".
+    const waiting = list.status === 'loading' && properties.length === 0;
+    const errorKind = list.errorKind ?? markers.errorKind;
+
+    // A marker can be chosen before the list has reached its card: show that card on top.
+    const chosen = usePropertyCard(selectedId, properties);
+    const pinned =
+        chosen.card &&
+        !properties.some((property) => property.id === chosen.card.id)
+            ? chosen.card
+            : null;
+    const pinnedId = pinned?.id ?? null;
 
     // Keep the address bar shareable without reloading the page.
     useEffect(() => {
@@ -183,8 +311,12 @@ export default function MapSearch({
 
         const shareableSearch = new URLSearchParams(search);
 
-        if (activeLandmark) {
+        if (activeLandmark?.id) {
             shareableSearch.set('place', String(activeLandmark.id));
+        }
+
+        for (const [key, value] of new URLSearchParams(linkParams)) {
+            shareableSearch.set(key, value);
         }
 
         const nextSearch = shareableSearch.toString();
@@ -194,13 +326,12 @@ export default function MapSearch({
             '',
             `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}`,
         );
-    }, [applied, activeLandmark?.id]);
+    }, [applied, activeLandmark?.id, linkParams]);
 
     const resetView = () => {
         setViewport(null);
         setPendingBounds(null);
         setSelectedId(null);
-        setVisibleCount(PAGE_SIZE);
     };
 
     const pickCenter = (position: LatLng) => {
@@ -215,16 +346,45 @@ export default function MapSearch({
     };
 
     // Choosing a landmark centres the radius search on it ("near X, 3 km").
-    const pickLandmark = (picked: PlaceSuggestion) => {
+    const pickHit = (hit: MapSearchHit) => {
+        // An area is a filter: everything in it, whatever its shape.
+        if (hit.kind === 'region') {
+            resetView();
+            setLandmark(null);
+            setRegion(hit);
+            setApplied((previous) => ({
+                ...previous,
+                division: hit.division,
+                district: hit.district,
+                upazila: hit.upazila,
+                area: hit.area,
+                lat: null,
+                lng: null,
+                radius: null,
+            }));
+
+            return;
+        }
+
+        const point = { lat: hit.latitude, lng: hit.longitude };
+
+        setLandmark({
+            ...point,
+            id: hit.kind === 'place' ? hit.id : null,
+            name: hit.name,
+        });
+        pickCenter(point);
+    };
+
+    const clearRegion = () => {
         resetView();
-        setLandmark(picked);
-        setApplied((previous) => ({
-            ...previous,
-            ...EMPTY_LOCATION,
-            lat: picked.latitude,
-            lng: picked.longitude,
-            radius: previous.radius ?? config.defaultRadius,
-        }));
+        setRegion(null);
+        setApplied((previous) => ({ ...previous, ...EMPTY_LOCATION }));
+    };
+
+    const searchBounds = (bounds: MapBounds) => {
+        setViewport(bounds);
+        setPendingBounds(null);
     };
 
     const clearLandmark = () => {
@@ -260,12 +420,12 @@ export default function MapSearch({
             return defaultCenter;
         }
 
-        if (properties.length === 0) {
-            return null;
+        if (points.length === 0) {
+            return regionCenter;
         }
 
-        const latitudes = properties.map((property) => property.latitude);
-        const longitudes = properties.map((property) => property.longitude);
+        const latitudes = points.map((point) => point.lat);
+        const longitudes = points.map((point) => point.lng);
 
         return {
             lat: (Math.min(...latitudes) + Math.max(...latitudes)) / 2,
@@ -349,7 +509,40 @@ export default function MapSearch({
         setSheetOpen(false);
     };
 
-    const select = (id: number, showMap = false) => {
+    const locateMe = async () => {
+        const position = await locate();
+
+        if (position) {
+            pickCenter(position);
+        } else if (document.fullscreenElement === null) {
+            // GPS is not usable: open the manual way to choose a place.
+            setDraft(applied);
+            setSheetOpen(true);
+        }
+    };
+
+    const showDirections = (target: RoutePoint) => {
+        setTab('map');
+        setStepSpot(null);
+        directions.openTo(target);
+    };
+
+    const searchNear = (spot: Spot) => {
+        directions.close();
+        setLandmark(spot);
+        pickCenter(spot);
+    };
+
+    const start = () => {
+        const route = directions.routes.at(directions.chosen);
+        const points = directions.points.filter((point) => point !== null);
+
+        if (route && directions.mode) {
+            setTrip({ route, mode: directions.mode, points });
+        }
+    };
+
+    const select = (id: number | null, showMap = false) => {
         setSelectedId(id);
         setHighlightedId(id);
 
@@ -358,18 +551,10 @@ export default function MapSearch({
         }
     };
 
-    // A marker click scrolls the list to its card (and reveals it if paged out).
+    // A marker click scrolls the list to its card.
     useEffect(() => {
         if (selectedId === null) {
             return;
-        }
-
-        const index = properties.findIndex(
-            (property) => property.id === selectedId,
-        );
-
-        if (index >= visibleCount) {
-            setVisibleCount(index + 1);
         }
 
         window.requestAnimationFrame(() => {
@@ -381,11 +566,11 @@ export default function MapSearch({
                     : 'smooth',
             });
         });
-    }, [selectedId]);
+    }, [selectedId, pinnedId]);
 
     const next = config.radiusOptions.find((km) => km > (radius ?? 0));
-    const total = results.data?.meta.total ?? 0;
-    const truncated = results.data?.meta.truncated ?? false;
+    const total = list.total;
+    const truncated = markers.data?.meta.truncated ?? false;
 
     const onTabKeyDown = (event: KeyboardEvent) => {
         const tabs: Tab[] = ['list', 'map'];
@@ -436,13 +621,18 @@ export default function MapSearch({
         </button>
     );
 
-    const mapFit = viewport ? 'none' : center && radius ? 'circle' : 'markers';
+    const mapFit =
+        directions.open || viewport
+            ? 'none'
+            : center && radius
+              ? 'circle'
+              : 'markers';
     const fitKey =
         mapFit === 'circle'
             ? `${center?.lat}:${center?.lng}:${radius}`
-            : results.version;
+            : markers.version;
 
-    const list = (
+    const listPanel = (
         <div aria-busy={loading} className="space-y-4">
             <h2 className="sr-only">{t('a11y.results')}</h2>
             <div className="space-y-1">
@@ -451,7 +641,7 @@ export default function MapSearch({
                     aria-live="polite"
                     className="text-base font-semibold text-ink"
                 >
-                    {loading && results.data === null
+                    {waiting
                         ? t('common.loading')
                         : t('discovery.map.count', {
                               plural: total,
@@ -466,7 +656,7 @@ export default function MapSearch({
                 {truncated ? (
                     <p className="text-sm text-warning-fg">
                         {t('discovery.map.truncated', {
-                            shown: formatNumber(markerLimit, locale),
+                            shown: formatNumber(points.length, locale),
                         })}
                     </p>
                 ) : null}
@@ -487,13 +677,9 @@ export default function MapSearch({
                 ) : null}
             </div>
 
-            {results.status === 'error' ? (
+            {errorKind ? (
                 <Alert tone="danger" title={t('discovery.error.title')}>
-                    <p>
-                        {t(
-                            `discovery.map.error.${results.errorKind ?? 'network'}`,
-                        )}
-                    </p>
+                    <p>{t(`discovery.map.error.${errorKind}`)}</p>
                     <Button
                         className="mt-2"
                         size="sm"
@@ -505,9 +691,9 @@ export default function MapSearch({
                 </Alert>
             ) : null}
 
-            {results.data === null && results.status !== 'error' ? (
+            {waiting ? (
                 <PropertyCardSkeletonGrid count={3} className="space-y-4" />
-            ) : properties.length === 0 && results.status === 'ready' ? (
+            ) : properties.length === 0 && list.status === 'ready' ? (
                 <EmptyState
                     icon={<SearchX />}
                     headingAs="h2"
@@ -534,16 +720,21 @@ export default function MapSearch({
             ) : (
                 <>
                     <ul className={cn('space-y-4', loading && 'opacity-60')}>
-                        {properties
-                            .slice(0, visibleCount)
-                            .map((property, index, shown) => (
+                        {(pinned ? [pinned, ...properties] : properties).map(
+                            (property, index, shown) => (
                                 <Fragment key={property.id}>
                                     <li>
+                                        {property.id === pinnedId ? (
+                                            <p className="mb-1.5 text-sm font-medium text-ink-muted">
+                                                {t('map.selectedListing')}
+                                            </p>
+                                        ) : null}
                                         <PropertyCard
                                             id={`map-card-${property.id}`}
                                             property={property}
                                             highlighted={
-                                                property.id === highlightedId
+                                                property.id === highlightedId ||
+                                                property.id === selectedId
                                             }
                                             onMouseEnter={() =>
                                                 setHighlightedId(property.id)
@@ -591,15 +782,20 @@ export default function MapSearch({
                                         <AdSlotListItem placement="listing_in_results" />
                                     ) : null}
                                 </Fragment>
-                            ))}
+                            ),
+                        )}
                     </ul>
-                    {properties.length > visibleCount ? (
+                    {list.moreStatus === 'error' ? (
+                        <p role="alert" className="text-base text-danger-fg">
+                            {t('discovery.map.error.network')}
+                        </p>
+                    ) : null}
+                    {list.hasMore ? (
                         <Button
                             variant="outline"
                             fullWidth
-                            onClick={() =>
-                                setVisibleCount((count) => count + PAGE_SIZE)
-                            }
+                            loading={list.moreStatus === 'loading'}
+                            onClick={list.loadMore}
                         >
                             {t('discovery.map.showMore')}
                         </Button>
@@ -609,24 +805,68 @@ export default function MapSearch({
         </div>
     );
 
+    const overlay = (
+        <>
+            <div className="flex flex-wrap items-center gap-2">
+                <Checkbox
+                    wrapperClassName="pointer-events-auto items-center gap-2 rounded-pill bg-surface py-0 ps-2.5 pe-4 shadow-card"
+                    className="mt-0"
+                    label={t('map.followMoves')}
+                    checked={followMoves}
+                    onChange={(event) => {
+                        setFollowMoves(event.target.checked);
+
+                        if (event.target.checked && pendingBounds) {
+                            searchBounds(pendingBounds);
+                        }
+                    }}
+                />
+                {pendingBounds && !followMoves ? (
+                    <Button
+                        leadingIcon={
+                            <Search aria-hidden="true" className="size-5" />
+                        }
+                        className="pointer-events-auto shadow-raised"
+                        onClick={() => {
+                            searchBounds(pendingBounds);
+                            setSelectedId(null);
+                        }}
+                    >
+                        {t('discovery.map.searchThisArea')}
+                    </Button>
+                ) : null}
+                {loading ? (
+                    <p className="rounded-pill bg-surface px-3 py-1 text-sm font-medium text-ink shadow-card">
+                        {t('common.loading')}
+                    </p>
+                ) : null}
+            </div>
+        </>
+    );
+
     return (
         <FavouriteSyncProvider>
             <Seo seo={seo} />
 
             <div className="flex flex-col lg:h-[calc(100dvh-4rem)]">
-                <div className="border-b border-line bg-surface px-4 py-3 sm:px-6 lg:px-8">
+                <div
+                    className={cn(
+                        'border-b border-line bg-surface px-4 py-3 sm:px-6 lg:px-8',
+                        directions.open && 'hidden',
+                    )}
+                >
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
                         <h1 className="text-xl leading-snug font-bold text-ink">
                             {t('discovery.map.title')}
                         </h1>
 
-                        <UserLocationControl
-                            onLocated={pickCenter}
-                            onFailed={() => {
-                                setDraft(applied);
-                                setSheetOpen(true);
-                            }}
-                        />
+                        {settings.map.gps_enabled ? (
+                            <UserLocationControl
+                                status={geolocation.status}
+                                onLocate={() => void locateMe()}
+                                onDismiss={geolocation.reset}
+                            />
+                        ) : null}
 
                         <Button
                             variant="outline"
@@ -682,7 +922,7 @@ export default function MapSearch({
 
                     <div className="mt-3 flex flex-wrap items-center gap-3">
                         <PlaceAutocomplete
-                            onSelect={pickLandmark}
+                            onSelect={pickHit}
                             className="w-full sm:max-w-sm"
                         />
                         {activeLandmark ? (
@@ -692,7 +932,7 @@ export default function MapSearch({
                             >
                                 <span className="min-w-0 break-words">
                                     {t('places.near', {
-                                        name: placeName(activeLandmark, locale),
+                                        name: activeLandmark.name,
                                         km: formatDecimal(
                                             radius ?? config.defaultRadius,
                                             locale,
@@ -710,13 +950,34 @@ export default function MapSearch({
                                 </button>
                             </p>
                         ) : null}
+                        {activeRegion ? (
+                            <p
+                                role="status"
+                                className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-pill bg-brand-100 py-1 ps-4 pe-1 text-base font-medium text-brand-800"
+                            >
+                                <span className="min-w-0 break-words">
+                                    {activeRegion.name}
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={clearRegion}
+                                    aria-label={t('map.search.regionClear')}
+                                    className="inline-flex size-9 shrink-0 items-center justify-center rounded-full hover:bg-brand-200"
+                                >
+                                    <X aria-hidden="true" className="size-4" />
+                                </button>
+                            </p>
+                        ) : null}
                     </div>
                 </div>
 
                 <div
                     role="tablist"
                     aria-label={t('discovery.map.viewSwitch')}
-                    className="flex gap-2 border-b border-line bg-surface px-4 py-2 lg:hidden"
+                    className={cn(
+                        'flex gap-2 border-b border-line bg-surface px-4 py-2 lg:hidden',
+                        directions.open && 'hidden',
+                    )}
                 >
                     {tabButton(
                         'list',
@@ -730,7 +991,30 @@ export default function MapSearch({
                     )}
                 </div>
 
-                <div className="grid min-h-0 flex-1 lg:grid-cols-[26rem_minmax(0,1fr)]">
+                <div className="relative grid min-h-0 flex-1 lg:grid-cols-[26rem_minmax(0,1fr)]">
+                    {directions.open && !trip ? (
+                        <DirectionsPanel
+                            directions={directions}
+                            gps={settings.map.gps_enabled}
+                            gpsProblem={
+                                isGeolocationFailure(geolocation.status)
+                                    ? t(`discovery.geo.${geolocation.status}`)
+                                    : null
+                            }
+                            onStart={
+                                settings.map.gps_enabled && !noGuidance
+                                    ? start
+                                    : undefined
+                            }
+                            onShowStep={setStepSpot}
+                            shareUrl={
+                                isClient
+                                    ? `${window.location.origin}${window.location.pathname}?${linkParams}`
+                                    : ''
+                            }
+                            className="absolute inset-0 z-20 lg:static lg:z-auto lg:min-h-0"
+                        />
+                    ) : null}
                     <section
                         id="panel-list"
                         role="tabpanel"
@@ -739,10 +1023,10 @@ export default function MapSearch({
                         className={cn(
                             'min-h-0 overflow-y-auto bg-surface-muted p-4',
                             tab === 'list' ? 'block' : 'hidden',
-                            'lg:block',
+                            directions.open ? 'hidden' : 'lg:block',
                         )}
                     >
-                        {list}
+                        {listPanel}
                     </section>
 
                     <section
@@ -751,9 +1035,16 @@ export default function MapSearch({
                         aria-labelledby="tab-map"
                         aria-label={t('discovery.map.mapLabel')}
                         className={cn(
-                            'relative h-[70dvh] lg:h-auto',
-                            tab === 'map' ? 'block' : 'hidden',
+                            tab === 'map' || directions.open
+                                ? 'block'
+                                : 'hidden',
                             'lg:block',
+                            // Guidance takes the whole window, also over the site's header.
+                            trip
+                                ? 'fixed inset-0 z-50'
+                                : directions.open
+                                  ? 'relative h-[calc(100dvh-4rem)] lg:h-auto'
+                                  : 'relative h-[70dvh] lg:h-auto',
                         )}
                     >
                         <div className="absolute inset-0">
@@ -763,65 +1054,93 @@ export default function MapSearch({
                                         <Skeleton className="size-full rounded-none" />
                                     }
                                 >
-                                    <PropertiesMap
+                                    <PropertiesGlMap
+                                        map={map}
+                                        userPosition={userPosition}
+                                        onLocate={
+                                            settings.map.gps_enabled
+                                                ? () => void locateMe()
+                                                : undefined
+                                        }
+                                        geoStatus={geolocation.status}
                                         className="h-full rounded-none"
-                                        properties={properties}
+                                        points={
+                                            directions.open ? NO_POINTS : points
+                                        }
+                                        cards={properties}
+                                        placeCenter={regionCenter}
                                         highlightedId={highlightedId}
                                         selectedId={selectedId}
                                         onHighlight={setHighlightedId}
-                                        onSelect={(id) => select(id)}
-                                        center={center}
+                                        onSelect={select}
+                                        center={directions.open ? null : center}
                                         landmark={
-                                            activeLandmark
-                                                ? {
-                                                      lat: activeLandmark.latitude,
-                                                      lng: activeLandmark.longitude,
-                                                      name: placeName(
-                                                          activeLandmark,
-                                                          locale,
-                                                      ),
-                                                  }
-                                                : null
+                                            directions.open
+                                                ? null
+                                                : activeLandmark
                                         }
                                         radiusKm={radius}
                                         fit={mapFit}
                                         fitKey={fitKey}
-                                        visible={tab === 'map'}
-                                        onPickCenter={pickCenter}
-                                        onMoved={setPendingBounds}
+                                        visible={
+                                            tab === 'map' || directions.open
+                                        }
+                                        onPickCenter={
+                                            directions.open
+                                                ? directions.pick
+                                                : pickCenter
+                                        }
+                                        onMoved={
+                                            directions.open
+                                                ? ignoreMove
+                                                : followMoves
+                                                  ? searchBounds
+                                                  : setPendingBounds
+                                        }
+                                        overlay={
+                                            directions.open ? null : overlay
+                                        }
+                                        picking={
+                                            directions.open &&
+                                            directions.picking !== null
+                                        }
+                                        route={
+                                            directions.open
+                                                ? {
+                                                      points: directions.points,
+                                                      routes: directions.routes,
+                                                      chosen: directions.chosen,
+                                                      mode: directions.mode,
+                                                      onChoose:
+                                                          directions.choose,
+                                                      focus: stepSpot,
+                                                  }
+                                                : null
+                                        }
+                                        navigation={
+                                            trip
+                                                ? {
+                                                      ...trip,
+                                                      onEnd: () =>
+                                                          setTrip(null),
+                                                  }
+                                                : null
+                                        }
+                                        onDirections={
+                                            map.directions
+                                                ? showDirections
+                                                : undefined
+                                        }
+                                        onSearchNear={searchNear}
+                                        onUnsupported={() =>
+                                            setNoGuidance(true)
+                                        }
                                     />
                                 </Suspense>
                             ) : (
                                 <Skeleton className="size-full rounded-none" />
                             )}
                         </div>
-
-                        {pendingBounds ? (
-                            <div className="absolute top-3 left-1/2 z-10 -translate-x-1/2">
-                                <Button
-                                    leadingIcon={
-                                        <Search
-                                            aria-hidden="true"
-                                            className="size-5"
-                                        />
-                                    }
-                                    className="shadow-raised"
-                                    onClick={() => {
-                                        setViewport(pendingBounds);
-                                        setPendingBounds(null);
-                                        setSelectedId(null);
-                                    }}
-                                >
-                                    {t('discovery.map.searchThisArea')}
-                                </Button>
-                            </div>
-                        ) : null}
-
-                        {loading ? (
-                            <p className="absolute right-3 bottom-8 z-10 rounded-pill bg-surface px-3 py-1 text-sm font-medium text-ink shadow-card">
-                                {t('common.loading')}
-                            </p>
-                        ) : null}
                     </section>
                 </div>
             </div>

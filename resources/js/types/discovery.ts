@@ -182,16 +182,4 @@ export type MapProperty = PropertyCardData & {
     longitude: number;
 };
 
-export type MapResponse = {
-    data: MapProperty[];
-    meta: {
-        total: number;
-        shown: number;
-        limit: number;
-        truncated: boolean;
-        center: { lat: number; lng: number } | null;
-        radius_km: number | null;
-    };
-};
-
 export type LatLng = { lat: number; lng: number };

@@ -19,22 +19,15 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | Location search (SRS 7.4)
+    | Search
     |--------------------------------------------------------------------------
+    | Radius options, the default radius and the map centre are admin settings:
+    | see App\Services\Map\MapSettings.
     */
     'search' => [
-        'radius_options' => [1, 3, 5, 10, 15, 20, 30],
-        'default_radius' => 10,
         'per_page' => 12,
     ],
 
-    /*
-    |--------------------------------------------------------------------------
-    | Map
-    |--------------------------------------------------------------------------
-    | The public OpenStreetMap tile server is for development only. Production
-    | needs an OSM-compatible tile provider (SRS 7.9): set MAP_TILE_URL.
-    */
     /*
      | Reverse proxies whose X-Forwarded-* headers are trusted (comma separated IPs/CIDRs, or `*`).
      | Required in production behind nginx/Cloudflare so rate limits and audit logs see client IPs.
@@ -60,11 +53,69 @@ return [
         'max_images_per_listing' => (int) env('DEMO_MAX_IMAGES', 99),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Map tile providers
+    |--------------------------------------------------------------------------
+    | `tile_url` (raster) draws the location pickers, the listing mini map and the "standard" style.
+    | The public OpenStreetMap tile server is for development only: production needs an
+    | OSM-compatible tile provider (SRS 7.9), set MAP_TILE_URL.
+    |
+    | `vector` holds MapLibre style URLs for the map search page (OpenFreeMap: free, no key).
+    |
+    | The satellite style stays hidden until MAP_SATELLITE_KEY is set. Browsers see that key, so
+    | restrict it to this site's domain and to basemaps. `{key}` in the URL is replaced by it.
+    |
+    | `extra_origins`: more hosts for the Content-Security-Policy (comma separated), needed only
+    | when a custom style loads its tiles, fonts or icons from another host than the style itself.
+    */
     'map' => [
         'tile_url' => env('MAP_TILE_URL', 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'),
         'attribution' => env('MAP_ATTRIBUTION', '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'),
-        'center' => [23.8103, 90.4125],
-        'zoom' => 11,
+        'vector' => [
+            'street' => env('MAP_STYLE_STREET_URL', 'https://tiles.openfreemap.org/styles/liberty'),
+            'light' => env('MAP_STYLE_LIGHT_URL', 'https://tiles.openfreemap.org/styles/positron'),
+            'dark' => env('MAP_STYLE_DARK_URL', 'https://tiles.openfreemap.org/styles/dark'),
+        ],
+        'satellite' => [
+            'key' => env('MAP_SATELLITE_KEY'),
+            'url' => env('MAP_SATELLITE_URL', 'https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token={key}'),
+            'attribution' => env('MAP_SATELLITE_ATTRIBUTION', 'Powered by <a href="https://www.esri.com">Esri</a> | Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'),
+        ],
+        // Places (OpenMapTiles schema) for map styles that do not carry them, such as the raster one.
+        'poi_tiles' => env('MAP_POI_TILES_URL', 'https://tiles.openfreemap.org/planet'),
+        'extra_origins' => env('MAP_CSP_ORIGINS', ''),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Address search
+    |--------------------------------------------------------------------------
+    | Photon server (OpenStreetMap data, no key) behind the search box of the map page. The public
+    | one asks for fair use and gives no guarantee: run your own for real traffic. An empty URL
+    | switches road and address results off; own places and areas keep working. `max_per_minute`
+    | limits what this whole site asks of it.
+    */
+    'geocoding' => [
+        'url' => env('GEOCODING_URL', 'https://photon.komoot.io/api/'),
+        'timeout' => 5,
+        'cache_hours' => 24,
+        'max_per_minute' => (int) env('GEOCODING_MAX_PER_MINUTE', 60),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Directions
+    |--------------------------------------------------------------------------
+    | OSRM server (OpenStreetMap data, no key). `{profile}` becomes the profile of the travel mode.
+    | The public one is a community server without any guarantee: run your own for real traffic.
+    | An empty URL switches directions off. `max_per_minute` limits what this whole site asks of it.
+    */
+    'routing' => [
+        'url' => env('ROUTING_URL', 'https://routing.openstreetmap.de/routed-{profile}/route/v1/driving'),
+        'timeout' => 8,
+        'cache_minutes' => 10,
+        'max_per_minute' => (int) env('ROUTING_MAX_PER_MINUTE', 60),
     ],
 
     /*

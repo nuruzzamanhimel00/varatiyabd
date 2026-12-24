@@ -267,6 +267,56 @@ it('prefilters with a bounding box that contains the whole circle', function () 
     }
 });
 
+it('skips the distance check only for points inside the circle', function () {
+    foreach ([[23.8, 90.4, 1], [23.8, 90.4, 30], [20.5, 92.3, 100], [26.6, 88.4, 100]] as [$lat, $lng, $radius]) {
+        $box = GeoDistance::innerBox($lat, $lng, $radius);
+
+        foreach ([$box['south'], $lat, $box['north']] as $pointLat) {
+            foreach ([$box['west'], $lng, $box['east']] as $pointLng) {
+                expect(GeoDistance::between($lat, $lng, $pointLat, $pointLng))->toBeLessThan((float) $radius);
+            }
+        }
+    }
+});
+
+it('finds exactly the listings within the radius, in order, page by page', function () {
+    // A grid that covers the inner box, the ring around it and the corners outside the circle.
+    $category = PropertyCategory::factory()->create();
+    $owner = User::factory()->approved()->seller()->create();
+    $expected = [];
+
+    foreach (range(-4, 4) as $row) {
+        foreach (range(-4, 4) as $column) {
+            $lat = round(23.8 + $row * 0.0121, 7);
+            $lng = round(90.4 + $column * 0.0133, 7);
+            $listing = publicListing(['latitude' => $lat, 'longitude' => $lng, 'category_id' => $category->id, 'user_id' => $owner->id]);
+            $km = GeoDistance::between(23.8, 90.4, $lat, $lng);
+
+            if ($km <= 5) {
+                $expected[$listing->id] = $km;
+            }
+        }
+    }
+
+    $filters = PropertyFilters::fromArray(['lat' => 23.8, 'lng' => 90.4, 'radius' => 5, 'sort' => 'nearest']);
+    $search = app(PropertySearch::class);
+    $first = $search->mapPage($filters, 1);
+    $found = collect(range(1, $first->lastPage()))->flatMap(fn (int $page) => $search->mapPage($filters, $page)->items());
+
+    expect($expected)->not->toBeEmpty()
+        ->and(count($expected))->toBeGreaterThan(PropertySearch::MAP_PAGE_SIZE)->toBeLessThan(81)
+        ->and($first->total())->toBe(count($expected))
+        ->and($found->pluck('id')->sort()->values()->all())->toBe(collect($expected)->keys()->sort()->values()->all())
+        ->and($found->pluck('id')->all())->toBe(array_column($search->markers($filters)['items'], 'id'));
+
+    foreach ($found as $listing) {
+        expect((float) $listing->getAttribute('distance_km'))->toEqualWithDelta($expected[$listing->id], 0.0001);
+    }
+
+    expect($found->map(fn (Property $listing): float => round((float) $listing->getAttribute('distance_km'), 6))->all())
+        ->toBe($found->map(fn (Property $listing): float => round((float) $listing->getAttribute('distance_km'), 6))->sort()->values()->all());
+});
+
 it('puts listings without coordinates last when sorting by nearest without a radius', function () {
     $near = publicListing(['latitude' => 23.78, 'longitude' => 90.41]);
     $far = publicListing(['latitude' => 24.9, 'longitude' => 91.87]);
@@ -278,7 +328,7 @@ it('puts listings without coordinates last when sorting by nearest without a rad
 it('uses the haversine expression MySQL can run', function () {
     expect(GeoDistance::SQL)->toContain('asin(sqrt(pow(sin(', 'radians(properties.latitude)')
         ->and(GeoDistance::SQL)->not->toContain('least(', 'greatest(', 'ST_Distance')
-        ->and(GeoDistance::bindings(23.78, 90.41))->toBe([23.78, 23.78, 90.41]);
+        ->and(GeoDistance::bindings(23.78, 90.41))->toBe([deg2rad(23.78), cos(deg2rad(23.78)), deg2rad(90.41)]);
 
     $raw = app(PropertySearch::class)
         ->query(new PropertyFilters(lat: 23.78, lng: 90.41, radius: 10))

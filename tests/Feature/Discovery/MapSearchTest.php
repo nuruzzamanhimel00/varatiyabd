@@ -131,7 +131,7 @@ it('renders the map search page with the shared contract', function () {
 
     expect($response->inertiaProps('filters.lat'))->toBe(23.78)
         ->and($response->inertiaProps('filters.radius'))->toBe(5)
-        ->and($response->inertiaProps('markerLimit'))->toBe(200)
+        ->and($response->inertiaProps('map.clustering'))->toBeTrue()
         ->and($response->inertiaProps('seo.robots'))->toBe('noindex,follow');
 
     expect($this->get('/map-search')->inertiaProps('seo.robots'))->toBe('index,follow');

@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Services\Ads;
+use App\Services\Map\MapSettings;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -57,15 +58,19 @@ class SecurityHeaders
         $images = ["'self'", 'data:', 'blob:'];
         $connect = ["'self'"];
 
-        if ($tileOrigin = $this->tileOrigin()) {
-            $images[] = $tileOrigin;
-        }
+        $workers = ["'self'", 'blob:'];
+
+        // Leaflet loads tiles as images; MapLibre fetches tiles, styles, fonts and icons, and decodes them in a worker.
+        $tileProviders = MapSettings::providerOrigins();
+        $images = [...$images, ...$tileProviders];
+        $connect = [...$connect, ...$tileProviders];
 
         if (app()->isLocal()) {
             // Vite dev server (HMR over http and websocket) and the React Refresh inline preamble.
             $dev = ['http://localhost:*', 'http://127.0.0.1:*'];
             $scripts = [...$scripts, "'unsafe-inline'", ...$dev];
             $styles = [...$styles, ...$dev];
+            $workers = [...$workers, ...$dev];
             $connect = [...$connect, ...$dev, 'ws://localhost:*', 'ws://127.0.0.1:*'];
         }
 
@@ -88,6 +93,7 @@ class SecurityHeaders
             "font-src 'self' data: https://fonts.bunny.net",
             'img-src '.implode(' ', $images),
             'connect-src '.implode(' ', $connect),
+            'worker-src '.implode(' ', $workers),
             $frames === null ? null : 'frame-src '.implode(' ', $frames),
             "frame-ancestors 'self'",
             "form-action 'self'",
@@ -103,19 +109,5 @@ class SecurityHeaders
     private function isHtml(Response $response): bool
     {
         return str_contains((string) $response->headers->get('Content-Type'), 'text/html');
-    }
-
-    /**
-     * Scheme and host of the configured map tile server, with the `{s}` subdomain placeholder widened.
-     */
-    private function tileOrigin(): ?string
-    {
-        $url = (string) config('varatiya.map.tile_url');
-
-        if (preg_match('#^(https?://[^/]+)#i', $url, $matches) !== 1) {
-            return null;
-        }
-
-        return str_replace('{s}', '*', $matches[1]);
     }
 }

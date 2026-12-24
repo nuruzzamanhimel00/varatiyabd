@@ -235,10 +235,52 @@ Checklist and target rules documented; no hardening applied yet.
 - Listing page seller card now shows the seller avatar (`avatar_url`; `PropertySearch` selects `avatar_path`).
 - Evidence: real `db:seed` on a temp SQLite file took about 2m14s: 18 users, 41 listings, 157 images, 12 reviews, 3 pages, 24 places, no broken images on home, list, detail and seller pages, admin login with `12345678` worked. Dev MySQL DB was not seeded. Manual and PDF updated.
 
+## Map system, Stage A: foundation (2026-12-24) — uncommitted in the working tree
+
+- `/map-search` now draws with MapLibre GL (new dependency `maplibre-gl`, lazy-loaded on that page only) on free OpenFreeMap tiles. Styles: street, light, dark, 3D buildings, standard OSM; satellite (Esri) stays hidden until `MAP_SATELLITE_KEY` is set. Controls: zoom, compass, full screen, my location with accuracy ring, reset, scale. Names on the map follow the site language.
+- Fallbacks: the standard map when a style cannot load, the earlier Leaflet map when the browser has no WebGL2. Location pickers and the listing mini map still use Leaflet.
+- New `map` settings group (`/admin/settings/map`): map search and GPS on/off, centre, zoom, radius options, default radius, default style, styles on offer. `App\Services\Map\MapSettings` is the single source; radius options and centre left `config/varatiya.php`. With map search off, `/map-search` redirects to the list with the same filters.
+- CSP allows the configured map hosts in `img-src` and `connect-src`, plus `worker-src 'self' blob:`. No migration.
+- Clustering, places, directions and navigation (and their admin switches) are Stages B and C.
+- Evidence: Pest 2056 on SQLite, run in three parts: 2051 passed; the other 5 (an exact CSP string, a sitemap query count, and 3 image tests that clashed because the parts shared a temporary folder) were fixed or isolated and passed on re-run. 149 map, settings and search tests on MySQL `varatiyabd_test`; 18 JS tests; PHPStan 0; Pint, `types:check`, `npm run check`, build pass.
+- Browser (headless Chrome, temporary SQLite copy of the dev data): all five styles, marker preview by click, tap and keyboard, pick a centre, "search this area", GPS (mocked), full screen, 390px, blocked style, no WebGL2, saving admin settings.
+- Not verified: satellite (no key), a real phone GPS, Safari and Firefox.
+
+## Map system, Stage B: search, markers, list sync (2026-12-24) — uncommitted in the working tree
+
+- `GET /map-search/markers`: every match as a light marker (id, position, rent, type), at most 2,000, same filters and total as the list. `GET /map-search/data?page=` pages the list (30 per page; without `page` it answers as before). `GET /map-search/cards/{id}` gives one public listing's card for a preview.
+- The map groups nearby listings (count in the page language, choosing one zooms in) and draws single ones as rent markers with an icon and colour for 8 types (`App\Enums\MapMarkerType`). Hover or keyboard focus previews, click or tap pins. A chosen listing the list has not loaded yet shows on top of the list. New admin switch `map.clustering`.
+- "Search as I move the map" switch (off by default) beside the "search this area" button; both also show in full screen.
+- Search box (`GET /map/search`): own divisions, districts, thanas, areas and verified places at once, then roads and addresses from Photon in a second request when there are fewer than 5 own results. Only the typed text is sent, by the server; 24 h cache, one minute pause after a failure, `GEOCODING_URL` swaps or switches off the provider.
+- Fixed: on SQLite only, a radius search returned the whole square around the circle (PDO binds floats as text). MySQL was always right.
+- Evidence: Pest 2090 passed on SQLite (three parts); 172 map and discovery tests on MySQL `varatiyabd_test`; 26 JS tests; PHPStan 0; Pint, `types:check`, `npm run check`, build pass. No migration, no new dependency.
+- Browser (headless Chrome, temporary SQLite copy plus 300 generated listings): group counts add up to the list total, group zoom, hover, keyboard, listings on one spot, list to map and back, search by area and road with the real Photon, search as I move, 390px English, clustering off, Leaflet fallback.
+- Not verified: a real phone, Safari and Firefox, speed with thousands of listings (Stage D).
+
+## Map system, Stage C: places, directions, navigation (2026-12-24) — uncommitted in the working tree
+
+- Places: 14 kinds as chips on the map, from zoom 14, read from the map tiles (OpenStreetMap, only shown, never stored) and merged with our own verified places (`GET /map/places`). A place opens a card with directions and "listings near here"; the base map's own icons are clickable too. `PlaceCategory` has ten new cases (pharmacy, temple, church, mazar, cemetery, playground, ATM, hotel, police station, fuel station).
+- Directions: `GET /map/route` (car, walk, bicycle; 2 to 5 points in Bangladesh) through `App\Services\Routing\OsrmRouter` behind `RouteProvider`. Default server: the public FOSSGIS OSRM. 10 min cache, 8 s timeout, 30 s pause after a failure, 60 requests a minute for the whole site (`ROUTING_URL`, `ROUTING_MAX_PER_MINUTE`). Panel with times per mode, up to 3 stops, swap, alternatives, steps and a share link that never holds the starting point (`/map-search?to=`). Opened from a listing preview, a place card or the listing page.
+- Navigation: tilted map that turns with the traveller, turn banner, time, distance and arrival, speed when the device reports it, rerouting, voice when the browser has one, wake lock. Position is watched only between Start and End.
+- New admin switches `map.directions` and `map.poi`. No migration, no new dependency.
+- Evidence: Pest 2114 passed on SQLite (three parts); 301 map, discovery and place tests on MySQL `varatiyabd_test`; 42 JS tests; PHPStan 0; Pint, `types:check`, `npm run check`, build pass.
+- Browser (headless Chrome, temporary SQLite copy, real OSRM and tiles): places on the street, standard and dark styles, routes in Bangla and English, alternatives chosen on the map, typed start, stop picked on the map, GPS denied, 390px, no WebGL2, and a simulated drive with turns, a wrong turn with reroute, arrival and end.
+- Not verified: a real drive or walk with a phone, the voice (nobody listened), Safari and Firefox, a drive with stops, other routes offered during a drive (the trip tried had none).
+- Known limits: car times ignore traffic; the phone screen must stay on; GPS needs HTTPS outside localhost; web server access logs may contain route coordinates.
+
+## Map system, Stage D: speed, security, docs (2026-12-24) — uncommitted in the working tree
+
+- Speed: benchmark with 20,000 public listings (25,000 rows) in MySQL `varatiyabd_test` only. List pages were over the 300 ms target for wide searches (30 km median 331 ms, whole country 365 ms). `PropertySearch` now sorts ids first and then loads one page of cards, `GeoDistance` works out the fixed part of the distance once in PHP, and listings well inside the circle skip the distance check: 185 and 245 ms. All medians are under 300 ms; one 95% figure (markers, 10 km) was 324 ms. Sixty mixed searches gave identical results before and after. A SPATIAL index was tried and was slower, so there is no migration.
+- Security: site-wide limit for address search (`GEOCODING_MAX_PER_MINUTE`, default 60); new hourly `cache:prune-expired`, because Laravel leaves expired rows in the database cache; `page` capped at 1,000,000. New tests cover the limit of every map endpoint and that the outside servers get nothing about the visitor.
+- CSP: map (five styles, places, route), home, list and listing pages ran with `CSP_MODE=enforce` in headless Chrome with nothing blocked. Dashboards and admin pages were not checked.
+- Docs: new `docs/map.md`; `CLAUDE.md`, `docs/security-notes.md`, user manual and PDF (28 pages) updated.
+- Evidence: Pest 2129 passed on SQLite (three parts); 316 map, discovery and place tests on MySQL `varatiyabd_test`; 42 JS tests; PHPStan 0; Pint, `types:check`, `npm run check` pass. No migration, no new dependency, no frontend source change.
+- Not verified: many visitors at once, self-hosted OSRM and Photon, and the open points of Stage C.
+
 ## Next recommended task
 
-Resolve the blocking product questions (roles/owner model, phone visibility, listing moderation rules, map provider, location dataset), then build the foundation in this order: design tokens + Bangla font + layouts → auth (register/login/reset/verify + account-status middleware + safe shared props) → schema migrations/seeders → listings.
+The user reviews and commits the map system (Stages A to D), then tries the navigation outdoors with a phone over HTTPS. Before launch: a production tile provider (`MAP_TILE_URL`), and a decision on self-hosting OSRM and Photon (`docs/map.md`).
 
 ## Last updated
 
-2026-12-23 — One-command demo seed (`db:seed`, password 12345678) on mvp/integration after Wave 9; next: decide push + PR or the next feature phase. Nothing committed to `master`, nothing pushed.
+2026-12-24 — Map system Stages A to D finished and uncommitted. Nothing committed to `master`, nothing pushed.

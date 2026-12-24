@@ -5,7 +5,7 @@ export type { PaginatedData };
 export type PlaceStatus = 'pending' | 'verified' | 'rejected' | 'archived';
 export type PlaceSource = 'manual' | 'user_submitted' | 'osm' | 'import';
 
-/** The 16 categories of SRS 7.8 (`places.category.<value>` is the label). */
+/** The categories of App\Enums\PlaceCategory (`places.category.<value>` is the label). */
 export type PlaceCategoryValue =
     | 'school'
     | 'college'
@@ -22,6 +22,16 @@ export type PlaceCategoryValue =
     | 'bank'
     | 'restaurant'
     | 'government_office'
+    | 'pharmacy'
+    | 'temple'
+    | 'church'
+    | 'mazar'
+    | 'cemetery'
+    | 'playground'
+    | 'atm'
+    | 'hotel'
+    | 'police_station'
+    | 'fuel_station'
     | 'other';
 
 type NamePair = { name_bn: string; name_en: string };

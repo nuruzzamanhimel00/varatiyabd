@@ -1,4 +1,4 @@
-import { router } from '@inertiajs/react';
+import { router, usePage } from '@inertiajs/react';
 import { LocateFixed, Search } from 'lucide-react';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
@@ -23,6 +23,7 @@ export type HeroSearchProps = {
 export function HeroSearch({ options }: HeroSearchProps) {
     const t = useT();
     const { locale } = useLocale();
+    const { settings } = usePage().props;
     const geolocation = useGeolocation();
     const [busy, setBusy] = useState(false);
     const [query, setQuery] = useState('');
@@ -130,17 +131,22 @@ export function HeroSearch({ options }: HeroSearchProps) {
                 >
                     {t('common.search')}
                 </Button>
-                <Button
-                    variant="outline"
-                    size="lg"
-                    loading={geolocation.status === 'locating'}
-                    leadingIcon={
-                        <LocateFixed aria-hidden="true" className="size-5" />
-                    }
-                    onClick={() => void nearMe()}
-                >
-                    {t('discovery.home.nearMe')}
-                </Button>
+                {settings.map.gps_enabled ? (
+                    <Button
+                        variant="outline"
+                        size="lg"
+                        loading={geolocation.status === 'locating'}
+                        leadingIcon={
+                            <LocateFixed
+                                aria-hidden="true"
+                                className="size-5"
+                            />
+                        }
+                        onClick={() => void nearMe()}
+                    >
+                        {t('discovery.home.nearMe')}
+                    </Button>
+                ) : null}
             </div>
 
             {['denied', 'unavailable', 'timeout', 'unsupported'].includes(

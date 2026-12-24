@@ -9,6 +9,7 @@ import {
 } from 'react-leaflet';
 import { BaseMap } from '@/components/map/BaseMap';
 import type { LatLng, MapProperty } from '@/types/discovery';
+import type { MapPoint } from '@/types/map';
 import { MapMarkers } from './MapMarkers';
 
 export type MapBounds = {
@@ -21,13 +22,18 @@ export type MapBounds = {
 export type MapFit = 'circle' | 'markers' | 'none';
 
 export type PropertiesMapProps = {
-    properties: MapProperty[];
+    points: MapPoint[];
+    /** Full cards that are already loaded (the list beside the map). */
+    cards: MapProperty[];
     highlightedId: number | null;
     selectedId: number | null;
     onHighlight: (id: number | null) => void;
-    onSelect: (id: number) => void;
+    /** A marker was chosen, or (null) its preview was closed. */
+    onSelect: (id: number | null) => void;
     /** Search centre (GPS or a picked point) and its radius ring. */
     center: LatLng | null;
+    /** Middle of the chosen area: shown when it has no listings to frame. */
+    placeCenter: LatLng | null;
     /** A chosen landmark ("near <place>"): drawn as a small marker on the centre. */
     landmark?: (LatLng & { name: string }) | null;
     radiusKm: number | null;
@@ -51,8 +57,9 @@ function prefersReducedMotion(): boolean {
 
 type ControllerProps = Pick<
     PropertiesMapProps,
-    | 'properties'
+    | 'points'
     | 'center'
+    | 'placeCenter'
     | 'radiusKm'
     | 'fit'
     | 'fitKey'
@@ -63,8 +70,9 @@ type ControllerProps = Pick<
 
 /** Framing, resize handling and user events (a child of the map). */
 function MapController({
-    properties,
+    points,
     center,
+    placeCenter,
     radiusKm,
     fit,
     fitKey,
@@ -74,11 +82,11 @@ function MapController({
 }: ControllerProps) {
     const map = useMap();
     const ignoreUntil = useRef(0);
-    const latest = useRef({ properties, center, radiusKm });
+    const latest = useRef({ points, center, placeCenter, radiusKm });
     const lastPopupClose = useRef(0);
 
     useEffect(() => {
-        latest.current = { properties, center, radiusKm };
+        latest.current = { points, center, placeCenter, radiusKm };
     });
 
     useMapEvents({
@@ -133,10 +141,12 @@ function MapController({
         lastFramed.current = framing;
 
         const {
-            properties: items,
-            center: point,
+            points: items,
+            center: searchCenter,
+            placeCenter: middle,
             radiusKm: radius,
         } = latest.current;
+        const point = searchCenter ?? middle;
         const animate = !prefersReducedMotion();
 
         ignoreUntil.current = Date.now() + IGNORE_PROGRAMMATIC_MS;
@@ -151,9 +161,7 @@ function MapController({
             );
         } else if (items.length > 0) {
             map.fitBounds(
-                L.latLngBounds(
-                    items.map((item) => [item.latitude, item.longitude]),
-                ),
+                L.latLngBounds(items.map((item) => [item.lat, item.lng])),
                 { animate, padding: [40, 40], maxZoom: 15 },
             );
         } else if (point) {
@@ -179,12 +187,14 @@ function MapController({
  * Default export so the page can `lazy()` it and keep Leaflet out of other bundles.
  */
 export default function PropertiesMap({
-    properties,
+    points,
+    cards,
     highlightedId,
     selectedId,
     onHighlight,
     onSelect,
     center,
+    placeCenter,
     landmark,
     radiusKm,
     fit,
@@ -197,8 +207,9 @@ export default function PropertiesMap({
     return (
         <BaseMap className={className}>
             <MapController
-                properties={properties}
+                points={points}
                 center={center}
+                placeCenter={placeCenter}
                 radiusKm={radiusKm}
                 fit={fit}
                 fitKey={fitKey}
@@ -237,7 +248,9 @@ export default function PropertiesMap({
                 </CircleMarker>
             ) : null}
             <MapMarkers
-                properties={properties}
+                points={points}
+                cards={cards}
+                center={center}
                 highlightedId={highlightedId}
                 selectedId={selectedId}
                 onHighlight={onHighlight}

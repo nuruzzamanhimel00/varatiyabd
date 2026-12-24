@@ -59,6 +59,12 @@ export type PublicSettings = {
     maintenance: {
         enabled: boolean;
     };
+    /** Map search page and "My location" search switches. */
+    map: {
+        enabled: boolean;
+        gps_enabled: boolean;
+        directions: boolean;
+    };
     /** Reviews and ratings module; everything review related hides while false. */
     reviews: {
         enabled: boolean;

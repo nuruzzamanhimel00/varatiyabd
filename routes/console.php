@@ -12,3 +12,4 @@ Schedule::command('properties:expire')->daily();
 Schedule::command('properties:purge-archived')->daily();
 Schedule::command('saved-searches:notify')->hourly()->withoutOverlapping();
 Schedule::command('email-logs:prune')->daily();
+Schedule::command('cache:prune-expired')->hourly()->withoutOverlapping();

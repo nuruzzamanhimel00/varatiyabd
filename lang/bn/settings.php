@@ -14,7 +14,21 @@ return [
 
     'maintenance_default' => 'সাইটটি এখন রক্ষণাবেক্ষণের কাজে আছে। অল্প সময় পর আবার দেখুন।',
 
+    'map' => [
+        'radius_list' => 'কমা দিয়ে আলাদা করা পূর্ণ সংখ্যা লিখুন: প্রতিটি :min থেকে :max, সর্বোচ্চ :countটি।',
+        'radius_list_default' => 'তালিকায় ডিফল্ট দূরত্ব (:radius) থাকতে হবে।',
+        'default_radius' => 'ডিফল্ট দূরত্ব এই তালিকার একটি হতে হবে: :options।',
+    ],
+
     'attributes' => [
+        'map' => [
+            'center_lat' => 'শুরুর অক্ষাংশ',
+            'center_lng' => 'শুরুর দ্রাঘিমাংশ',
+            'zoom' => 'শুরুর জুম',
+            'radius_options' => 'দূরত্বের তালিকা',
+            'default_radius' => 'ডিফল্ট দূরত্ব',
+            'default_style' => 'শুরুর মানচিত্র',
+        ],
         'general' => [
             'contact_email' => 'যোগাযোগের ইমেইল',
             'phone_number' => 'যোগাযোগের ফোন নম্বর',

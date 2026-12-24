@@ -79,6 +79,27 @@ export function formatTaka(amount: number, locale: Locale = 'bn'): string {
     return `৳${NBSP}${formatNumber(amount, locale)}`;
 }
 
+/**
+ * Rent short enough for a map marker: 15000 -> "৳১৫ হাজার" / "৳15K",
+ * 150000 -> "৳১.৫ লাখ" / "৳1.5 lakh".
+ */
+export function formatRentShort(amount: number, locale: Locale = 'bn'): string {
+    const short = (value: number): number => Math.round(value * 10) / 10;
+    const [value, unit] =
+        amount < 1_000
+            ? [amount, '']
+            : short(amount / 1_000) < 100
+              ? [short(amount / 1_000), locale === 'bn' ? ' হাজার' : 'K']
+              : short(amount / 100_000) < 100
+                ? [short(amount / 100_000), locale === 'bn' ? ' লাখ' : ' lakh']
+                : [
+                      short(amount / 10_000_000),
+                      locale === 'bn' ? ' কোটি' : ' crore',
+                  ];
+
+    return `৳${localizeDigits(value, locale)}${unit}`.replace(' ', NBSP);
+}
+
 /** 1.2 -> "১.২" (the unit lives in the translation layer). */
 export function formatDistance(km: number, locale: Locale = 'bn'): string {
     return formatDecimal(km, locale, km < 10 ? 1 : 0);

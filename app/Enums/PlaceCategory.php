@@ -3,7 +3,7 @@
 namespace App\Enums;
 
 /**
- * The kinds of landmark the Place database holds (SRS 7.8).
+ * The kinds of landmark the Place database holds (SRS 7.8), plus the everyday ones the map also shows.
  */
 enum PlaceCategory: string
 {
@@ -22,6 +22,16 @@ enum PlaceCategory: string
     case Bank = 'bank';
     case Restaurant = 'restaurant';
     case GovernmentOffice = 'government_office';
+    case Pharmacy = 'pharmacy';
+    case Temple = 'temple';
+    case Church = 'church';
+    case Mazar = 'mazar';
+    case Cemetery = 'cemetery';
+    case Playground = 'playground';
+    case Atm = 'atm';
+    case Hotel = 'hotel';
+    case PoliceStation = 'police_station';
+    case FuelStation = 'fuel_station';
     case Other = 'other';
 
     /**

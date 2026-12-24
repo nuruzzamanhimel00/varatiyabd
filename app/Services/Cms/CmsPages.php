@@ -39,7 +39,7 @@ final class CmsPages
      */
     private const RESERVED_SLUGS = [
         'admin', 'api', 'en', 'bn', 'login', 'logout', 'register', 'dashboard', 'profile', 'settings',
-        'properties', 'my-properties', 'map-search', 'sitemap', 'robots', 'search', 'p', 'storage', 'up',
+        'properties', 'my-properties', 'map-search', 'map', 'sitemap', 'robots', 'search', 'p', 'storage', 'up',
     ];
 
     /**

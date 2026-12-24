@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\UserRoleAssignment;
 use App\Services\Ads;
 use App\Services\Cms\CmsPages;
+use App\Services\Map\MapSettings;
 use App\Services\Settings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -45,6 +46,7 @@ class HandleInertiaRequests extends Middleware
     {
         /** @var User|null $user */
         $user = $request->user();
+        $map = app(MapSettings::class);
 
         return [
             ...parent::share($request),
@@ -64,13 +66,13 @@ class HandleInertiaRequests extends Middleware
             'cmsFooterPages' => fn (): array => app(CmsPages::class)->footerLinks(),
             'config' => [
                 'currency' => config('varatiya.currency.symbol'),
-                'radiusOptions' => config('varatiya.search.radius_options'),
-                'defaultRadius' => config('varatiya.search.default_radius'),
+                'radiusOptions' => $map->radiusOptions(),
+                'defaultRadius' => $map->defaultRadius(),
                 'map' => [
                     'tileUrl' => config('varatiya.map.tile_url'),
                     'attribution' => config('varatiya.map.attribution'),
-                    'center' => config('varatiya.map.center'),
-                    'zoom' => config('varatiya.map.zoom'),
+                    'center' => $map->center(),
+                    'zoom' => $map->zoom(),
                 ],
             ],
         ];

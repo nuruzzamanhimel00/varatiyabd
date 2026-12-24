@@ -84,7 +84,7 @@ export default function PropertiesIndex({
 }: Props) {
     const t = useT();
     const { locale } = useLocale();
-    const { url } = usePage();
+    const { url, props } = usePage();
     const { busy, failed, clearFailed } = useNavigationState();
     const [draft, setDraft] = useState<FilterDraft>(() =>
         draftFromFilters(filters, selected),
@@ -153,7 +153,10 @@ export default function PropertiesIndex({
     if (hasGeo) {
         mapParams.set('lat', String(filters.lat));
         mapParams.set('lng', String(filters.lng));
-        mapParams.set('radius', String(filters.radius ?? 10));
+        mapParams.set(
+            'radius',
+            String(filters.radius ?? props.config.defaultRadius),
+        );
     }
 
     const mapHref = `${publicNav.mapSearch}${mapParams.size ? `?${mapParams.toString()}` : ''}`;
@@ -278,18 +281,20 @@ export default function PropertiesIndex({
                                     />
                                 ) : null}
 
-                                <ButtonLink
-                                    href={mapHref}
-                                    variant="outline"
-                                    leadingIcon={
-                                        <MapIcon
-                                            aria-hidden="true"
-                                            className="size-5"
-                                        />
-                                    }
-                                >
-                                    {t('discovery.list.viewMap')}
-                                </ButtonLink>
+                                {props.settings.map.enabled ? (
+                                    <ButtonLink
+                                        href={mapHref}
+                                        variant="outline"
+                                        leadingIcon={
+                                            <MapIcon
+                                                aria-hidden="true"
+                                                className="size-5"
+                                            />
+                                        }
+                                    >
+                                        {t('discovery.list.viewMap')}
+                                    </ButtonLink>
+                                ) : null}
                             </div>
                         </div>
 

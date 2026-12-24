@@ -33,4 +33,10 @@ return [
             'introEmpty' => 'There are no rental listings in :place right now. New listings appear here as soon as they are approved.',
         ],
     ],
+
+    'route' => [
+        'outside' => 'Choose places inside Bangladesh.',
+        'too_far' => 'That is too far for this way of travelling.',
+        'unavailable' => 'The route server is not answering right now. Please try again shortly.',
+    ],
 ];

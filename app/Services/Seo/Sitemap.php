@@ -9,6 +9,7 @@ use App\Models\Property;
 use App\Models\PropertyCategory;
 use App\Models\Upazila;
 use App\Services\Cms\CmsPages;
+use App\Services\Map\MapSettings;
 use App\Services\SellerProfile;
 use App\Support\Locale;
 use App\Support\PropertyUrl;
@@ -188,8 +189,11 @@ final class Sitemap
         $entries = [
             ['route' => 'home', 'parameters' => [], 'lastmod' => $latest],
             ['route' => 'properties.index', 'parameters' => [], 'lastmod' => $latest],
-            ['route' => 'map-search', 'parameters' => [], 'lastmod' => null],
         ];
+
+        if (app(MapSettings::class)->enabled()) {
+            $entries[] = ['route' => 'map-search', 'parameters' => [], 'lastmod' => null];
+        }
 
         foreach (StaticPages::all() as $route) {
             $entries[] = ['route' => $route, 'parameters' => [], 'lastmod' => null];

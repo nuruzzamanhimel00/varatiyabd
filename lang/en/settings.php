@@ -14,7 +14,21 @@ return [
 
     'maintenance_default' => 'The site is down for maintenance. Please check back shortly.',
 
+    'map' => [
+        'radius_list' => 'Enter whole numbers separated by commas: each from :min to :max, at most :count.',
+        'radius_list_default' => 'The list must include the default distance (:radius).',
+        'default_radius' => 'The default distance must be one of these: :options.',
+    ],
+
     'attributes' => [
+        'map' => [
+            'center_lat' => 'starting latitude',
+            'center_lng' => 'starting longitude',
+            'zoom' => 'starting zoom',
+            'radius_options' => 'distance options',
+            'default_radius' => 'default distance',
+            'default_style' => 'first map style',
+        ],
         'general' => [
             'contact_email' => 'contact email',
             'phone_number' => 'contact phone number',

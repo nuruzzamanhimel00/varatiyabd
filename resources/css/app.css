@@ -252,3 +252,32 @@
         padding: 0.5rem 0.25rem;
     }
 }
+
+/* MapLibre popups: match the site's cards, with a 44px close button over the photo. */
+.vbd-gl .maplibregl-popup-content {
+    border-radius: var(--radius-card);
+    padding: 0.625rem;
+    font-family: inherit;
+}
+
+.vbd-gl .maplibregl-popup-close-button {
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 1;
+    width: 44px;
+    height: 44px;
+    border-radius: 9999px;
+    background: rgb(255 255 255 / 0.95);
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+/* Above the markers, which stack from 0 to 6. */
+.vbd-gl .maplibregl-popup {
+    z-index: 7;
+}
+
+/* Leaflet colours every link blue, also our white-on-green button inside a popup. */
+.leaflet-container a.text-white {
+    color: var(--color-white);
+}

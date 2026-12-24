@@ -16,8 +16,8 @@ it('shows only verified and public places to the public', function (): void {
     expect(Place::query()->publiclyVisible()->pluck('id')->all())->toBe([$visible->id]);
 });
 
-it('has the sixteen SRS categories with TitleCase keys', function (): void {
-    expect(PlaceCategory::cases())->toHaveCount(16)
+it('has the sixteen SRS categories and the ten everyday ones with TitleCase keys', function (): void {
+    expect(PlaceCategory::cases())->toHaveCount(26)
         ->and(PlaceCategory::MetroStation->value)->toBe('metro_station')
         ->and(PlaceCategory::GovernmentOffice->value)->toBe('government_office')
         ->and(PlaceCategory::from('other'))->toBe(PlaceCategory::Other);

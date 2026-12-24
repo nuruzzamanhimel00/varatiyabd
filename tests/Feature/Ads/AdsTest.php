@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use App\Services\Ads;
+use App\Services\Map\MapSettings;
 use App\Services\Settings;
 use App\Support\Settings\Groups\AdsGroup;
 use App\Support\Settings\SettingsRegistry;
@@ -160,9 +161,7 @@ describe('ads.txt', function (): void {
 
 describe('content security policy', function (): void {
     it('is unchanged while ads are off', function (): void {
-        $tiles = preg_match('#^(https?://[^/]+)#i', (string) config('varatiya.map.tile_url'), $matches) === 1
-            ? str_replace('{s}', '*', $matches[1])
-            : '';
+        $tiles = implode(' ', MapSettings::providerOrigins());
 
         expect(adsCspPolicy())->toBe(implode('; ', [
             "default-src 'self'",
@@ -170,7 +169,8 @@ describe('content security policy', function (): void {
             "style-src 'self' 'unsafe-inline' https://fonts.bunny.net",
             "font-src 'self' data: https://fonts.bunny.net",
             "img-src 'self' data: blob: {$tiles}",
-            "connect-src 'self'",
+            "connect-src 'self' {$tiles}",
+            "worker-src 'self' blob:",
             "frame-ancestors 'self'",
             "form-action 'self'",
             "base-uri 'self'",

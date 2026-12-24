@@ -43,6 +43,7 @@ class SettingsController extends Controller
                 'value' => $definition->sensitive ? null : $this->settings->get($group, $definition->key),
                 'default' => $definition->sensitive ? null : $definition->default,
                 'sensitive' => $definition->sensitive,
+                'options' => $definition->options,
                 'has_value' => $this->settings->isOverridden($group, $definition->key),
             ], $definitions),
         ]);

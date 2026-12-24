@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Enums\MapMarkerType;
 use App\Enums\PropertyStatus;
 use App\Enums\TenantType;
 use App\Enums\UserStatus;
@@ -26,6 +27,12 @@ final class PropertySearch
 {
     /** Most markers the map endpoint returns; beyond this the UI asks to zoom in. */
     public const MAP_LIMIT = 200;
+
+    /** Most light markers the map draws (clustered in the browser). */
+    public const MARKER_LIMIT = 2000;
+
+    /** Cards per page of the list beside the map. */
+    public const MAP_PAGE_SIZE = 30;
 
     /** Radius used for the "nearby listings" block on a details page. */
     public const NEARBY_RADIUS_KM = 5;
@@ -73,9 +80,35 @@ final class PropertySearch
      */
     public function paginate(PropertyFilters $filters, ?int $perPage = null): LengthAwarePaginator
     {
-        return $this->listingQuery($filters)
-            ->paginate($perPage ?? (int) config('varatiya.search.per_page', 12))
+        return $this->cardPage($this->query($filters), $filters, $perPage ?? (int) config('varatiya.search.per_page', 12))
             ->withQueryString();
+    }
+
+    /**
+     * One page of cards. The database sorts only ids and then loads that page's cards: sorting
+     * whole rows, descriptions included, takes twice as long with tens of thousands of listings.
+     *
+     * @param  Builder<Property>  $matches
+     * @return LengthAwarePaginator<int, Property>
+     */
+    private function cardPage(Builder $matches, PropertyFilters $filters, int $perPage, ?int $page = null): LengthAwarePaginator
+    {
+        $matches->select('properties.id');
+        $this->selectDistance($matches, $filters);
+        $this->applySort($matches, $filters);
+
+        $results = $matches->paginate($perPage, page: $page);
+        $order = array_flip($results->getCollection()->modelKeys());
+
+        // The filters apply again, so a listing hidden in between cannot slip through.
+        $cards = $order === [] ? new Collection : $this->query($filters)
+            ->with($this->cardRelations())
+            ->whereKey(array_keys($order))
+            ->get()
+            ->sortBy(static fn (Property $property): int => $order[$property->id])
+            ->values();
+
+        return $results->setCollection($cards);
     }
 
     /**
@@ -95,6 +128,64 @@ final class PropertySearch
             'items' => $query->limit(self::MAP_LIMIT)->get(),
             'total' => $total,
         ];
+    }
+
+    /**
+     * One page of the list beside the map: the same listings as {@see self::markers()}, as full cards.
+     *
+     * @return LengthAwarePaginator<int, Property>
+     */
+    public function mapPage(PropertyFilters $filters, int $page): LengthAwarePaginator
+    {
+        $matches = $this->query($filters)
+            ->whereNotNull('properties.latitude')
+            ->whereNotNull('properties.longitude');
+
+        return $this->cardPage($matches, $filters, self::MAP_PAGE_SIZE, $page);
+    }
+
+    /**
+     * Just enough of every matching listing to draw a marker, in list order and
+     * capped at {@see self::MARKER_LIMIT}.
+     *
+     * @return array{items: list<array{id: int, lat: float, lng: float, rent: int, type: string}>, total: int}
+     */
+    public function markers(PropertyFilters $filters): array
+    {
+        $query = $this->query($filters)
+            ->whereNotNull('properties.latitude')
+            ->whereNotNull('properties.longitude');
+        $columns = ['id', 'latitude', 'longitude', 'monthly_rent', 'category_id', 'subcategory_id'];
+
+        $query->select(array_map(static fn (string $column): string => "properties.{$column}", $columns));
+
+        $this->selectDistance($query, $filters);
+        $this->applySort($query, $filters);
+
+        $rows = $query->limit(self::MARKER_LIMIT)->toBase()->get();
+        $categories = PropertyCategory::query()->pluck('slug', 'id');
+        $subcategories = PropertySubcategory::query()->pluck('slug', 'id');
+
+        $items = $rows->map(static fn (object $row): array => [
+            'id' => (int) $row->id,
+            'lat' => (float) $row->latitude,
+            'lng' => (float) $row->longitude,
+            'rent' => (int) $row->monthly_rent,
+            'type' => MapMarkerType::fromSlugs($categories->get($row->category_id), $subcategories->get($row->subcategory_id))->value,
+        ])->all();
+
+        return [
+            'items' => array_values($items),
+            'total' => count($items) < self::MARKER_LIMIT ? count($items) : $query->toBase()->getCountForPagination(),
+        ];
+    }
+
+    /**
+     * The card of one publicly visible listing, or null.
+     */
+    public function card(int $id): ?Property
+    {
+        return Property::query()->publiclyVisible()->with($this->cardRelations())->find($id);
     }
 
     /**
@@ -357,8 +448,24 @@ final class PropertySearch
 
         $box = GeoDistance::boundingBox($lat, $lng, $filters->radius);
 
+        $inner = GeoDistance::innerBox($lat, $lng, $filters->radius);
+
         $query->withinBounds($box['south'], $box['north'], $box['west'], $box['east'])
-            ->whereRaw(GeoDistance::SQL.' <= ?', [...$bindings, $filters->radius + GeoDistance::BOUNDARY_TOLERANCE_KM]);
+            ->where(function (Builder $query) use ($inner, $bindings, $filters): void {
+                $query->where(fn (Builder $query) => $query->withinBounds($inner['south'], $inner['north'], $inner['west'], $inner['east']))
+                    // `+ 0`: PDO binds floats as text, and SQLite sorts every number below any text.
+                    ->orWhereRaw(GeoDistance::SQL.' <= ? + 0', [...$bindings, $filters->radius + GeoDistance::BOUNDARY_TOLERANCE_KM]);
+            });
+    }
+
+    /**
+     * @param  Builder<Property>  $query
+     */
+    private function selectDistance(Builder $query, PropertyFilters $filters): void
+    {
+        if ($filters->lat !== null && $filters->lng !== null) {
+            $query->selectRaw(GeoDistance::SQL.' as distance_km', GeoDistance::bindings($filters->lat, $filters->lng));
+        }
     }
 
     /**
@@ -371,7 +478,7 @@ final class PropertySearch
             'rent_desc' => $query->orderByDesc('properties.monthly_rent')->orderByDesc('properties.id'),
             'largest' => $query->orderByDesc('properties.size_sqft')->orderByDesc('properties.id'),
             'nearest' => $filters->hasCenter()
-                ? $query->orderByRaw('distance_km is null')->orderBy('distance_km')->orderByDesc('properties.id')
+                ? $query->orderByRaw('properties.latitude is null or properties.longitude is null')->orderBy('distance_km')->orderByDesc('properties.id')
                 : $query->orderByDesc('properties.published_at')->orderByDesc('properties.id'),
             default => $query->orderByDesc('properties.published_at')->orderByDesc('properties.id'),
         };

@@ -79,6 +79,10 @@ export function PublicLayout({
     const closeDrawer = () => setDrawerOpen(false);
     const { tagline } = useSiteContact();
     const cmsFooterPages = props.cmsFooterPages ?? [];
+    const visibleNavItems = navItems.filter(
+        (item) =>
+            item.href !== publicNav.mapSearch || props.settings.map.enabled,
+    );
 
     return (
         <div className="flex min-h-dvh flex-col bg-surface-muted">
@@ -93,7 +97,7 @@ export function PublicLayout({
                         aria-label={t('nav.main')}
                         className="ml-4 hidden items-center gap-1 xl:flex"
                     >
-                        {navItems.map((item) => {
+                        {visibleNavItems.map((item) => {
                             const active = isActivePath(url, item.href);
 
                             return (
@@ -178,7 +182,7 @@ export function PublicLayout({
                 placement="left"
             >
                 <nav aria-label={t('nav.main')} className="space-y-1">
-                    {navItems.map((item) => (
+                    {visibleNavItems.map((item) => (
                         <SidebarLink
                             key={item.href}
                             href={item.href}

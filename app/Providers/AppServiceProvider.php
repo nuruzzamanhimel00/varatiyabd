@@ -14,6 +14,8 @@ use App\Models\ReviewReport;
 use App\Models\SupportTicket;
 use App\Models\User;
 use App\Models\VisitRequest;
+use App\Services\Routing\OsrmRouter;
+use App\Services\Routing\RouteProvider;
 use App\Services\Settings;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -31,6 +33,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(Settings::class);
+        $this->app->bind(RouteProvider::class, OsrmRouter::class);
     }
 
     /**

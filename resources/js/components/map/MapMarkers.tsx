@@ -1,8 +1,11 @@
 import L from 'leaflet';
 import { useEffect, useRef } from 'react';
 import { Marker, Popup, useMap } from 'react-leaflet';
-import type { MapProperty } from '@/types/discovery';
-import { PropertyMarkerPopup } from './PropertyMarkerPopup';
+import type { LatLng, MapProperty } from '@/types/discovery';
+import type { MapPoint } from '@/types/map';
+import { distanceKm } from './gl/geometry';
+import { PropertyPreview } from './PropertyPreview';
+import { useMarkerLabel } from './useMarkerLabel';
 
 const PIN_PATH =
     'M15 1C7.8 1 2 6.8 2 14c0 9.6 11.2 24 12.1 25.1a1.1 1.1 0 0 0 1.8 0C16.8 38 28 23.6 28 14 28 6.8 22.2 1 15 1z';
@@ -24,7 +27,9 @@ const normalIcon = pinIcon(false);
 const highlightedIcon = pinIcon(true);
 
 export type MapMarkersProps = {
-    properties: MapProperty[];
+    points: MapPoint[];
+    cards: MapProperty[];
+    center: LatLng | null;
     /** Hovered or focused (in the list or on the map): bigger dark pin. */
     highlightedId: number | null;
     /** Chosen via a marker click or the list's "show on map": popup opens. */
@@ -34,18 +39,21 @@ export type MapMarkersProps = {
 };
 
 /**
- * One marker per listing (no clustering; the API caps the count). Markers are
+ * One marker per listing (the fallback map does not group them). Markers are
  * keyboard focusable by Leaflet, titled with the listing, and mirror the
  * list: highlight on hover/focus, popup + pan when selected.
  */
 export function MapMarkers({
-    properties,
+    points,
+    cards,
+    center,
     highlightedId,
     selectedId,
     onHighlight,
     onSelect,
 }: MapMarkersProps) {
     const map = useMap();
+    const label = useMarkerLabel();
     const markers = useRef(new Map<number, L.Marker>());
 
     useEffect(() => {
@@ -63,33 +71,39 @@ export function MapMarkers({
 
     return (
         <>
-            {properties.map((property) => (
+            {points.map((point) => (
                 <Marker
-                    key={property.id}
+                    key={point.id}
                     ref={(marker) => {
                         if (marker) {
-                            markers.current.set(property.id, marker);
+                            markers.current.set(point.id, marker);
                         } else {
-                            markers.current.delete(property.id);
+                            markers.current.delete(point.id);
                         }
                     }}
-                    position={[property.latitude, property.longitude]}
-                    alt={property.title}
+                    position={[point.lat, point.lng]}
+                    alt={label(point)}
                     icon={
-                        property.id === highlightedId
+                        point.id === highlightedId
                             ? highlightedIcon
                             : normalIcon
                     }
-                    title={property.title}
-                    zIndexOffset={property.id === highlightedId ? 1000 : 0}
+                    title={label(point)}
+                    zIndexOffset={point.id === highlightedId ? 1000 : 0}
                     eventHandlers={{
-                        mouseover: () => onHighlight(property.id),
+                        mouseover: () => onHighlight(point.id),
                         mouseout: () => onHighlight(null),
-                        click: () => onSelect(property.id),
+                        click: () => onSelect(point.id),
                     }}
                 >
                     <Popup minWidth={240} maxWidth={260}>
-                        <PropertyMarkerPopup property={property} />
+                        <PropertyPreview
+                            id={point.id}
+                            known={cards}
+                            distanceKm={
+                                center ? distanceKm(center, point) : null
+                            }
+                        />
                     </Popup>
                 </Marker>
             ))}

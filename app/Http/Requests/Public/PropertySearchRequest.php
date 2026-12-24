@@ -4,6 +4,7 @@ namespace App\Http\Requests\Public;
 
 use App\Enums\Furnishing;
 use App\Enums\TenantType;
+use App\Services\Map\MapSettings;
 use App\Services\Search\PropertyFilters;
 use Closure;
 use Illuminate\Contracts\Validation\Validator;
@@ -75,9 +76,9 @@ class PropertySearchRequest extends FormRequest
             'verified' => ['nullable', 'boolean'],
             'lat' => ['nullable', 'numeric', 'between:-90,90', 'required_with:lng'],
             'lng' => ['nullable', 'numeric', 'between:-180,180', 'required_with:lat'],
-            'radius' => ['nullable', 'integer', Rule::in(config('varatiya.search.radius_options'))],
+            'radius' => ['nullable', 'integer', Rule::in(app(MapSettings::class)->radiusOptions())],
             'sort' => ['nullable', 'string', Rule::in(PropertyFilters::SORTS)],
-            'page' => ['nullable', 'integer', 'min:1'],
+            'page' => ['nullable', 'integer', 'between:1,1000000'],
         ];
     }
 

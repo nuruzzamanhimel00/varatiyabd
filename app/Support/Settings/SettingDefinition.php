@@ -17,6 +17,7 @@ final readonly class SettingDefinition
      * @param  list<string|ValidationRule>  $rules  Laravel rules for the non-empty value.
      * @param  bool  $public  Included in the public Inertia `settings` prop (never put secrets here).
      * @param  bool  $sensitive  Stored encrypted, never sent back to the browser, masked in the audit log.
+     * @param  list<string>  $options  Fixed choices: the admin form shows a select (labels: `settings.<group>.<key>.option.<value>`).
      */
     public function __construct(
         public string $group,
@@ -26,6 +27,7 @@ final readonly class SettingDefinition
         public array $rules = [],
         public bool $public = false,
         public bool $sensitive = false,
+        public array $options = [],
     ) {}
 
     public function path(): string

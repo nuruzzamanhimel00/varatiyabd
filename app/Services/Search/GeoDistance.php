@@ -30,15 +30,17 @@ final class GeoDistance
     /**
      * Haversine distance in km from a point to a row, as a fixed SQL template.
      *
-     * The three `?` placeholders take [lat, lat, lng] (see bindings()).
+     * The three `?` placeholders take the values of bindings(). Everything about the point is worked
+     * out once in PHP; `+ 0e0` makes each value a number, as PDO binds floats as text and MySQL
+     * would otherwise convert that text again for every row.
      */
     public const SQL = '(2 * 6371.0 * asin(sqrt('
-        .'pow(sin((radians(properties.latitude) - radians(?)) / 2), 2) + '
-        .'cos(radians(?)) * cos(radians(properties.latitude)) * pow(sin((radians(properties.longitude) - radians(?)) / 2), 2)'
+        .'pow(sin((radians(properties.latitude) - (? + 0e0)) / 2), 2) + '
+        .'(? + 0e0) * cos(radians(properties.latitude)) * pow(sin((radians(properties.longitude) - (? + 0e0)) / 2), 2)'
         .')))';
 
     /**
-     * Values for the placeholders of SQL.
+     * Values for the placeholders of SQL: latitude in radians, its cosine, longitude in radians.
      *
      * @return list<float>
      */
@@ -46,7 +48,7 @@ final class GeoDistance
     {
         self::ensureSqliteFunctions();
 
-        return [$lat, $lat, $lng];
+        return [deg2rad($lat), cos(deg2rad($lat)), deg2rad($lng)];
     }
 
     /**
@@ -77,6 +79,28 @@ final class GeoDistance
             'north' => min(90.0, $lat + $deltaLat),
             'west' => max(-180.0, $lng - $deltaLng),
             'east' => min(180.0, $lng + $deltaLng),
+        ];
+    }
+
+    /**
+     * A lat/lng box that lies fully inside the circle: whatever is in it needs no distance check.
+     *
+     * @return array{south: float, north: float, west: float, east: float}
+     */
+    public static function innerBox(float $lat, float $lng, float $radiusKm): array
+    {
+        // Half the side of the square inside the circle, a little smaller to stay clear of its corners.
+        $halfSide = $radiusKm * 0.70;
+        $deltaLat = rad2deg($halfSide / self::EARTH_RADIUS_KM);
+        // A degree of longitude is longest at the edge nearest the equator.
+        $cosine = cos(deg2rad(max(0.0, abs($lat) - $deltaLat)));
+        $deltaLng = rad2deg($halfSide / (self::EARTH_RADIUS_KM * max($cosine, 0.01)));
+
+        return [
+            'south' => $lat - $deltaLat,
+            'north' => $lat + $deltaLat,
+            'west' => $lng - $deltaLng,
+            'east' => $lng + $deltaLng,
         ];
     }
 

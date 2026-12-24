@@ -1,3 +1,4 @@
+import { usePage } from '@inertiajs/react';
 import {
     Armchair,
     Bath,
@@ -8,6 +9,7 @@ import {
     Car,
     Check,
     MapPin,
+    Route,
     Maximize2,
     ShieldAlert,
     Users,
@@ -40,9 +42,11 @@ import { useT } from '@/hooks/useT';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { formatDate, formatNumber, formatTaka } from '@/lib/format';
 import { publicNav } from '@/lib/nav';
+import { mapSearch } from '@/routes';
 import type { PropertyDetail, SeoData } from '@/types/discovery';
 import type { ListingEngagementData } from '@/types/engagement';
 import type { PropertyCardData } from '@/types/property';
+import type { SharedProps } from '@/types/shared';
 
 const PropertyLocationMap = lazy(
     () => import('@/components/discovery/PropertyLocationMap'),
@@ -68,6 +72,7 @@ export default function PropertyShow({
     const t = useT();
     const { locale } = useLocale();
     const isClient = useIsClient();
+    const { settings } = usePage<SharedProps>().props;
 
     const icon = (node: ReactNode) => (
         <span aria-hidden="true" className="text-brand-600 [&>svg]:size-5">
@@ -542,6 +547,24 @@ export default function PropertyShow({
                                     <p className="mt-2 text-sm text-ink-muted">
                                         {t('discovery.show.mapNote')}
                                     </p>
+                                    {settings.map.enabled &&
+                                    settings.map.directions ? (
+                                        <ButtonLink
+                                            className="mt-3"
+                                            variant="outline"
+                                            href={mapSearch.url({
+                                                query: { to: property.id },
+                                            })}
+                                            leadingIcon={
+                                                <Route
+                                                    aria-hidden="true"
+                                                    className="size-5"
+                                                />
+                                            }
+                                        >
+                                            {t('map.dir.title')}
+                                        </ButtonLink>
+                                    ) : null}
                                 </div>
                             ) : null}
                         </section>
