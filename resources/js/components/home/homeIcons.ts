@@ -1,10 +1,17 @@
 import {
+    AppWindow,
     BadgeCheck,
     Bell,
+    BrickWall,
     Building2,
     Clock,
+    Droplets,
+    FileText,
+    Flame,
     Heart,
     House,
+    Lightbulb,
+    LockKeyhole,
     MapPinned,
     Phone,
     Search,
@@ -15,7 +22,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
-/** Icons an admin can choose for the reasons list; the names match `HomePage::ICONS`. */
+/** Icons an admin can choose in a list; the names match `HomePage::ICONS`. */
 const icons: Record<string, LucideIcon> = {
     map: MapPinned,
     phone: Phone,
@@ -29,6 +36,14 @@ const icons: Record<string, LucideIcon> = {
     users: Users,
     star: Star,
     bell: Bell,
+    // Things in the room of the viewing checklist (`HomePage::SPOTS`).
+    lock: LockKeyhole,
+    power: Lightbulb,
+    window: AppWindow,
+    wall: BrickWall,
+    water: Droplets,
+    stove: Flame,
+    papers: FileText,
 };
 
 export function homeIcon(name: string | null): LucideIcon {

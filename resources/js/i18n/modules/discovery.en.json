@@ -167,5 +167,14 @@
     "discovery.map.widen": "Search within :km km",
     "discovery.map.error.rate": "Too many searches. Please wait a moment and try again.",
     "discovery.map.error.invalid": "Those search settings are not valid. Try changing the filters.",
-    "discovery.map.error.network": "Could not load map data. Check your connection and try again."
+    "discovery.map.error.network": "Could not load map data. Check your connection and try again.",
+    "discovery.cost.title": "What will it cost altogether?",
+    "discovery.cost.first": "To start, first month included",
+    "discovery.cost.stay": "How long will you rent it:",
+    "discovery.cost.months": ":count months",
+    "discovery.cost.months_one": ":count month",
+    "discovery.cost.total": "In total for :stay",
+    "discovery.cost.once": "(once)",
+    "discovery.cost.monthly": "(every month)",
+    "discovery.cost.note": "Worked out from the amounts the owner gave. Ask the owner whether the advance or deposit is returned, and whether the advance is taken off the rent."
 }

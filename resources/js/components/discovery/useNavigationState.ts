@@ -18,8 +18,9 @@ export function useNavigationState(): NavigationState {
     const [failed, setFailed] = useState(false);
 
     useEffect(() => {
-        const offStart = router.on('start', () => {
-            setBusy(true);
+        const offStart = router.on('start', (event) => {
+            // Opening a card keeps the list as it is, so its photo can grow into the listing.
+            setBusy(!event.detail.visit.viewTransition);
             setFailed(false);
         });
         const offFinish = router.on('finish', () => setBusy(false));

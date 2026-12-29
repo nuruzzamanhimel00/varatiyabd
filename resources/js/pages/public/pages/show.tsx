@@ -5,11 +5,14 @@ import { AdSlot } from '@/components/ads/AdSlot';
 import { AppLink } from '@/components/AppLink';
 import { Breadcrumbs } from '@/components/discovery/Breadcrumbs';
 import { Seo } from '@/components/discovery/Seo';
+import { ExtraSections } from '@/components/home/ExtraSections';
+import { PageBanner } from '@/components/layout/PageBanner';
 import { Alert, ButtonLink } from '@/components/ui';
 import { useT } from '@/hooks/useT';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { publicNav } from '@/lib/nav';
 import type { SeoData } from '@/types/discovery';
+import type { ExtraSectionsData } from '@/types/home';
 
 type Section = {
     heading: string;
@@ -29,6 +32,8 @@ type Props = {
     draft: boolean;
     /** Set only on the admin preview: the page's state. */
     preview?: { state: string | null } | null;
+    /** Home page sections that are also on this page. */
+    extra: ExtraSectionsData;
     links: { slug: string; url: string }[];
     seo: SeoData;
 };
@@ -62,6 +67,7 @@ export default function StaticPage({
     faqs,
     draft,
     preview,
+    extra,
     links,
     seo,
 }: Props) {
@@ -96,15 +102,10 @@ export default function StaticPage({
                     ]}
                 />
 
-                <div className="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-start">
-                    <article className="max-w-narrow min-w-0">
-                        <h1 className="text-3xl leading-snug font-bold text-ink md:text-4xl">
-                            {title}
-                        </h1>
-                        <p className="mt-3 text-lg leading-8 text-ink-muted">
-                            {lead}
-                        </p>
+                <PageBanner title={title} subtitle={lead} />
 
+                <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-start">
+                    <article className="max-w-narrow min-w-0">
                         {draft ? (
                             <Alert
                                 tone="warning"
@@ -153,7 +154,7 @@ export default function StaticPage({
                                 {faqs.map((faq, index) => (
                                     <details
                                         key={index}
-                                        className="group px-4 py-1"
+                                        className="smooth group px-4 py-1"
                                     >
                                         <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 py-2 text-base leading-7 font-semibold text-ink [&::-webkit-details-marker]:hidden">
                                             <h2 className="text-base leading-7 font-semibold">
@@ -211,6 +212,7 @@ export default function StaticPage({
                     </nav>
                 </div>
             </div>
+            <ExtraSections extra={extra} place={page} />
         </>
     );
 }

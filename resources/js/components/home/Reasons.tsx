@@ -1,8 +1,13 @@
+import { useInView } from '@/hooks/useInView';
+import { stagger } from '@/lib/motion';
+import { cn } from '@/lib/utils';
 import type { ItemsSectionData } from '@/types/home';
 import { homeIcon } from './homeIcons';
 
 /** Why VaratiyaBD: heading on the left, plain reasons on the right. */
 export function Reasons({ section }: { section: ItemsSectionData }) {
+    const [ref, seen] = useInView<HTMLUListElement>();
+
     return (
         <section
             aria-labelledby="home-why"
@@ -19,15 +24,19 @@ export function Reasons({ section }: { section: ItemsSectionData }) {
                     {section.subtitle}
                 </p>
             </div>
-            <ul className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
+            <ul ref={ref} className="grid gap-x-10 gap-y-8 sm:grid-cols-2">
                 {section.items.map((item, index) => {
                     const Icon = homeIcon(item.icon);
 
                     return (
-                        <li key={index} className="flex gap-4">
+                        <li key={index} className="group flex gap-4">
                             <Icon
                                 aria-hidden="true"
-                                className="mt-0.5 size-8 shrink-0 text-brand-600"
+                                className={cn(
+                                    'mt-0.5 size-8 shrink-0 text-brand-600 transition-transform duration-300 ease-spring group-hover:scale-125 group-hover:-rotate-6',
+                                    seen && 'animate-nudge',
+                                )}
+                                style={{ animationDelay: stagger(index, 180) }}
                                 strokeWidth={1.75}
                             />
                             <div>

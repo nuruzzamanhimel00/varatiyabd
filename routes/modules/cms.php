@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\CmsPageController;
 use App\Http\Controllers\Admin\HomePageController;
+use App\Http\Controllers\Admin\PageBannerController;
 use App\Http\Controllers\Public\CustomPageController;
 use Illuminate\Support\Facades\Route;
 
@@ -11,6 +12,7 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 | Admin: /admin/pages (overrides of the built-in pages and custom pages).
 | Admin: /admin/homepage (text, pictures and order of the home page sections).
+| Admin: /admin/page-banners (drawn banner of the other public pages).
 | Public: /p/{slug} serves published custom pages; built-in pages keep their
 | own URLs (routes/modules/pages.php) and read their text through the same
 | service. Loaded twice by routes/web.php (root = Bangla, /en = English).
@@ -41,6 +43,16 @@ Route::middleware(['auth', 'approved', 'role:admin'])->prefix('admin/homepage')-
         Route::put('/', [HomePageController::class, 'layout'])->name('layout');
         Route::post('{section}', [HomePageController::class, 'update'])->name('update');
         Route::delete('{section}', [HomePageController::class, 'reset'])->name('reset');
+    });
+});
+
+Route::middleware(['auth', 'approved', 'role:admin'])->prefix('admin/page-banners')->name('admin.page-banners.')->group(function (): void {
+    Route::get('/', [PageBannerController::class, 'index'])->name('index');
+    Route::get('{banner}', [PageBannerController::class, 'edit'])->name('edit');
+
+    Route::middleware('throttle:60,1,admin-cms')->group(function (): void {
+        Route::post('{banner}', [PageBannerController::class, 'update'])->name('update');
+        Route::delete('{banner}', [PageBannerController::class, 'reset'])->name('reset');
     });
 });
 

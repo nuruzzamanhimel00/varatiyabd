@@ -1,5 +1,6 @@
 import { PenLine } from 'lucide-react';
 import { useState } from 'react';
+import { CountUp } from '@/components/motion/CountUp';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
@@ -44,10 +45,14 @@ export function ReviewsSection({ reviews }: { reviews: SellerReviewsProps }) {
                         </p>
                         <StarRating value={summary.average} size="lg" />
                         <p className="text-sm text-ink-muted">
-                            {t('reviews.summary.count', {
-                                plural: summary.count,
-                                count: localizeDigits(summary.count, locale),
-                            })}
+                            <CountUp value={summary.count}>
+                                {(count) =>
+                                    t('reviews.summary.count', {
+                                        plural: summary.count,
+                                        count,
+                                    })
+                                }
+                            </CountUp>
                         </p>
                     </div>
                     <ul

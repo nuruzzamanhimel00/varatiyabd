@@ -3,8 +3,10 @@
 namespace App\Http\Requests\Cms;
 
 use App\Enums\HomeSectionKey;
+use App\Http\Requests\Cms\Concerns\ValidatesBilingualContent;
 use App\Services\Cms\HomeImages;
 use App\Services\Cms\HomePage;
+use App\Support\BilingualText;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
@@ -19,6 +21,8 @@ use Illuminate\Validation\Validator;
  */
 class HomeSectionRequest extends FormRequest
 {
+    use ValidatesBilingualContent;
+
     public function authorize(): bool
     {
         return $this->user()?->isAdmin() === true;
@@ -46,6 +50,10 @@ class HomeSectionRequest extends FormRequest
             $rules += $this->textRules('button', 60, true);
         }
 
+        if ($key->hasSign()) {
+            $rules += $this->textRules('sign', 24, true);
+        }
+
         $range = $key->itemRange();
 
         if ($range !== null) {
@@ -53,8 +61,12 @@ class HomeSectionRequest extends FormRequest
             $rules += $this->textRules('items.*.title', 160, true);
             $rules += $this->textRules('items.*.body', $key === HomeSectionKey::Faq ? 1000 : 320, true);
 
-            if ($key === HomeSectionKey::Why) {
-                $rules['items.*.icon'] = ['required', Rule::in(HomePage::ICONS)];
+            if (HomePage::icons($key) !== []) {
+                $rules['items.*.icon'] = ['required', Rule::in(HomePage::icons($key))];
+            }
+
+            if ($key === HomeSectionKey::Visit) {
+                $rules['items.*.icon'][] = 'distinct';
             }
 
             if ($key === HomeSectionKey::How) {
@@ -68,13 +80,30 @@ class HomeSectionRequest extends FormRequest
             $rules['limit'] = ['required', 'integer', "between:{$limit[0]},{$limit[1]}"];
         }
 
+        if ($key->defaultPlaces() !== null) {
+            $rules['places'] = ['nullable', 'array', 'list'];
+            $rules['places.*'] = ['distinct', Rule::in(HomePage::PLACES)];
+        }
+
         return $rules + match ($key) {
             HomeSectionKey::Hero => [
+                'style' => ['required', Rule::in(HomePage::STYLES)],
                 'interval' => ['required', 'integer', 'between:'.implode(',', HomePage::INTERVAL)],
                 'slides' => ['required', 'array', 'list', 'min:1', 'max:'.HomePage::MAX_SLIDES],
                 'slides.*.image' => ['nullable', 'string', 'max:80'],
                 'slides.*.file' => $this->fileRules(1200, 675),
                 ...$this->textRules('slides.*.alt', 190),
+            ],
+            HomeSectionKey::Stats => [
+                'minimum' => ['required', 'integer', 'between:'.implode(',', HomePage::MINIMUM)],
+                'counters' => ['required', 'array', 'list', 'size:'.count(HomePage::COUNTERS)],
+                'counters.*.source' => ['required', 'distinct', Rule::in(HomePage::COUNTERS)],
+                'counters.*.visible' => ['required', 'boolean'],
+                ...$this->textRules('counters.*.label', 40, true),
+            ],
+            HomeSectionKey::Budget => [
+                'ceiling' => ['required', 'integer', 'min:'.HomePage::MIN_CEILING, Rule::in(HomePage::BUDGETS)],
+                'start' => ['required', 'integer', Rule::in(HomePage::BUDGETS), 'lte:ceiling'],
             ],
             HomeSectionKey::Categories => [
                 'images' => ['nullable', 'array', 'max:50'],
@@ -114,6 +143,10 @@ class HomeSectionRequest extends FormRequest
                     }
                 }
 
+                if ($this->section() === HomeSectionKey::Stats && $this->collect('counters')->filter(fn (mixed $counter): bool => is_array($counter) && (bool) ($counter['visible'] ?? false))->count() < HomePage::MIN_COUNTERS) {
+                    $validator->errors()->add('counters', __('home.validation.counters', ['min' => HomePage::MIN_COUNTERS]));
+                }
+
                 $this->checkPictures($validator);
             },
         ];
@@ -127,6 +160,8 @@ class HomeSectionRequest extends FormRequest
         return [
             'slides.*.file.dimensions' => __('home.validation.image_size', ['size' => '1200×675']),
             'images.*.file.dimensions' => __('home.validation.image_size', ['size' => '800×600']),
+            'start.lte' => __('home.validation.start'),
+            'items.*.icon.distinct' => __('home.validation.spot'),
             'file.dimensions' => __('home.validation.image_size', ['size' => '800×600']),
         ];
     }
@@ -139,15 +174,15 @@ class HomeSectionRequest extends FormRequest
         $names = [];
 
         foreach ([
-            'title' => 'title', 'subtitle' => 'subtitle', 'button' => 'button',
+            'title' => 'title', 'subtitle' => 'subtitle', 'button' => 'button', 'sign' => 'sign', 'counters.*.label' => 'counter_label',
             'items.*.title' => 'item_title', 'items.*.body' => 'item_body', 'slides.*.alt' => 'alt',
         ] as $field => $label) {
-            foreach (HomePage::LOCALES as $locale) {
+            foreach (BilingualText::LOCALES as $locale) {
                 $names["{$field}.{$locale}"] = __("home.attributes.{$label}").' ('.__("cms.attributes.lang_{$locale}").')';
             }
         }
 
-        foreach (['items' => 'items', 'slides' => 'slides', 'interval' => 'interval', 'limit' => 'limit', 'property_ids' => 'properties', 'property_ids.*' => 'properties'] as $field => $label) {
+        foreach (['items' => 'items', 'slides' => 'slides', 'interval' => 'interval', 'style' => 'style', 'minimum' => 'minimum', 'counters' => 'counters', 'limit' => 'limit', 'property_ids' => 'properties', 'property_ids.*' => 'properties', 'places' => 'places', 'places.*' => 'places', 'start' => 'start', 'ceiling' => 'ceiling', 'items.*.icon' => 'icon'] as $field => $label) {
             $names[$field] = __("home.attributes.{$label}");
         }
 
@@ -170,6 +205,10 @@ class HomeSectionRequest extends FormRequest
 
         if ($key->hasButton()) {
             $content['button'] = $this->text('button');
+        }
+
+        if ($key->hasSign()) {
+            $content['sign'] = $this->text('sign');
         }
 
         if ($key->itemRange() !== null) {
@@ -196,13 +235,30 @@ class HomeSectionRequest extends FormRequest
      */
     public function settings(callable $store): ?array
     {
-        return match ($this->section()) {
+        $places = $this->section()->defaultPlaces() === null ? [] : [
+            'places' => array_values((array) $this->validated('places')),
+        ];
+
+        $settings = match ($this->section()) {
             HomeSectionKey::Hero => [
+                'style' => $this->validated('style'),
                 'interval' => (int) $this->validated('interval'),
                 'slides' => array_map(fn (int $index): array => [
                     'image' => $this->picture("slides.{$index}.", HomeImages::WIDE, $store),
                     'alt' => $this->text("slides.{$index}.alt"),
                 ], $this->positions('slides')),
+            ],
+            HomeSectionKey::Stats => [
+                'minimum' => (int) $this->validated('minimum'),
+                'counters' => array_map(fn (int $index): array => [
+                    'source' => $this->validated("counters.{$index}.source"),
+                    'label' => $this->text("counters.{$index}.label"),
+                    'visible' => $this->boolean("counters.{$index}.visible"),
+                ], $this->positions('counters')),
+            ],
+            HomeSectionKey::Budget => [
+                'start' => (int) $this->validated('start'),
+                'ceiling' => (int) $this->validated('ceiling'),
             ],
             HomeSectionKey::Categories => ['images' => $this->categoryPictures($store)],
             HomeSectionKey::Featured => [
@@ -212,8 +268,10 @@ class HomeSectionRequest extends FormRequest
             ],
             HomeSectionKey::Latest, HomeSectionKey::Areas => ['limit' => (int) $this->validated('limit')],
             HomeSectionKey::Owner => ['image' => $this->picture('', HomeImages::CARD, $store)],
-            default => null,
-        };
+            default => [],
+        } + $places;
+
+        return $settings === [] ? null : $settings;
     }
 
     /**
@@ -289,42 +347,5 @@ class HomeSectionRequest extends FormRequest
                 $validator->errors()->add("{$prefix}file", __('home.validation.image_unknown'));
             }
         }
-    }
-
-    /**
-     * @return array<string, list<string>>
-     */
-    private function textRules(string $field, int $max, bool $required = false): array
-    {
-        return [
-            $field => [$required ? 'required' : 'nullable', 'array:'.implode(',', HomePage::LOCALES)],
-            "{$field}.bn" => [$required ? 'required' : 'nullable', 'string', "max:{$max}"],
-            "{$field}.en" => ['nullable', 'string', "max:{$max}"],
-        ];
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function fileRules(int $width, int $height): array
-    {
-        /** @var array{mimes: list<string>, max_kb: int} $images */
-        $images = config('varatiya.uploads.images');
-
-        return [
-            'nullable', 'file', 'image', 'mimes:'.implode(',', $images['mimes']), 'max:'.$images['max_kb'],
-            "dimensions:min_width={$width},min_height={$height},max_width=8000,max_height=8000",
-        ];
-    }
-
-    /**
-     * @return array{bn: string, en: string}
-     */
-    private function text(string $field): array
-    {
-        return [
-            'bn' => trim((string) $this->validated("{$field}.bn")),
-            'en' => trim((string) $this->validated("{$field}.en")),
-        ];
     }
 }

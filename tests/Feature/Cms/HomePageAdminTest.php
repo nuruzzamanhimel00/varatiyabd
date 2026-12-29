@@ -33,6 +33,8 @@ function heroPayload(array $overrides = []): array
     return array_replace([
         'title' => homeText('নতুন শিরোনাম', 'New title'),
         'subtitle' => homeText('নতুন উপশিরোনাম'),
+        'style' => 'photos',
+        'sign' => homeText('ভাড়া হবে', 'To let'),
         'interval' => 8,
         'slides' => [['image' => 'default/hero-dhaka', 'alt' => homeText('ঢাকা')]],
     ], $overrides);
@@ -220,4 +222,138 @@ it('sets a category picture', function (): void {
 
     expect(homeSection('categories')['images'][$category->slug]['src'])->toContain('/home/')
         ->and(homeSection('categories')['images']['residential']['src'])->toBe('/images/home/category-residential-1024.webp');
+});
+
+/**
+ * The numbers form: every counter once, the listed ones switched off.
+ *
+ * @param  list<string>  $hidden
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function statsPayload(array $hidden = [], array $overrides = []): array
+{
+    return array_replace([
+        'title' => homeText('আমাদের মহল্লা', 'Our neighbourhood'),
+        'subtitle' => homeText(''),
+        'minimum' => 1,
+        'counters' => array_map(fn (string $source): array => [
+            'source' => $source, 'visible' => ! in_array($source, $hidden, true), 'label' => homeText("সংখ্যা {$source}", "Number {$source}"),
+        ], array_reverse(HomePage::COUNTERS)),
+    ], $overrides);
+}
+
+it('switches the hero between the drawing and the photos and changes the board', function (): void {
+    expect(homeSection('hero'))->style->toBe('scene')->sign->toBe(__('home.sections.hero.sign', [], 'bn'));
+
+    $this->actingAs($this->admin);
+    $this->post('/admin/homepage/hero', heroPayload())->assertSessionHasNoErrors();
+    expect(homeSection('hero', '/en'))->style->toBe('photos')->sign->toBe('To let');
+
+    $this->post('/admin/homepage/hero', heroPayload(['style' => 'video']))->assertSessionHasErrors('style');
+    $this->post('/admin/homepage/hero', heroPayload(['sign' => homeText(str_repeat('ক', 25))]))->assertSessionHasErrors('sign.bn');
+});
+
+it('saves the order, wording and visibility of the numbers', function (): void {
+    User::factory()->seller()->adminVerified()->create();
+    User::factory()->buyer()->create();
+    Property::factory()->approved()->create();
+
+    $this->actingAs($this->admin)->post('/admin/homepage/stats', statsPayload(['renters']))->assertSessionHasNoErrors();
+
+    $counters = $this->get('/en')->inertiaProps('counters');
+    expect(array_column($counters, 'source'))->toBe(['verified', 'areas', 'owners', 'listings'])
+        ->and($counters[0]['label'])->toBe('Number verified')
+        ->and($this->get('/admin/homepage/stats')->inertiaProps('totals.renters'))->toBe(1);
+});
+
+it('rejects number lists that are too short, repeated, unknown or mostly hidden', function (): void {
+    $this->actingAs($this->admin);
+    $counters = statsPayload()['counters'];
+    $post = fn (array $overrides) => $this->post('/admin/homepage/stats', statsPayload([], $overrides));
+
+    $this->post('/admin/homepage/stats', statsPayload(['listings', 'owners', 'renters', 'areas']))->assertSessionHasErrors('counters');
+    $post(['counters' => array_slice($counters, 1)])->assertSessionHasErrors('counters');
+    $post(['counters' => [$counters[0], $counters[0], ...array_slice($counters, 2)]])->assertSessionHasErrors();
+    $post(['counters' => [['source' => 'admins'] + $counters[0], ...array_slice($counters, 1)]])->assertSessionHasErrors('counters.0.source');
+    $post(['minimum' => 0])->assertSessionHasErrors('minimum');
+
+    expect(HomeSection::query()->count())->toBe(0);
+});
+
+it('saves the approval steps and the stamp', function (): void {
+    $step = ['title' => homeText('ধাপ', 'Step'), 'body' => homeText('বিবরণ', 'Details')];
+    $payload = fn (int $steps): array => ['title' => homeText('ক'), 'sign' => homeText('ঠিক আছে', 'Checked'), 'items' => array_fill(0, $steps, $step)];
+    $this->actingAs($this->admin);
+
+    $this->post('/admin/homepage/approval', $payload(2))->assertSessionHasErrors('items');
+    $this->post('/admin/homepage/approval', $payload(3))->assertSessionHasNoErrors();
+
+    expect(homeSection('approval', '/en'))->sign->toBe('Checked')->items->toHaveCount(3);
+});
+
+/**
+ * The viewing checklist form with one tip per thing in the room.
+ *
+ * @param  list<string>  $spots
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function visitPayload(array $spots, array $overrides = []): array
+{
+    return array_replace([
+        'title' => homeText('দেখে নিন', 'Check this'),
+        'sign' => homeText('শেষ', 'Done'),
+        'button' => homeText('আরও', 'More'),
+        'items' => array_map(fn (string $spot): array => ['icon' => $spot, 'title' => homeText("জিনিস {$spot}", $spot), 'body' => homeText('বিবরণ')], $spots),
+    ], $overrides);
+}
+
+it('saves the budget slider and rejects amounts it does not stop at', function (): void {
+    Property::factory()->approved()->create(['monthly_rent' => 9000]);
+    $payload = fn (mixed $start, mixed $ceiling): array => ['title' => homeText('বাজেট'), 'button' => homeText('দেখুন'), 'start' => $start, 'ceiling' => $ceiling];
+    $this->actingAs($this->admin);
+
+    foreach ([[11111, 50000, 'start'], [50000, 20000, 'start'], [5000, 10000, 'ceiling'], ['', 20000, 'start']] as [$start, $ceiling, $field]) {
+        $this->post('/admin/homepage/budget', $payload($start, $ceiling))->assertSessionHasErrors($field);
+    }
+
+    $this->post('/admin/homepage/budget', $payload(10000, 30000))->assertSessionHasNoErrors();
+    $budget = $this->get('/')->inertiaProps('budget');
+
+    expect($budget['stops'][$budget['start']])->toBe(10000)->and(end($budget['stops']))->toBe(30000);
+});
+
+it('saves the viewing checklist with a different thing in the room for each tip', function (): void {
+    $this->actingAs($this->admin);
+
+    $this->post('/admin/homepage/visit', visitPayload(['lock', 'water', 'lock', 'wall']))->assertSessionHasErrors('items.2.icon');
+    $this->post('/admin/homepage/visit', visitPayload(['lock', 'water', 'star', 'wall']))->assertSessionHasErrors('items.2.icon');
+    $this->post('/admin/homepage/visit', visitPayload(['lock', 'water', 'wall']))->assertSessionHasErrors('items');
+    $this->post('/admin/homepage/visit', visitPayload(['water', 'lock', 'papers', 'wall']))->assertSessionHasNoErrors();
+
+    $section = homeSection('visit', '/en');
+    expect($section)->sign->toBe('Done')->and(array_column($section['items'], 'icon'))->toBe(['water', 'lock', 'papers', 'wall']);
+});
+
+it('puts a section on the pages an admin ticks, whether or not the home page shows it', function (): void {
+    $this->actingAs($this->admin);
+    $spots = ['lock', 'water', 'wall', 'papers'];
+    $on = fn (string $url): array => array_column($this->get($url)->assertOk()->inertiaProps('extra.sections') ?? [], 'key');
+
+    $this->post('/admin/homepage/visit', visitPayload($spots, ['places' => ['terms']]))->assertSessionHasErrors('places.0');
+    $this->post('/admin/homepage/visit', visitPayload($spots, ['places' => ['help']]))->assertSessionHasNoErrors();
+    HomeSection::query()->where('key', 'visit')->update(['is_visible' => false]);
+    HomePage::forget();
+
+    expect($on('/help'))->toBe(['visit'])
+        ->and($on('/safety'))->toBe([])
+        ->and(homeSection('visit'))->toBeNull();
+
+    // Every box unticked: the browser then sends no list at all.
+    $this->post('/admin/homepage/visit', visitPayload($spots))->assertSessionHasNoErrors();
+    expect($on('/help'))->toBe([])->and($on('/safety'))->toBe([]);
+
+    $this->delete('/admin/homepage/visit');
+    expect($on('/safety'))->toBe(['visit']);
 });

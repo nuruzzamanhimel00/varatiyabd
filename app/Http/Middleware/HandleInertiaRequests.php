@@ -2,17 +2,20 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\PageBannerKey;
 use App\Http\Resources\Public\Localized;
 use App\Models\User;
 use App\Models\UserRoleAssignment;
 use App\Services\Ads;
 use App\Services\Cms\CmsPages;
+use App\Services\Cms\PageBanners;
 use App\Services\Map\MapSettings;
 use App\Services\ReferenceData;
 use App\Services\Search\DiscoveryStats;
 use App\Services\Settings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -68,6 +71,7 @@ class HandleInertiaRequests extends Middleware
             'ads' => fn (): ?array => app(Ads::class)->shared(),
             'cmsFooterPages' => fn (): array => app(CmsPages::class)->footerLinks(),
             'siteNav' => fn (): array => $this->siteNav(),
+            'banner' => fn (): ?array => $this->banner($request),
             'config' => [
                 'currency' => config('varatiya.currency.symbol'),
                 'radiusOptions' => $map->radiusOptions(),
@@ -80,6 +84,19 @@ class HandleInertiaRequests extends Middleware
                 ],
             ],
         ];
+    }
+
+    /**
+     * The drawn banner of this page, for the public pages that have one.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function banner(Request $request): ?array
+    {
+        $name = $request->route()?->getName();
+        $key = PageBannerKey::forRoute($name === null ? null : Str::chopStart($name, 'en.'));
+
+        return $key === null ? null : app(PageBanners::class)->present($key);
     }
 
     /**

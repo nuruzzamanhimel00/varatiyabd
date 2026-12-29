@@ -71,7 +71,7 @@ export default function AdminDashboard() {
                     <li>
                         <StatCard
                             label={t('admin.dashboard.attention.users')}
-                            value={n(pendingUsers)}
+                            value={pendingUsers}
                             hint={
                                 pendingUsers === 0
                                     ? t('admin.dashboard.attention.clear')
@@ -87,7 +87,7 @@ export default function AdminDashboard() {
                     <li>
                         <StatCard
                             label={t('admin.dashboard.attention.properties')}
-                            value={n(pendingProperties)}
+                            value={pendingProperties}
                             hint={
                                 pendingProperties === 0
                                     ? t('admin.dashboard.attention.clear')
@@ -105,7 +105,7 @@ export default function AdminDashboard() {
                     <li>
                         <StatCard
                             label={t('admin.dashboard.attention.reports')}
-                            value={n(stats.reports.open)}
+                            value={stats.reports.open}
                             hint={
                                 stats.reports.open === 0
                                     ? t('admin.dashboard.attention.clear')
@@ -123,7 +123,7 @@ export default function AdminDashboard() {
                     <li>
                         <StatCard
                             label={t('admin.dashboard.attention.tickets')}
-                            value={n(stats.support.open_tickets)}
+                            value={stats.support.open_tickets}
                             hint={
                                 stats.support.open_tickets === 0
                                     ? t('admin.dashboard.attention.clear')
@@ -143,7 +143,7 @@ export default function AdminDashboard() {
                     <li>
                         <StatCard
                             label={t('admin.dashboard.attention.messages')}
-                            value={n(stats.support.new_messages)}
+                            value={stats.support.new_messages}
                             hint={
                                 stats.support.new_messages === 0
                                     ? t('admin.dashboard.attention.clear')
@@ -163,7 +163,7 @@ export default function AdminDashboard() {
                     <li>
                         <StatCard
                             label={t('admin.dashboard.attention.visits')}
-                            value={n(stats.support.pending_visits)}
+                            value={stats.support.pending_visits}
                             hint={
                                 stats.support.pending_visits === 0
                                     ? t('admin.dashboard.attention.clear')
@@ -191,21 +191,21 @@ export default function AdminDashboard() {
                     <li>
                         <StatCard
                             label={t('admin.dashboard.recent.users')}
-                            value={n(stats.users.new_7d)}
+                            value={stats.users.new_7d}
                             icon={<UserPlus />}
                         />
                     </li>
                     <li>
                         <StatCard
                             label={t('admin.dashboard.recent.properties')}
-                            value={n(stats.properties.new_7d)}
+                            value={stats.properties.new_7d}
                             icon={<Building2 />}
                         />
                     </li>
                     <li>
                         <StatCard
                             label={t('admin.dashboard.recent.inquiries7')}
-                            value={n(stats.inquiries.last_7d)}
+                            value={stats.inquiries.last_7d}
                             hint={
                                 t('admin.dashboard.recent.inquiries30') +
                                 ': ' +
@@ -217,7 +217,7 @@ export default function AdminDashboard() {
                     <li>
                         <StatCard
                             label={t('admin.dashboard.recent.reportsReviewing')}
-                            value={n(stats.reports.reviewing)}
+                            value={stats.reports.reviewing}
                             icon={<Flag />}
                             href={reportsIndex.url({
                                 query: { status: 'reviewing' },

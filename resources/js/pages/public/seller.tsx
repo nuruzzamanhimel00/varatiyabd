@@ -5,6 +5,7 @@ import { Breadcrumbs } from '@/components/discovery/Breadcrumbs';
 import { Seo } from '@/components/discovery/Seo';
 import { useNavigationState } from '@/components/discovery/useNavigationState';
 import { PropertyCardFavourite } from '@/components/engagement/PropertyCardFavourite';
+import { CountUp } from '@/components/motion/CountUp';
 import { PropertyCard } from '@/components/property/PropertyCard';
 import { PropertyCardSkeletonGrid } from '@/components/property/PropertyCardSkeleton';
 import { ReviewsSection } from '@/components/reviews/ReviewsSection';
@@ -21,7 +22,7 @@ import {
 import { useLocale } from '@/hooks/useLocale';
 import { useT } from '@/hooks/useT';
 import { PublicLayout } from '@/layouts/PublicLayout';
-import { formatDate, formatNumber, formatTaka } from '@/lib/format';
+import { formatDate, formatTaka } from '@/lib/format';
 import { publicNav } from '@/lib/nav';
 import type { SellerReviewsProps } from '@/types/reviews';
 import type { SellerPageProps } from '@/types/seller';
@@ -86,26 +87,28 @@ export default function SellerProfile({
                                     aria-hidden="true"
                                     className="size-4 text-brand-500"
                                 />
-                                {t('sellers.stats.active', {
-                                    plural: seller.active_count,
-                                    count: formatNumber(
-                                        seller.active_count,
-                                        locale,
-                                    ),
-                                })}
+                                <CountUp value={seller.active_count}>
+                                    {(count) =>
+                                        t('sellers.stats.active', {
+                                            plural: seller.active_count,
+                                            count,
+                                        })
+                                    }
+                                </CountUp>
                             </li>
                             <li className="flex items-center gap-1.5">
                                 <Store
                                     aria-hidden="true"
                                     className="size-4 text-brand-500"
                                 />
-                                {t('sellers.stats.previous', {
-                                    plural: seller.previous_count,
-                                    count: formatNumber(
-                                        seller.previous_count,
-                                        locale,
-                                    ),
-                                })}
+                                <CountUp value={seller.previous_count}>
+                                    {(count) =>
+                                        t('sellers.stats.previous', {
+                                            plural: seller.previous_count,
+                                            count,
+                                        })
+                                    }
+                                </CountUp>
                             </li>
                         </ul>
 

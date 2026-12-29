@@ -277,7 +277,7 @@ Checklist and target rules documented; no hardening applied yet.
 - Evidence: Pest 2129 passed on SQLite (three parts); 316 map, discovery and place tests on MySQL `varatiyabd_test`; 42 JS tests; PHPStan 0; Pint, `types:check`, `npm run check` pass. No migration, no new dependency, no frontend source change.
 - Not verified: many visitors at once, self-hosted OSRM and Photon, and the open points of Stage C.
 
-## New home page, home page CMS, navigation (2026-12-29) — uncommitted in the working tree
+## New home page, home page CMS, navigation (2026-12-29) — committed as `3869249`
 
 - Navigation: "প্রপার্টি খুঁজুন" (`/properties`), map search, and menus for categories, areas and more, on desktop and in the mobile drawer. New footer. Shared prop `siteNav`.
 - Home page: photo slider, wider search (division, district, category, type, highest rent), categories, selected listings, live map, latest, areas, how it works, reasons, owner invitation, FAQ. All listings and numbers are live data. The three ad places are kept.
@@ -287,10 +287,28 @@ Checklist and target rules documented; no hardening applied yet.
 - Browser (headless Chrome, temporary SQLite copy of the dev data): home at 375 and 1280 px in Bangla and 768 px in English, header at 1280 px in both languages signed in and out, menus, slider, search, near me allowed and denied, map, listing page, login redirect for posting, every admin section saved, upload, wrong files, restore. No console errors. Fixed on the way: a slide with a new picture moved to the end of the list.
 - Not verified: Safari, Firefox and a real phone; the ad places with ads switched on; Bangla copy not reviewed by a native speaker.
 
+## Animated home page sections and page banners (2026-12-29) — uncommitted in the working tree
+
+- Home page: drawn street hero (the photo slider stays as a choice), two new sections (`stats`, live totals on a pop-up map; `approval`, how a listing is approved), and motion in categories, areas, how it works, reasons and owner invitation.
+- Other pages: drawn banner on listings, category, area, about, how it works, safety, help, FAQ, contact, sign in, registration and password recovery; drawing on 404 and empty search results; numbers count up on the seller page.
+- CMS: `/admin/homepage` has the new sections and fields; new `/admin/page-banners`. New table `page_banners` (migrated on the dev DB, no seed). No new dependency.
+- Evidence: Pest 2185 passed on SQLite (three parts); 259 CMS and discovery tests on MySQL `varatiyabd_test`; 49 JS tests; PHPStan 0; Pint, `types:check`, `vp check`, build pass. Home page grew by about 14 KB gzip (12 JS, 2 CSS) against a build of `3869249`.
+- Browser (headless Chrome, temporary SQLite copy of the dev data): 13 public pages and the home page at 375, 768 and 1280 px, hover, tap, keyboard, reduced motion, search, seller sign-in to the post form, admin edits, wrong picture, own picture, hide and restore. Layout shift 0.0016, no console errors. Fixed on the way: the category door did not open on hover after its entrance, and the approval stamp could land early.
+- Not verified: Safari, Firefox and a real phone; Bangla copy not reviewed by a native speaker.
+
+## Interactive sections across the site (2026-12-29) — uncommitted in the working tree
+
+- Home page: `budget` (rent slider, live counts per category, windows light up) and `visit` (viewing checklist on a drawn room). Text and settings in `/admin/homepage`; no new table or dependency.
+- `stats`, `budget`, `approval` and `visit` can be put on about, how it works, safety, help and the listing page from the CMS.
+- Listing page: total cost for a chosen number of months; the card photo grows into the gallery. The list no longer turns into skeletons while a listing opens.
+- Elsewhere: a house grows with the steps of the listing form, dashboard numbers count up, the heart beats when a listing is saved, the bell rings for new notifications, FAQ answers open smoothly.
+- Evidence: EVIDENCE
+- Not verified: Safari, Firefox and a real phone; Bangla copy not reviewed by a native speaker. The text of the cost section is in the code, not the CMS.
+
 ## Next recommended task
 
-The user reviews and commits the new home page. Still open from the map system: try the navigation outdoors with a phone over HTTPS and, before launch, a production tile provider (`MAP_TILE_URL`) and a decision on self-hosting OSRM and Photon (`docs/map.md`).
+The user reviews and commits the animated and interactive sections. Still open from the map system: try the navigation outdoors with a phone over HTTPS and, before launch, a production tile provider (`MAP_TILE_URL`) and a decision on self-hosting OSRM and Photon (`docs/map.md`).
 
 ## Last updated
 
-2026-12-29 — Home page, its CMS and the new navigation finished and uncommitted. Nothing committed to `master`, nothing pushed.
+2026-12-29 — Interactive sections finished; they and the animated sections and banners are uncommitted. Nothing pushed.

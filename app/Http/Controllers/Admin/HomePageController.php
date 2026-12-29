@@ -14,6 +14,7 @@ use App\Services\Cms\HomeImages;
 use App\Services\Cms\HomePage;
 use App\Services\PropertySearch;
 use App\Services\ReferenceData;
+use App\Services\Search\DiscoveryStats;
 use App\Services\Search\PropertyFilters;
 use App\Support\ActivityLogger;
 use Illuminate\Http\JsonResponse;
@@ -84,7 +85,7 @@ class HomePageController extends Controller
         return back()->with('success', __('home.flash.layout_saved'));
     }
 
-    public function edit(HomeSectionKey $section, ReferenceData $reference): Response
+    public function edit(HomeSectionKey $section, ReferenceData $reference, DiscoveryStats $stats): Response
     {
         $current = $this->page->find($section);
         $pictures = [];
@@ -107,8 +108,13 @@ class HomePageController extends Controller
                 'name' => Localized::pick($category['name_bn'], $category['name_en']) ?? $category['slug'],
             ], $reference->categories()),
             'listings' => $this->pickedListings($current['settings']['property_ids']),
-            'icons' => HomePage::ICONS,
+            'icons' => HomePage::icons($section),
+            'places' => HomePage::PLACES,
+            'budgets' => HomePage::BUDGETS,
+            'min_ceiling' => HomePage::MIN_CEILING,
             'interval_range' => HomePage::INTERVAL,
+            'minimum_range' => HomePage::MINIMUM,
+            'totals' => $section === HomeSectionKey::Stats ? $stats->communityCounts() : (object) [],
             'max_slides' => HomePage::MAX_SLIDES,
         ]);
     }

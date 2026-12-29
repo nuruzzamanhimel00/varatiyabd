@@ -185,5 +185,7 @@
     "activity.place.import_previewed": "স্থান ইমপোর্টের ফাইলের প্রিভিউ দেখেছেন",
     "activity.place.imported": "ফাইল থেকে স্থান ইমপোর্ট করেছেন",
     "activity.place.suggested": "একটি অনুপস্থিত স্থানের পরামর্শ দিয়েছেন",
-    "activity.place.withdrawn": "একটি স্থানের পরামর্শ প্রত্যাহার করেছেন"
+    "activity.place.withdrawn": "একটি স্থানের পরামর্শ প্রত্যাহার করেছেন",
+    "activity.page_banner.updated": "একটি পেজ ব্যানার সম্পাদনা করেছেন",
+    "activity.page_banner.reset": "একটি পেজ ব্যানার আগের অবস্থায় ফিরিয়েছেন"
 }

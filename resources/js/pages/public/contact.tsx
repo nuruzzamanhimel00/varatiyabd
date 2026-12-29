@@ -23,6 +23,7 @@ import { useLocale } from '@/hooks/useLocale';
 import { useT } from '@/hooks/useT';
 import { localizeDigits } from '@/lib/format';
 import { publicNav } from '@/lib/nav';
+import { PageBanner } from '@/components/layout/PageBanner';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { store } from '@/routes/contact';
 import { create as createTicket } from '@/routes/support';
@@ -68,6 +69,7 @@ export default function Contact() {
         prefill,
         limits,
         seo,
+        banner,
     } = usePage<Props>().props;
     const [token, setToken] = useState(freshToken);
     const [sent, setSent] = useState(false);
@@ -351,16 +353,12 @@ export default function Contact() {
                         { label: t('nav.contact') },
                     ]}
                 />
-                <div className="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-                    <div className="max-w-narrow min-w-0">
-                        <h1 className="text-3xl leading-snug font-bold text-ink md:text-4xl">
-                            {t('support.contact.heading')}
-                        </h1>
-                        <p className="mt-3 mb-6 text-lg leading-8 text-ink-muted">
-                            {t('support.contact.lead')}
-                        </p>
-                        {body}
-                    </div>
+                <PageBanner
+                    title={banner?.title ?? t('support.contact.heading')}
+                    subtitle={banner?.subtitle ?? t('support.contact.lead')}
+                />
+                <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+                    <div className="max-w-narrow min-w-0">{body}</div>
 
                     <aside className="space-y-4">
                         {hasDirectContact ? (

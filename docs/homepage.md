@@ -1,6 +1,6 @@
-# Home page
+# Home page and page banners
 
-How the home page is built, what admins can change, and where its pictures come from.
+How the home page, the sections it shares with other pages and the drawn banners of the other public pages are built, what admins can change, and where the pictures come from.
 
 ## In short
 
@@ -12,18 +12,32 @@ How the home page is built, what admins can change, and where its pictures come 
 
 The keys are in `App\Enums\HomeSectionKey`, in the default order. The hero is always first and always visible.
 
-| Key          | What it shows                                               | Settings besides title and subtitle                           |
-| ------------ | ----------------------------------------------------------- | ------------------------------------------------------------- |
-| `hero`       | Photo slider and search                                     | 1 to 5 slides with alt text, seconds between slides (4 to 15) |
-| `categories` | Main categories with a photo, and types that have listings  | One picture per category                                      |
-| `featured`   | Selected listings                                           | Automatic or hand-picked, how many                            |
-| `map`        | Small live map                                              | Button text. Left out while the map search is switched off    |
-| `latest`     | Newest listings that are not already under `featured`       | How many                                                      |
-| `areas`      | Areas with the most listings, districts, newly listed areas | How many                                                      |
-| `how`        | Steps for seekers and for owners                            | Steps; at least one in each group                             |
-| `why`        | Reasons                                                     | Reasons with an icon from a fixed list                        |
-| `owner`      | Invitation to post a listing                                | Button text, picture                                          |
-| `faq`        | Questions and answers                                       | Questions                                                     |
+| Key          | What it shows                                               | Settings besides title and subtitle                                                                          |
+| ------------ | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `hero`       | Drawn street (or photo slider) and search                   | Drawing or photos, text on the "to let" board, 1 to 5 slides with alt text, seconds between slides (4 to 15) |
+| `categories` | Main categories with a photo, and types that have listings  | One picture per category                                                                                     |
+| `featured`   | Selected listings                                           | Automatic or hand-picked, how many                                                                           |
+| `stats`      | Live totals as a pop-up map                                 | Order, wording and visibility of the six numbers (at least three visible), smallest number worth showing     |
+| `map`        | Small live map                                              | Button text. Left out while the map search is switched off                                                   |
+| `budget`     | Rent slider over a street; windows light up per category    | Where the slider starts, highest budget, other pages                                                         |
+| `latest`     | Newest listings that are not already under `featured`       | How many                                                                                                     |
+| `areas`      | Areas with the most listings, districts, newly listed areas | How many                                                                                                     |
+| `how`        | Steps for seekers and for owners                            | Steps; at least one in each group                                                                            |
+| `approval`   | How a listing gets approved                                 | 3 to 5 steps, text on the stamp                                                                              |
+| `why`        | Reasons                                                     | Reasons with an icon from a fixed list                                                                       |
+| `visit`      | Viewing checklist on a drawn room                           | 4 to 7 tips, each tied to a different thing in the room, stamp and button text, other pages                  |
+| `owner`      | Invitation to post a listing                                | Button text, picture, text on the "to let" board                                                             |
+| `faq`        | Questions and answers                                       | Questions                                                                                                    |
+
+The numbers are public listings, approved owners, approved renters, areas with listings, verified owners and rented listings (`DiscoveryStats::communityCounts()`). Pending, suspended and blocked accounts are not counted. A number below the chosen minimum is left out, and with fewer than three left the whole section is hidden.
+
+The budget slider stops at the rents in `HomePage::BUDGETS`. Each category has its live count per stop (`DiscoveryStats::countsUpTo()`), and the links open the same listings through `max_rent`. The section is left out when no public listing is within the highest budget.
+
+### Sections on other pages
+
+`stats`, `budget`, `approval` and `visit` can also be on about, how it works, safety, help and every listing page (`HomePage::PLACES`, ticked under "Other pages to show it on"). Until an admin saves: `stats` on about, `approval` on how it works, `visit` on safety and listings (`HomeSectionKey::defaultPlaces()`). Hiding a section on the home page does not change the other pages.
+
+`App\Services\Cms\SectionFigures` adds the live numbers and builds the `extra` prop; `ExtraSections.tsx` draws it.
 
 "Featured" is not a paid or stored flag. Hand-picked listings come first, and free places are filled with public listings that have a photo, verified owners first, then the newest. A picked listing that is rented, hidden or expired drops out by itself, and the admin page says so.
 
@@ -55,13 +69,31 @@ All built-in pictures are under the [Pexels License](https://www.pexels.com/lice
 | `category-industrial`  | Warehouse with Concrete Floors             | Tiger Lily      | <https://www.pexels.com/photo/warehouse-with-concrete-floors-4483610/> |
 | `owner`                | White apartment buildings with balconies   | Dropshado       | <https://www.pexels.com/photo/7672061/>                                |
 
+## Page banners
+
+`App\Enums\PageBannerKey` lists the public pages with a banner and `forRoute()` maps route names to them. The current page's banner is the shared Inertia prop `banner`, or null when the page has none.
+
+- Admin: `/admin/page-banners` (`Admin\PageBannerController`): show or hide, one of seven drawings, or an own picture (800×600 or larger). "Restore the original" keeps the visibility.
+- Text: listings, contact, sign in, registration and password recovery have their own title and subtitle. About, how it works, safety, help and FAQ take theirs from `/admin/pages`; category and area pages name the category or area.
+- Table `page_banners`; a row exists only after a save. `App\Services\Cms\PageBanners` puts it over `lang/{bn,en}/banners.php` and shows the built-in banner if the table cannot be read.
+- Browser: `PageBanner.tsx` for ordinary pages, `AuthLayout.tsx` for the sign-in pages.
+- The drawing on the 404 page and on empty search results is part of the code, not the CMS.
+
+## Drawings and motion
+
+- Drawings are our own SVG in `resources/js/components/art/`. Motion is CSS in `resources/css/motion.css` and four hooks (`useInView`, `useCountUp`, `useTilt`, `useGlide`). There is no animation library.
+- Only `transform` and `opacity` move. An entrance ends within five seconds; after that things move only when someone points, taps or focuses.
+- With reduced motion everything shows its final state. Nothing is told by hover alone, and screen readers get the final number, not the counting.
+- From a card to its listing the photo grows into the gallery with the browser's own view transition (`lib/listingPhoto.ts`). Only one element may carry the name `listing-photo`. Browsers without view transitions just open the page.
+- An element that also moves on hover must not keep the last frame of its entrance (`both` or `forwards`): that frame wins over the hover style.
+
 ## Rules to keep
 
 - Everything an admin types is plain text. No field takes HTML or a link; button targets are fixed in the code.
 - A saved picture name must be one the section already uses, so a request cannot point the page at another file.
 - All admin routes need `auth`, `approved` and `role:admin`, and changes go to the activity log.
 - The home page looks up the viewer's favourites in one query for both lists (`CardFavouritesTest`).
-- The slider has a pause button, waits while the pointer or focus is on it, and does not start by itself with reduced motion.
+- The photo slider has a pause button, waits while the pointer or focus is on it, and does not start by itself with reduced motion.
 
 ## Hero search
 

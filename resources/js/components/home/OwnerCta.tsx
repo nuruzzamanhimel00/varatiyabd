@@ -1,4 +1,6 @@
+import { ToLetSign } from '@/components/art/ToLetSign';
 import { ButtonLink } from '@/components/ui';
+import { useInView } from '@/hooks/useInView';
 import { dashboardNav } from '@/lib/nav';
 import type { ButtonSectionData, HomeImageData } from '@/types/home';
 import { HomeImage } from './HomeImage';
@@ -7,8 +9,10 @@ import { HomeImage } from './HomeImage';
 export function OwnerCta({
     section,
 }: {
-    section: ButtonSectionData & { image: HomeImageData };
+    section: ButtonSectionData & { image: HomeImageData; sign: string };
 }) {
+    const [ref, seen] = useInView<HTMLDivElement>();
+
     return (
         <section
             aria-labelledby="home-owner"
@@ -33,7 +37,7 @@ export function OwnerCta({
                         {section.button}
                     </ButtonLink>
                 </div>
-                <div className="relative min-h-56 overflow-hidden">
+                <div ref={ref} className="relative min-h-56 overflow-hidden">
                     <HomeImage
                         image={section.image}
                         alt=""
@@ -41,6 +45,12 @@ export function OwnerCta({
                         width={1600}
                         height={1200}
                     />
+                    {seen ? (
+                        <ToLetSign
+                            text={section.sign}
+                            className="absolute top-0 left-6 text-lg"
+                        />
+                    ) : null}
                 </div>
             </div>
         </section>

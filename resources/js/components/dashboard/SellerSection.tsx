@@ -43,7 +43,7 @@ function StatsPanel() {
                 <li>
                     <StatCard
                         label={t('dashboard.stats.views')}
-                        value={n(stats.totals.views)}
+                        value={stats.totals.views}
                         hint={last30(stats.last_30_days.views)}
                         icon={<Eye />}
                     />
@@ -51,7 +51,7 @@ function StatsPanel() {
                 <li>
                     <StatCard
                         label={t('dashboard.stats.inquiries')}
-                        value={n(stats.totals.inquiries)}
+                        value={stats.totals.inquiries}
                         hint={last30(stats.last_30_days.inquiries)}
                         icon={<MessageSquare />}
                         href={inquiriesIndex.url({
@@ -62,7 +62,7 @@ function StatsPanel() {
                 <li>
                     <StatCard
                         label={t('dashboard.stats.favourites')}
-                        value={n(stats.totals.favourites)}
+                        value={stats.totals.favourites}
                         hint={last30(stats.last_30_days.favourites)}
                         icon={<Heart />}
                     />
@@ -70,7 +70,7 @@ function StatsPanel() {
                 <li>
                     <StatCard
                         label={t('dashboard.stats.active')}
-                        value={n(stats.totals.active_listings)}
+                        value={stats.totals.active_listings}
                         icon={<Building2 />}
                         href={index.url({ query: { status: 'approved' } })}
                     />
@@ -78,7 +78,7 @@ function StatsPanel() {
                 <li>
                     <StatCard
                         label={t('dashboard.stats.pending')}
-                        value={n(stats.totals.pending_listings)}
+                        value={stats.totals.pending_listings}
                         icon={<Clock />}
                         href={index.url({ query: { status: 'pending' } })}
                     />

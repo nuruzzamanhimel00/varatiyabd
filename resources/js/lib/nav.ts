@@ -53,6 +53,7 @@ export const adminNav = {
     support: '/admin/support-tickets',
     contactMessages: '/admin/contact-messages',
     homepage: '/admin/homepage',
+    pageBanners: '/admin/page-banners',
     pages: '/admin/pages',
     emailTemplates: '/admin/email-templates',
     emailLogs: '/admin/email-logs',

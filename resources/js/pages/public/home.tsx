@@ -2,8 +2,11 @@ import type { ReactNode } from 'react';
 import { Fragment } from 'react';
 import { AdSlot, AdSlotListItem } from '@/components/ads/AdSlot';
 import { Seo } from '@/components/discovery/Seo';
+import { Approval } from '@/components/home/Approval';
 import { Areas } from '@/components/home/Areas';
+import { Budget } from '@/components/home/Budget';
 import { Categories } from '@/components/home/Categories';
+import { Counters } from '@/components/home/Counters';
 import { Faq } from '@/components/home/Faq';
 import { Hero } from '@/components/home/Hero';
 import { HowItWorks } from '@/components/home/HowItWorks';
@@ -11,6 +14,7 @@ import { Listings } from '@/components/home/Listings';
 import { MapSection } from '@/components/home/MapSection';
 import { OwnerCta } from '@/components/home/OwnerCta';
 import { Reasons } from '@/components/home/Reasons';
+import { Visit } from '@/components/home/Visit';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { withoutFeatured } from '@/lib/home';
 import type { HomePageProps, HomeSection } from '@/types/home';
@@ -32,10 +36,21 @@ export default function Home({ sections, seo, ...data }: HomePageProps) {
                 return (
                     <Hero
                         section={section}
+                        categories={data.categories}
                         options={data.options}
                         publicTotal={data.publicTotal}
                     />
                 );
+            case 'stats':
+                return <Counters section={section} counters={data.counters} />;
+            case 'budget':
+                return data.budget ? (
+                    <Budget section={section} figures={data.budget} />
+                ) : null;
+            case 'visit':
+                return <Visit section={section} />;
+            case 'approval':
+                return <Approval section={section} />;
             case 'categories':
                 return (
                     <Categories

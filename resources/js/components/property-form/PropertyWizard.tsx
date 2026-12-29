@@ -31,6 +31,7 @@ import {
     stepForError,
 } from './form-helpers';
 import type { StepId } from './form-helpers';
+import { HouseProgress } from './HouseProgress';
 import {
     BasicsStep,
     ContactStep,
@@ -164,83 +165,97 @@ export function PropertyWizard(page: PropertyFormPageProps) {
 
     return (
         <form onSubmit={onSubmit} noValidate className="space-y-6">
-            <nav aria-label={t('properties.steps.label')}>
-                <p className="text-sm font-medium text-ink-muted md:hidden">
-                    {t('properties.steps.progress', {
-                        current: stepIndex + 1,
-                        total: STEP_IDS.length,
-                        name: stepName(step),
-                    })}
-                </p>
-                <div
-                    className="mt-2 h-1.5 overflow-hidden rounded-pill bg-surface-sunken md:hidden"
-                    aria-hidden="true"
-                >
+            <nav
+                aria-label={t('properties.steps.label')}
+                className="flex items-end gap-4"
+            >
+                <HouseProgress
+                    step={stepIndex}
+                    className="w-16 shrink-0 md:w-24"
+                />
+                <div className="min-w-0 flex-1">
+                    <p className="text-sm font-medium text-ink-muted md:hidden">
+                        {t('properties.steps.progress', {
+                            current: stepIndex + 1,
+                            total: STEP_IDS.length,
+                            name: stepName(step),
+                        })}
+                    </p>
                     <div
-                        className="h-full bg-brand-600 transition-all motion-reduce:transition-none"
-                        style={{
-                            width: `${((stepIndex + 1) / STEP_IDS.length) * 100}%`,
-                        }}
-                    />
-                </div>
-                <ol className="hidden flex-wrap gap-2 md:flex">
-                    {STEP_IDS.map((id, index) => {
-                        const active = index === stepIndex;
-                        const hasError = errorMessages.some(
-                            ([key]) => stepForError(key) === id,
-                        );
+                        className="mt-2 h-1.5 overflow-hidden rounded-pill bg-surface-sunken md:hidden"
+                        aria-hidden="true"
+                    >
+                        <div
+                            className="h-full bg-brand-600 transition-all motion-reduce:transition-none"
+                            style={{
+                                width: `${((stepIndex + 1) / STEP_IDS.length) * 100}%`,
+                            }}
+                        />
+                    </div>
+                    <ol className="hidden flex-wrap gap-2 md:flex">
+                        {STEP_IDS.map((id, index) => {
+                            const active = index === stepIndex;
+                            const hasError = errorMessages.some(
+                                ([key]) => stepForError(key) === id,
+                            );
 
-                        return (
-                            <li key={id} className="min-w-32 flex-1">
-                                <button
-                                    type="button"
-                                    onClick={() => go(index)}
-                                    aria-current={active ? 'step' : undefined}
-                                    className={cn(
-                                        'flex min-h-11 w-full items-center gap-2 rounded-control border px-3 py-2 text-start text-sm font-medium transition-colors',
-                                        active
-                                            ? 'border-brand-600 bg-brand-50 text-brand-800'
-                                            : 'border-line bg-surface text-ink-muted hover:bg-surface-sunken',
-                                        hasError && 'border-danger-solid',
-                                    )}
-                                >
-                                    <span
-                                        aria-hidden="true"
+                            return (
+                                <li key={id} className="min-w-32 flex-1">
+                                    <button
+                                        type="button"
+                                        onClick={() => go(index)}
+                                        aria-current={
+                                            active ? 'step' : undefined
+                                        }
                                         className={cn(
-                                            'inline-flex size-6 shrink-0 items-center justify-center rounded-full text-xs',
+                                            'flex min-h-11 w-full items-center gap-2 rounded-control border px-3 py-2 text-start text-sm font-medium transition-colors',
                                             active
-                                                ? 'bg-brand-600 text-white'
-                                                : 'bg-surface-sunken text-ink-muted',
+                                                ? 'border-brand-600 bg-brand-50 text-brand-800'
+                                                : 'border-line bg-surface text-ink-muted hover:bg-surface-sunken',
+                                            hasError && 'border-danger-solid',
                                         )}
                                     >
-                                        {index < stepIndex ? (
-                                            <Check className="size-4" />
-                                        ) : (
-                                            localizeDigits(index + 1, locale)
-                                        )}
-                                    </span>
-                                    <span
-                                        className="line-clamp-2"
-                                        title={stepName(id)}
-                                    >
-                                        {stepName(id)}
-                                    </span>
-                                    {hasError ? (
-                                        <>
-                                            <CircleAlert
-                                                aria-hidden="true"
-                                                className="ms-auto size-4 shrink-0 text-danger-fg"
-                                            />
-                                            <span className="sr-only">
-                                                {t('a11y.stepHasErrors')}
-                                            </span>
-                                        </>
-                                    ) : null}
-                                </button>
-                            </li>
-                        );
-                    })}
-                </ol>
+                                        <span
+                                            aria-hidden="true"
+                                            className={cn(
+                                                'inline-flex size-6 shrink-0 items-center justify-center rounded-full text-xs',
+                                                active
+                                                    ? 'bg-brand-600 text-white'
+                                                    : 'bg-surface-sunken text-ink-muted',
+                                            )}
+                                        >
+                                            {index < stepIndex ? (
+                                                <Check className="size-4" />
+                                            ) : (
+                                                localizeDigits(
+                                                    index + 1,
+                                                    locale,
+                                                )
+                                            )}
+                                        </span>
+                                        <span
+                                            className="line-clamp-2"
+                                            title={stepName(id)}
+                                        >
+                                            {stepName(id)}
+                                        </span>
+                                        {hasError ? (
+                                            <>
+                                                <CircleAlert
+                                                    aria-hidden="true"
+                                                    className="ms-auto size-4 shrink-0 text-danger-fg"
+                                                />
+                                                <span className="sr-only">
+                                                    {t('a11y.stepHasErrors')}
+                                                </span>
+                                            </>
+                                        ) : null}
+                                    </button>
+                                </li>
+                            );
+                        })}
+                    </ol>
+                </div>
             </nav>
 
             {errorMessages.length > 0 ? (

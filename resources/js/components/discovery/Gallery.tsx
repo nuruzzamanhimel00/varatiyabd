@@ -1,10 +1,12 @@
 import { ChevronLeft, ChevronRight, ImageOff, Maximize2 } from 'lucide-react';
+import { usePage } from '@inertiajs/react';
 import { useRef, useState } from 'react';
 import type { KeyboardEvent, PointerEvent } from 'react';
 import { Dialog } from '@/components/ui';
 import { useLocale } from '@/hooks/useLocale';
 import { useT } from '@/hooks/useT';
 import { formatNumber } from '@/lib/format';
+import { listingPhotoStyle } from '@/lib/listingPhoto';
 import { cn } from '@/lib/utils';
 import type { DetailImage } from '@/types/discovery';
 
@@ -28,6 +30,7 @@ const arrowButton =
 export function Gallery({ images, title }: GalleryProps) {
     const t = useT();
     const { locale } = useLocale();
+    const { url } = usePage();
     const [index, setIndex] = useState(0);
     const [open, setOpen] = useState(false);
     const swipeStart = useRef<number | null>(null);
@@ -106,6 +109,12 @@ export function Gallery({ images, title }: GalleryProps) {
                     decoding="async"
                     fetchPriority={index === 0 ? 'high' : undefined}
                     draggable={false}
+                    data-listing-photo
+                    style={
+                        index === 0
+                            ? listingPhotoStyle(url)
+                            : { viewTransitionName: 'listing-photo' }
+                    }
                     className="size-full object-cover"
                 />
 

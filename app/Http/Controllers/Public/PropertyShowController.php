@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\Public\PropertyCardResource;
 use App\Http\Resources\Public\PropertyDetailResource;
 use App\Http\Resources\Public\PropertySeoResource;
+use App\Services\Cms\SectionFigures;
 use App\Services\ContactReveal;
 use App\Services\FavouriteLookup;
 use App\Services\PropertySearch;
@@ -33,6 +34,7 @@ class PropertyShowController extends Controller
         PropertyViewRecorder $views,
         ContactReveal $contacts,
         FavouriteLookup $favourites,
+        SectionFigures $figures,
     ): Response|RedirectResponse {
         $id = PropertyUrl::idFrom($property);
 
@@ -65,6 +67,7 @@ class PropertyShowController extends Controller
                     ? array_map(fn (InquiryContactType $type): string => $type->value, $contacts->availableTypes($listing))
                     : [],
             ],
+            'extra' => $isPublic ? $figures->forPlace('listing') : null,
             'seo' => PropertySeoResource::make($listing),
         ]);
     }

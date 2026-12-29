@@ -1,6 +1,7 @@
 import { Head } from '@inertiajs/react';
-import { SearchX, ShieldAlert, TriangleAlert } from 'lucide-react';
+import { ShieldAlert, TriangleAlert } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { PlotScene } from '@/components/art/scenes';
 import { ButtonLink } from '@/components/ui';
 import { useT } from '@/hooks/useT';
 import { PublicLayout } from '@/layouts/PublicLayout';
@@ -22,19 +23,22 @@ export default function ErrorPage({ status }: Props) {
     const key = (KNOWN_STATUSES as readonly number[]).includes(status)
         ? status
         : 500;
-    const Icon =
-        key === 404 ? SearchX : key === 403 ? ShieldAlert : TriangleAlert;
+    const Icon = key === 403 ? ShieldAlert : TriangleAlert;
 
     return (
         <>
             <Head title={t(`errors.${key}.title`)} />
             <div className="mx-auto flex max-w-narrow flex-col items-center px-4 py-16 text-center sm:px-6">
-                <span
-                    aria-hidden="true"
-                    className="flex size-16 items-center justify-center rounded-full bg-surface-muted text-ink-muted"
-                >
-                    <Icon className="size-8" />
-                </span>
+                {key === 404 ? (
+                    <PlotScene className="w-64" />
+                ) : (
+                    <span
+                        aria-hidden="true"
+                        className="flex size-16 items-center justify-center rounded-full bg-surface-muted text-ink-muted"
+                    >
+                        <Icon className="size-8" />
+                    </span>
+                )}
                 <p className="mt-6 text-sm font-medium text-ink-muted">
                     {t('errors.code', { code: status })}
                 </p>

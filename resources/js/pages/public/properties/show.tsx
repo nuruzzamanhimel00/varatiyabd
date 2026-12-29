@@ -22,8 +22,10 @@ import { Gallery } from '@/components/discovery/Gallery';
 import { Seo } from '@/components/discovery/Seo';
 import { ShareButton } from '@/components/discovery/ShareButton';
 import { useIsClient } from '@/components/discovery/useIsClient';
+import { ExtraSections } from '@/components/home/ExtraSections';
 import { ListingEngagement } from '@/components/engagement/ListingEngagement';
 import { PropertyCardFavourite } from '@/components/engagement/PropertyCardFavourite';
+import { MoveInCost } from '@/components/property/MoveInCost';
 import { PropertyCard } from '@/components/property/PropertyCard';
 import { VisitRequestButton } from '@/components/visits/VisitRequestButton';
 import { SellerVerificationBadge } from '@/components/seller/SellerVerificationBadge';
@@ -45,6 +47,7 @@ import { publicNav } from '@/lib/nav';
 import { mapSearch } from '@/routes';
 import type { PropertyDetail, SeoData } from '@/types/discovery';
 import type { ListingEngagementData } from '@/types/engagement';
+import type { ExtraSectionsData } from '@/types/home';
 import type { PropertyCardData } from '@/types/property';
 import type { SharedProps } from '@/types/shared';
 
@@ -56,6 +59,8 @@ type Props = {
     property: PropertyDetail;
     nearby: PropertyCardData[];
     engagement: ListingEngagementData;
+    /** Home page sections that are also on this page. */
+    extra: ExtraSectionsData;
     seo: SeoData;
 };
 
@@ -67,6 +72,7 @@ export default function PropertyShow({
     property,
     nearby,
     engagement,
+    extra,
     seo,
 }: Props) {
     const t = useT();
@@ -464,6 +470,9 @@ export default function PropertyShow({
                                         </div>
                                     ))}
                             </dl>
+                            {property.is_rented ? null : (
+                                <MoveInCost property={property} />
+                            )}
                         </section>
 
                         {property.attributes.length > 0 ? (
@@ -601,6 +610,7 @@ export default function PropertyShow({
                     </section>
                 ) : null}
             </article>
+            <ExtraSections extra={extra} place="listing" />
         </>
     );
 }

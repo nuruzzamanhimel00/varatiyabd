@@ -1,5 +1,5 @@
 import { router, usePage } from '@inertiajs/react';
-import { Map as MapIcon, SearchX, SlidersHorizontal } from 'lucide-react';
+import { Map as MapIcon, SlidersHorizontal } from 'lucide-react';
 import { Fragment, useState } from 'react';
 import type { ReactNode } from 'react';
 import { AdSlot, AdSlotListItem } from '@/components/ads/AdSlot';
@@ -36,6 +36,10 @@ import {
 } from '@/components/ui';
 import { useLocale } from '@/hooks/useLocale';
 import { useT } from '@/hooks/useT';
+import { PageBanner } from '@/components/layout/PageBanner';
+import { PlotScene } from '@/components/art/scenes';
+import { buildingForCategory } from '@/components/art/Street';
+import { stagger } from '@/lib/motion';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { formatNumber } from '@/lib/format';
 import { publicNav } from '@/lib/nav';
@@ -49,6 +53,7 @@ import type {
     SortKey,
 } from '@/types/discovery';
 import type { PropertyCardData } from '@/types/property';
+import type { PageProps } from '@/types/shared';
 
 type Props = {
     properties: Paginated<PropertyCardData>;
@@ -84,7 +89,8 @@ export default function PropertiesIndex({
 }: Props) {
     const t = useT();
     const { locale } = useLocale();
-    const { url, props } = usePage();
+    const { url, props } = usePage<PageProps>();
+    const { banner } = props;
     const { busy, failed, clearFailed } = useNavigationState();
     const [draft, setDraft] = useState<FilterDraft>(() =>
         draftFromFilters(filters, selected),
@@ -137,7 +143,8 @@ export default function PropertiesIndex({
     const changeSort = (sort: SortKey) =>
         visit(paramsFromFilters(filters, selected, sort));
 
-    const heading = landing?.heading ?? t('discovery.list.title');
+    const heading =
+        landing?.heading ?? banner?.title ?? t('discovery.list.title');
     const crumbs = [
         { label: t('nav.home'), href: publicNav.home },
         ...(landing
@@ -185,16 +192,16 @@ export default function PropertiesIndex({
             <div className="mx-auto max-w-page px-4 py-6 sm:px-6 lg:px-8">
                 <Breadcrumbs items={crumbs} />
 
-                <header className="mt-3 max-w-narrow">
-                    <h1 className="text-2xl leading-snug font-bold text-ink sm:text-3xl">
-                        {heading}
-                    </h1>
-                    {landing ? (
-                        <p className="mt-2 text-base leading-7 text-ink-muted">
-                            {landing.intro}
-                        </p>
-                    ) : null}
-                </header>
+                <PageBanner
+                    low={!landing}
+                    title={heading}
+                    subtitle={landing ? landing.intro : banner?.subtitle}
+                    lead={
+                        locked.includes('category') && filters.category
+                            ? buildingForCategory(filters.category)
+                            : undefined
+                    }
+                />
 
                 <div className="mt-5 grid gap-6 lg:grid-cols-[19rem_minmax(0,1fr)] lg:items-start">
                     <aside
@@ -329,7 +336,7 @@ export default function PropertiesIndex({
                             />
                         ) : properties.data.length === 0 ? (
                             <EmptyState
-                                icon={<SearchX />}
+                                art={<PlotScene className="w-52" />}
                                 title={
                                     chips.length > 0
                                         ? t('discovery.empty.filteredTitle')
@@ -356,7 +363,15 @@ export default function PropertiesIndex({
                             <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                                 {properties.data.map((property, index) => (
                                     <Fragment key={property.id}>
-                                        <li>
+                                        <li
+                                            className="animate-slide-in"
+                                            style={{
+                                                animationDelay: stagger(
+                                                    index,
+                                                    50,
+                                                ),
+                                            }}
+                                        >
                                             <PropertyCard
                                                 property={property}
                                                 priority={index < 3}

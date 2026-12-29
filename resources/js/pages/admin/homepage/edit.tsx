@@ -8,7 +8,10 @@ import {
     BilingualField,
     homeFieldId,
 } from '@/components/cms/home/BilingualField';
+import { BudgetField } from '@/components/cms/home/BudgetField';
+import { CountersField } from '@/components/cms/home/CountersField';
 import { ListingPicker } from '@/components/cms/home/ListingPicker';
+import { PlacesField } from '@/components/cms/home/PlacesField';
 import { PictureField } from '@/components/cms/home/PictureField';
 import type { Picture } from '@/components/cms/home/PictureField';
 import { useLocalizedUrl } from '@/components/engagement/useLocalizedUrl';
@@ -34,6 +37,8 @@ import { publicNav } from '@/lib/nav';
 import { index, reset, update } from '@/routes/admin/homepage';
 import type {
     Bilingual,
+    CounterSource,
+    EditorCounter,
     EditorItem,
     HomeSectionForm,
     PickedListing,
@@ -48,6 +53,12 @@ type Props = PageProps<{
     listings: PickedListing[];
     icons: string[];
     interval_range: [number, number];
+    minimum_range: [number, number];
+    places: string[];
+    budgets: number[];
+    min_ceiling: number;
+    /** Live totals per counter (numbers section only). */
+    totals: Partial<Record<CounterSource, number>>;
     max_slides: number;
 }>;
 
@@ -57,6 +68,10 @@ type FormData = {
     title: Bilingual;
     subtitle: Bilingual;
     button: Bilingual | null;
+    sign: Bilingual | null;
+    style: 'scene' | 'photos';
+    counters: EditorCounter[];
+    minimum: string;
     items: EditorItem[];
     limit: string;
     interval: string;
@@ -65,6 +80,9 @@ type FormData = {
     mode: 'auto' | 'manual';
     listings: PickedListing[];
     owner: Picture;
+    places: string[];
+    start: number;
+    ceiling: number;
 };
 
 const blank = (): Bilingual => ({ bn: '', en: '' });
@@ -103,6 +121,11 @@ function HomeSectionEditor({ onSaved }: { onSaved: () => void }) {
         listings,
         icons,
         interval_range: intervalRange,
+        minimum_range: minimumRange,
+        places,
+        budgets,
+        min_ceiling: minCeiling,
+        totals,
         max_slides: maxSlides,
     } = usePage<Props>().props;
     const { content, settings } = section;
@@ -120,6 +143,10 @@ function HomeSectionEditor({ onSaved }: { onSaved: () => void }) {
         title: content.title,
         subtitle: content.subtitle,
         button: content.button,
+        sign: content.sign,
+        style: settings.style,
+        counters: settings.counters,
+        minimum: String(settings.minimum),
         items: content.items,
         limit: String(settings.limit ?? ''),
         interval: String(settings.interval),
@@ -134,6 +161,9 @@ function HomeSectionEditor({ onSaved }: { onSaved: () => void }) {
         mode: settings.mode,
         listings,
         owner: picture(settings.image),
+        places: settings.places ?? [],
+        start: settings.start,
+        ceiling: settings.ceiling,
     });
     const { data } = form;
     const errors = form.errors as Record<string, string>;
@@ -148,10 +178,25 @@ function HomeSectionEditor({ onSaved }: { onSaved: () => void }) {
             title: values.title,
             subtitle: values.subtitle,
             ...(values.button ? { button: values.button } : {}),
+            ...(values.sign ? { sign: values.sign } : {}),
+            ...(section.key === 'stats'
+                ? {
+                      minimum: values.minimum,
+                      counters: values.counters.map((counter) => ({
+                          ...counter,
+                          visible: counter.visible ? 1 : 0,
+                      })),
+                  }
+                : {}),
+            ...(section.key === 'budget'
+                ? { start: values.start, ceiling: values.ceiling }
+                : {}),
+            ...(settings.places ? { places: values.places } : {}),
             ...(section.item_range ? { items: values.items } : {}),
             ...(section.limit_range ? { limit: values.limit } : {}),
             ...(section.key === 'hero'
                 ? {
+                      style: values.style,
                       interval: values.interval,
                       slides: values.slides.map((slide) => ({
                           ...pictureData(slide),
@@ -255,10 +300,14 @@ function HomeSectionEditor({ onSaved }: { onSaved: () => void }) {
                         </Button>
                     </div>
                 </div>
-                {section.key === 'why' ? (
+                {icons.length > 0 ? (
                     <FormField
                         id={homeFieldId(`items.${position}.icon`)}
-                        label={t('catalog.common.icon')}
+                        label={t(
+                            section.key === 'visit'
+                                ? 'home.admin.spot'
+                                : 'catalog.common.icon',
+                        )}
                         error={errors[`items.${position}.icon`]}
                     >
                         {(props) => {
@@ -351,7 +400,15 @@ function HomeSectionEditor({ onSaved }: { onSaved: () => void }) {
                         {
                             title: blank(),
                             body: blank(),
-                            icon: section.key === 'why' ? icons[0] : null,
+                            // The checklist takes the first thing that has no tip yet.
+                            icon:
+                                icons.find(
+                                    (icon) =>
+                                        section.key !== 'visit' ||
+                                        !data.items.some(
+                                            (item) => item.icon === icon,
+                                        ),
+                                ) ?? null,
                             group,
                         },
                     ])
@@ -438,6 +495,22 @@ function HomeSectionEditor({ onSaved }: { onSaved: () => void }) {
                                     onChange={(value) => set('button', value)}
                                 />
                             ) : null}
+                            {data.sign ? (
+                                <BilingualField
+                                    name="sign"
+                                    label={t(
+                                        section.key === 'approval' ||
+                                            section.key === 'visit'
+                                            ? 'home.admin.stamp'
+                                            : 'home.admin.sign',
+                                    )}
+                                    value={data.sign}
+                                    errors={errors}
+                                    maxLength={24}
+                                    required
+                                    onChange={(value) => set('sign', value)}
+                                />
+                            ) : null}
                             {section.limit_range ? (
                                 <FormField
                                     id="home-limit"
@@ -465,6 +538,48 @@ function HomeSectionEditor({ onSaved }: { onSaved: () => void }) {
                     </Card>
 
                     {section.key === 'hero' ? (
+                        <Card>
+                            <CardBody>
+                                <FieldGroup
+                                    legend={t('home.admin.style')}
+                                    error={errors.style}
+                                >
+                                    {(['scene', 'photos'] as const).map(
+                                        (style) => (
+                                            <Radio
+                                                key={style}
+                                                name="style"
+                                                checked={data.style === style}
+                                                onChange={() =>
+                                                    set('style', style)
+                                                }
+                                                label={t(
+                                                    `home.admin.style.${style}`,
+                                                )}
+                                                description={t(
+                                                    `home.admin.style.${style}Hint`,
+                                                )}
+                                            />
+                                        ),
+                                    )}
+                                </FieldGroup>
+                            </CardBody>
+                        </Card>
+                    ) : null}
+
+                    {section.key === 'stats' ? (
+                        <CountersField
+                            counters={data.counters}
+                            minimum={data.minimum}
+                            range={minimumRange}
+                            totals={totals}
+                            errors={errors}
+                            onCounters={(value) => set('counters', value)}
+                            onMinimum={(value) => set('minimum', value)}
+                        />
+                    ) : null}
+
+                    {section.key === 'hero' && data.style === 'photos' ? (
                         <Card as="section" aria-labelledby="home-slides-title">
                             <CardBody className="space-y-4">
                                 <h2
@@ -722,9 +837,12 @@ function HomeSectionEditor({ onSaved }: { onSaved: () => void }) {
                                     {t(
                                         isFaq
                                             ? 'home.admin.questions'
-                                            : isHow
+                                            : isHow ||
+                                                section.key === 'approval'
                                               ? 'home.admin.steps'
-                                              : 'home.admin.reasons',
+                                              : section.key === 'visit'
+                                                ? 'home.admin.tips'
+                                                : 'home.admin.reasons',
                                     )}
                                 </h2>
                                 {isHow
@@ -742,6 +860,27 @@ function HomeSectionEditor({ onSaved }: { onSaved: () => void }) {
                                     : itemList(null)}
                             </CardBody>
                         </Card>
+                    ) : null}
+
+                    {section.key === 'budget' ? (
+                        <BudgetField
+                            budgets={budgets}
+                            minCeiling={minCeiling}
+                            start={data.start}
+                            ceiling={data.ceiling}
+                            errors={errors}
+                            onStart={(value) => set('start', value)}
+                            onCeiling={(value) => set('ceiling', value)}
+                        />
+                    ) : null}
+
+                    {settings.places ? (
+                        <PlacesField
+                            places={places}
+                            value={data.places}
+                            error={errors.places}
+                            onChange={(value) => set('places', value)}
+                        />
                     ) : null}
 
                     <div className="flex flex-wrap items-center justify-between gap-3">

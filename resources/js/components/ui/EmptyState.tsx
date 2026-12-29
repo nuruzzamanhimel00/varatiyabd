@@ -4,6 +4,8 @@ import { cn } from '@/lib/utils';
 export type EmptyStateProps = {
     /** A lucide icon element, e.g. `<SearchX />` (decorative). */
     icon?: ReactNode;
+    /** A drawing instead of the icon (decorative). */
+    art?: ReactNode;
     title: ReactNode;
     description?: ReactNode;
     /** One primary action (e.g. a ButtonLink "Reset filters"). */
@@ -19,6 +21,7 @@ export type EmptyStateProps = {
  */
 export function EmptyState({
     icon,
+    art,
     title,
     description,
     action,
@@ -34,7 +37,8 @@ export function EmptyState({
                 className,
             )}
         >
-            {icon ? (
+            {art ? <div className="mb-4">{art}</div> : null}
+            {icon && !art ? (
                 <span
                     aria-hidden="true"
                     className="mb-4 flex size-14 items-center justify-center rounded-full bg-brand-50 text-brand-600 [&>svg]:size-7"

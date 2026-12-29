@@ -10,11 +10,15 @@ enum HomeSectionKey: string
     case Hero = 'hero';
     case Categories = 'categories';
     case Featured = 'featured';
+    case Stats = 'stats';
     case Map = 'map';
+    case Budget = 'budget';
     case Latest = 'latest';
     case Areas = 'areas';
     case How = 'how';
+    case Approval = 'approval';
     case Why = 'why';
+    case Visit = 'visit';
     case Owner = 'owner';
     case Faq = 'faq';
 
@@ -23,7 +27,31 @@ enum HomeSectionKey: string
      */
     public function hasButton(): bool
     {
-        return in_array($this, [self::Map, self::Owner], true);
+        return in_array($this, [self::Map, self::Budget, self::Visit, self::Owner], true);
+    }
+
+    /**
+     * Sections with a drawn sign or stamp whose words can be changed.
+     */
+    public function hasSign(): bool
+    {
+        return in_array($this, [self::Hero, self::Approval, self::Visit, self::Owner], true);
+    }
+
+    /**
+     * Other public pages the section is on until an admin chooses; null when it stays on the home page.
+     *
+     * @return list<string>|null
+     */
+    public function defaultPlaces(): ?array
+    {
+        return match ($this) {
+            self::Stats => ['about'],
+            self::Approval => ['how-it-works'],
+            self::Visit => ['safety', 'listing'],
+            self::Budget => [],
+            default => null,
+        };
     }
 
     /**
@@ -35,7 +63,9 @@ enum HomeSectionKey: string
     {
         return match ($this) {
             self::How => [2, 12],
+            self::Approval => [3, 5],
             self::Why => [2, 8],
+            self::Visit => [4, 7],
             self::Faq => [1, 15],
             default => null,
         };

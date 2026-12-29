@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\Public\PageSeo;
 use App\Http\Resources\Public\PropertyCardResource;
 use App\Services\Cms\HomePage;
+use App\Services\Cms\SectionFigures;
 use App\Services\Map\MapSettings;
 use App\Services\PropertySearch;
 use App\Services\Search\DiscoveryStats;
@@ -27,6 +28,7 @@ class HomeController extends Controller
         FilterOptions $options,
         DiscoveryStats $stats,
         MapSettings $map,
+        SectionFigures $figures,
     ): Response {
         $sections = [];
 
@@ -39,6 +41,8 @@ class HomeController extends Controller
                 $sections[$section['key']->value] = $section;
             }
         }
+
+        ['sections' => $sections, 'counters' => $counters, 'budget' => $budget] = $figures->fill($sections);
 
         $lists = $options->lists();
         $counts = $stats->categoryCounts();
@@ -75,6 +79,8 @@ class HomeController extends Controller
 
         return Inertia::render('public/home', [
             'sections' => $presented,
+            'counters' => $counters,
+            'budget' => $budget,
             'categories' => $categories,
             'featured' => array_slice($cards, 0, count($featured)),
             'latest' => array_slice($cards, count($featured)),

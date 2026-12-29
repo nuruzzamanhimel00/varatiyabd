@@ -7,6 +7,7 @@ use App\Models\CmsPage;
 use App\Models\ContactMessage;
 use App\Models\HomeSection;
 use App\Models\Inquiry;
+use App\Models\PageBanner;
 use App\Models\Place;
 use App\Models\Property;
 use App\Models\PropertyReport;
@@ -75,6 +76,7 @@ class AppServiceProvider extends ServiceProvider
             'support_ticket' => SupportTicket::class,
             'cms_page' => CmsPage::class,
             'home_section' => HomeSection::class,
+            'page_banner' => PageBanner::class,
             'review' => Review::class,
             'review_report' => ReviewReport::class,
             'place' => Place::class,

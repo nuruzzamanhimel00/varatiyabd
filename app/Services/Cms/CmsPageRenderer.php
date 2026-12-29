@@ -16,6 +16,8 @@ use Inertia\Response;
  */
 final class CmsPageRenderer
 {
+    public function __construct(private readonly SectionFigures $figures) {}
+
     /**
      * @param  PageContent  $content
      * @param  array<string, mixed>  $routeParameters
@@ -32,6 +34,7 @@ final class CmsPageRenderer
             'faqs' => $content['faqs'],
             'draft' => $content['draft'],
             'preview' => $preview ? ['state' => $previewState] : null,
+            'extra' => $this->figures->forPlace($slug),
             'links' => $this->links($slug),
             'seo' => SeoData::make(
                 title: SeoData::title($content['seo_title']),

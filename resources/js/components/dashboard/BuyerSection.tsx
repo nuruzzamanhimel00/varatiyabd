@@ -2,9 +2,7 @@ import { Heart, MessageSquare, Search } from 'lucide-react';
 import { useId } from 'react';
 import { PropertyCard } from '@/components/property/PropertyCard';
 import { ButtonLink, EmptyState } from '@/components/ui';
-import { useLocale } from '@/hooks/useLocale';
 import { useT } from '@/hooks/useT';
-import { formatNumber } from '@/lib/format';
 import { index as favouritesIndex } from '@/routes/favourites';
 import { index as inquiriesIndex } from '@/routes/inquiries';
 import { index as propertiesIndex } from '@/routes/properties';
@@ -20,7 +18,6 @@ export type BuyerSectionProps = {
 /** Tenant half of the dashboard: saved listings, sent inquiries, search CTA. */
 export function BuyerSection({ overview }: BuyerSectionProps) {
     const t = useT();
-    const { locale } = useLocale();
     const headingId = useId();
 
     return (
@@ -43,7 +40,7 @@ export function BuyerSection({ overview }: BuyerSectionProps) {
                 <li>
                     <StatCard
                         label={t('dashboard.buyer.favourites')}
-                        value={formatNumber(overview.favourites_count, locale)}
+                        value={overview.favourites_count}
                         icon={<Heart />}
                         href={favouritesIndex.url()}
                     />
@@ -51,7 +48,7 @@ export function BuyerSection({ overview }: BuyerSectionProps) {
                 <li>
                     <StatCard
                         label={t('dashboard.buyer.sent')}
-                        value={formatNumber(overview.inquiries.total, locale)}
+                        value={overview.inquiries.total}
                         icon={<MessageSquare />}
                         href={inquiriesIndex.url({ query: { tab: 'sent' } })}
                     />

@@ -34,7 +34,10 @@ export function Faq({ section }: { section: ItemsSectionData }) {
             </div>
             <div className="border-t border-line">
                 {section.items.map((item, index) => (
-                    <details key={index} className="group border-b border-line">
+                    <details
+                        key={index}
+                        className="smooth group border-b border-line"
+                    >
                         <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 text-lg font-semibold text-ink hover:text-brand-700 [&::-webkit-details-marker]:hidden">
                             {item.title}
                             <ChevronDown

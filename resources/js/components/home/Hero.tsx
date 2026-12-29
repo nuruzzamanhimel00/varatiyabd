@@ -7,11 +7,13 @@ import { formatNumber } from '@/lib/format';
 import { slideAt } from '@/lib/home';
 import { cn } from '@/lib/utils';
 import type { FilterLists } from '@/types/discovery';
-import type { HeroSectionData } from '@/types/home';
+import type { HeroSectionData, HomeCategory } from '@/types/home';
 import { HomeImage } from './HomeImage';
+import { SceneHero } from './SceneHero';
 
 export type HeroProps = {
     section: HeroSectionData;
+    categories: HomeCategory[];
     options: FilterLists;
     publicTotal: number;
 };
@@ -19,15 +21,76 @@ export type HeroProps = {
 const controlClass =
     'flex size-11 items-center justify-center rounded-full bg-brand-900/70 text-white transition-colors hover:bg-brand-900 focus-visible:outline-white';
 
+function HeroText({
+    section,
+    publicTotal,
+}: Pick<HeroProps, 'section' | 'publicTotal'>) {
+    const t = useT();
+    const { locale } = useLocale();
+
+    return (
+        <>
+            <h1
+                id="home-hero"
+                className="max-w-2xl text-3xl leading-snug font-bold sm:text-4xl md:text-5xl md:leading-tight"
+            >
+                {section.title}
+            </h1>
+            <p className="mt-4 max-w-xl text-lg text-white md:text-xl">
+                {section.subtitle}
+            </p>
+            {publicTotal > 0 ? (
+                <p className="mt-3 text-base font-medium text-brand-200">
+                    {t('home.hero.total', {
+                        plural: publicTotal,
+                        count: formatNumber(publicTotal, locale),
+                    })}
+                </p>
+            ) : null}
+        </>
+    );
+}
+
+/** The drawn street or the photo slider, as chosen in the admin panel; the search sits below. */
+export function Hero(props: HeroProps) {
+    if (props.section.style === 'photos') {
+        return <PhotoHero {...props} />;
+    }
+
+    return (
+        <section aria-labelledby="home-hero">
+            <div className="bg-brand-900 text-white">
+                <div className="mx-auto grid max-w-page gap-x-8 px-4 pt-10 sm:px-6 md:pt-14 lg:grid-cols-[5fr_6fr] lg:px-8">
+                    <div className="self-center pb-6 lg:pb-14">
+                        <HeroText {...props} />
+                    </div>
+                    <div className="self-end">
+                        <SceneHero
+                            categories={props.categories}
+                            sign={props.section.sign}
+                        />
+                    </div>
+                </div>
+                <div
+                    aria-hidden="true"
+                    className="h-24 border-t-4 border-paint-sand bg-brand-800 md:h-28"
+                />
+            </div>
+            <div className="relative mx-auto -mt-16 max-w-page px-4 sm:px-6 md:-mt-20 lg:px-8">
+                <HeroSearch options={props.options} />
+            </div>
+        </section>
+    );
+}
+
 /**
  * Photo slider with the heading and the search on top; both stay put while the
  * photos change. The photo ends in a shallow roofline that the search card sits under.
  * Autoplay stops for good on pause or on choosing a slide, waits while the
  * pointer or focus is on the hero or the tab is hidden, and never starts with reduced motion.
  */
-export function Hero({ section, options, publicTotal }: HeroProps) {
+function PhotoHero({ section, options, publicTotal }: HeroProps) {
     const t = useT();
-    const { locale } = useLocale();
     const { slides, interval } = section;
     const [current, setCurrent] = useState(0);
     const [playing, setPlaying] = useState(false);
@@ -106,23 +169,7 @@ export function Hero({ section, options, publicTotal }: HeroProps) {
                 </div>
 
                 <div className="mx-auto max-w-page px-4 pt-12 pb-44 sm:px-6 md:pt-20 md:pb-52 lg:px-8">
-                    <h1
-                        id="home-hero"
-                        className="max-w-2xl text-3xl leading-snug font-bold sm:text-4xl md:text-5xl md:leading-tight"
-                    >
-                        {section.title}
-                    </h1>
-                    <p className="mt-4 max-w-xl text-lg text-white md:text-xl">
-                        {section.subtitle}
-                    </p>
-                    {publicTotal > 0 ? (
-                        <p className="mt-3 text-base font-medium text-brand-200">
-                            {t('home.hero.total', {
-                                plural: publicTotal,
-                                count: formatNumber(publicTotal, locale),
-                            })}
-                        </p>
-                    ) : null}
+                    <HeroText section={section} publicTotal={publicTotal} />
                 </div>
 
                 {several ? (

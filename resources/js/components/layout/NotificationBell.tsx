@@ -1,4 +1,5 @@
 import { Bell } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { AppLink } from '@/components/AppLink';
 import { useLocale } from '@/hooks/useLocale';
 import { useT } from '@/hooks/useT';
@@ -15,6 +16,9 @@ export type NotificationBellProps = {
     className?: string;
 };
 
+/** Highest count the bell has rung for, so it rings for new ones and not on every page. */
+let rungFor = 0;
+
 /**
  * Bell link with an unread badge (capped at 99+). The accessible name carries
  * the count ("Notifications, 3 unread"); the visual badge is aria-hidden.
@@ -30,6 +34,16 @@ export function NotificationBell({
     const t = useT();
     const { locale } = useLocale();
     const hasUnread = count > 0;
+    const [ringing, setRinging] = useState(0);
+
+    useEffect(() => {
+        if (count > rungFor) {
+            setRinging(count);
+        }
+
+        rungFor = count;
+    }, [count]);
+
     const shown = count > 99 ? '99+' : localizeDigits(count, locale);
 
     return (
@@ -49,7 +63,14 @@ export function NotificationBell({
                 className,
             )}
         >
-            <Bell aria-hidden="true" className="size-6" />
+            <Bell
+                key={ringing}
+                aria-hidden="true"
+                className={cn(
+                    'size-6 origin-top',
+                    ringing > 0 && 'animate-ring',
+                )}
+            />
             {hasUnread ? (
                 <span
                     aria-hidden="true"

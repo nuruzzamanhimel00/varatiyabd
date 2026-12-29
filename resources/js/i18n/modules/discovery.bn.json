@@ -167,5 +167,13 @@
     "discovery.map.widen": ":km কিমির মধ্যে খুঁজুন",
     "discovery.map.error.rate": "অনেকবার খোঁজা হয়েছে। কিছুক্ষণ পর আবার চেষ্টা করুন।",
     "discovery.map.error.invalid": "খোঁজার শর্ত ঠিক নেই। ফিল্টার পরিবর্তন করে দেখুন।",
-    "discovery.map.error.network": "ম্যাপের তথ্য লোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।"
+    "discovery.map.error.network": "ম্যাপের তথ্য লোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।",
+    "discovery.cost.title": "সব মিলিয়ে কত খরচ পড়বে?",
+    "discovery.cost.first": "শুরুতে, প্রথম মাসসহ",
+    "discovery.cost.stay": "কত দিনের জন্য নেবেন:",
+    "discovery.cost.months": ":count মাস",
+    "discovery.cost.total": ":stay-এ মোট",
+    "discovery.cost.once": "(একবার)",
+    "discovery.cost.monthly": "(প্রতি মাসে)",
+    "discovery.cost.note": "মালিকের দেওয়া অঙ্ক থেকে হিসাব করা। অগ্রিম বা জামানত ফেরত পাবেন কি না, আর অগ্রিম ভাড়া থেকে কাটা হবে কি না, মালিকের কাছে জেনে নিন।"
 }

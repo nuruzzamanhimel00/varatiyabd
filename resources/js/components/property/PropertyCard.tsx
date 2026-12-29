@@ -14,6 +14,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { useLocale } from '@/hooks/useLocale';
 import { useT } from '@/hooks/useT';
 import { formatDistance, formatNumber, formatTaka } from '@/lib/format';
+import { markListingPhoto } from '@/lib/listingPhoto';
 import { publicNav } from '@/lib/nav';
 import { cn } from '@/lib/utils';
 import type { PropertyCardData } from '@/types/property';
@@ -67,7 +68,7 @@ export function PropertyCard({
         <article
             data-highlighted={highlighted || undefined}
             className={cn(
-                'group relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface shadow-card transition-shadow duration-150',
+                'group relative flex h-full flex-col overflow-hidden rounded-card border border-line bg-surface shadow-card transition-[box-shadow,transform] duration-200 motion-safe:hover:-translate-y-1',
                 'hover:shadow-raised has-[h3_a:focus-visible]:ring-2 has-[h3_a:focus-visible]:ring-brand-600 has-[h3_a:focus-visible]:ring-offset-2',
                 highlighted && 'border-brand-600 ring-2 ring-brand-600',
                 className,
@@ -84,6 +85,7 @@ export function PropertyCard({
                         loading={priority ? 'eager' : 'lazy'}
                         decoding="async"
                         fetchPriority={priority ? 'high' : undefined}
+                        data-listing-photo
                         className="size-full object-cover motion-safe:transition-transform motion-safe:duration-300 motion-safe:group-hover:scale-[1.03]"
                     />
                 ) : (
@@ -123,6 +125,10 @@ export function PropertyCard({
                 <h3 className="line-clamp-2 min-h-14 text-lg leading-7 font-semibold text-ink">
                     <AppLink
                         href={detailsHref}
+                        viewTransition
+                        onClick={(event) =>
+                            markListingPhoto(event.currentTarget)
+                        }
                         className="underline-offset-4 group-hover:underline after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
                     >
                         {property.title}

@@ -185,5 +185,7 @@
     "activity.place.import_previewed": "previewed a place import file",
     "activity.place.imported": "imported places from a file",
     "activity.place.suggested": "suggested a missing place",
-    "activity.place.withdrawn": "withdrew a place suggestion"
+    "activity.place.withdrawn": "withdrew a place suggestion",
+    "activity.page_banner.updated": "edited a page banner",
+    "activity.page_banner.reset": "restored a page banner"
 }

@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
 import { AppLink } from '@/components/AppLink';
+import { CountUp } from '@/components/motion/CountUp';
 import { cn } from '@/lib/utils';
 
 export type StatCardProps = {
     label: string;
-    /** Already formatted for the locale (digits, grouping). */
-    value: string;
+    /** A number counts up to its value; a string is shown as it is. */
+    value: string | number;
     /** Small line under the number, e.g. a 30-day figure. */
     hint?: string;
     icon: ReactNode;
@@ -57,7 +58,11 @@ export function StatCard({
                     {label}
                 </span>
                 <span className="block text-3xl font-bold text-ink">
-                    {value}
+                    {typeof value === 'number' ? (
+                        <CountUp value={value} />
+                    ) : (
+                        value
+                    )}
                 </span>
                 {hint ? (
                     <span className="block text-sm text-ink-muted">{hint}</span>

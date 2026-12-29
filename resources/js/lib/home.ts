@@ -45,6 +45,20 @@ export function heroSearchParams(
     return params;
 }
 
+/** Share of windows to light when `count` of `most` listings are within the budget; never dark while there is one. */
+export function glowFor(count: number, most: number): number {
+    return count === 0 || most === 0 ? 0 : Math.max(0.12, count / most);
+}
+
+/** What a rental costs: paid at the door (one-off sums and the first month) and over `months`. */
+export function rentalCost(
+    once: number,
+    monthly: number,
+    months: number,
+): { first: number; total: number } {
+    return { first: once + monthly, total: once + monthly * months };
+}
+
 /** Slide after moving by `delta`, wrapping at both ends. */
 export function slideAt(current: number, delta: number, count: number): number {
     return count === 0 ? 0 : (current + delta + count) % count;

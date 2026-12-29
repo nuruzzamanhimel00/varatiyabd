@@ -1,8 +1,11 @@
 import { AppLink } from '@/components/AppLink';
 import { CategoryIcon } from '@/components/catalog/CategoryIcon';
+import { useInView } from '@/hooks/useInView';
 import { useLocale } from '@/hooks/useLocale';
 import { useT } from '@/hooks/useT';
 import { formatNumber } from '@/lib/format';
+import { stagger } from '@/lib/motion';
+import { cn } from '@/lib/utils';
 import { show as categoryShow } from '@/routes/categories';
 import { index as propertiesIndex } from '@/routes/properties';
 import type { CategoriesSectionData, HomeCategory } from '@/types/home';
@@ -22,6 +25,7 @@ export function Categories({
     section: CategoriesSectionData;
     categories: HomeCategory[];
 }) {
+    const [ref, seen] = useInView<HTMLUListElement>();
     const t = useT();
     const { locale } = useLocale();
 
@@ -40,30 +44,44 @@ export function Categories({
                     {t('discovery.home.categoriesEmpty')}
                 </p>
             ) : (
-                <ul className="mt-6 grid grid-cols-2 gap-3 sm:gap-x-5 sm:gap-y-8 lg:mt-8 lg:grid-cols-4">
-                    {categories.map((category) => (
+                <ul
+                    ref={ref}
+                    className="mt-6 grid grid-cols-2 gap-3 sm:gap-x-5 sm:gap-y-8 lg:mt-8 lg:grid-cols-4"
+                >
+                    {categories.map((category, index) => (
                         <li key={category.id}>
                             <AppLink
                                 href={categoryShow.url({
                                     category: category.slug,
                                 })}
-                                className="group relative isolate flex aspect-square items-end overflow-hidden rounded-sheet bg-brand-800 sm:aspect-[4/3]"
+                                className="group relative isolate flex aspect-square items-end overflow-hidden rounded-sheet bg-paint-glow sm:aspect-[4/3]"
                             >
-                                {section.images[category.slug] ? (
-                                    <HomeImage
-                                        image={section.images[category.slug]}
-                                        alt=""
-                                        sizes="(min-width: 1024px) 19rem, (min-width: 640px) 50vw, 100vw"
-                                        width={1600}
-                                        height={1200}
-                                        className="-z-10 motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
-                                    />
-                                ) : (
-                                    <CategoryIcon
-                                        name={category.icon}
-                                        className="absolute top-4 right-4 size-12 text-brand-300"
-                                    />
-                                )}
+                                <span
+                                    className={cn(
+                                        'door-leaf absolute inset-0 -z-10 overflow-hidden bg-brand-800',
+                                        seen && 'animate-peek',
+                                    )}
+                                    style={{
+                                        animationDelay: stagger(index, 200),
+                                    }}
+                                >
+                                    {section.images[category.slug] ? (
+                                        <HomeImage
+                                            image={
+                                                section.images[category.slug]
+                                            }
+                                            alt=""
+                                            sizes="(min-width: 1024px) 19rem, (min-width: 640px) 50vw, 100vw"
+                                            width={1600}
+                                            height={1200}
+                                        />
+                                    ) : (
+                                        <CategoryIcon
+                                            name={category.icon}
+                                            className="absolute top-4 right-4 size-12 text-brand-300"
+                                        />
+                                    )}
+                                </span>
                                 <span className="flex w-full flex-col justify-between bg-linear-to-t from-brand-900/95 to-transparent px-3 pt-14 pb-3 text-white sm:flex-row sm:items-end sm:gap-3 sm:px-4">
                                     <span className="text-xl font-bold">
                                         {category.name}

@@ -1,5 +1,6 @@
 import { Minus, TrendingDown, TrendingUp } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { CountUp } from '@/components/motion/CountUp';
 import { useLocale } from '@/hooks/useLocale';
 import { useT } from '@/hooks/useT';
 import { formatDecimal, formatNumber } from '@/lib/format';
@@ -71,7 +72,7 @@ export function KpiCard({ label, icon, kpi, range }: KpiCardProps) {
                 <span className="min-w-0">{label}</span>
             </div>
             <p className="text-3xl font-bold text-ink">
-                {formatNumber(kpi.current, locale)}
+                <CountUp value={kpi.current} />
             </p>
             <p className="flex items-center gap-1 text-sm font-medium text-ink">
                 {trend}

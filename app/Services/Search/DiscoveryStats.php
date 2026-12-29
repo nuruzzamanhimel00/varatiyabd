@@ -2,10 +2,14 @@
 
 namespace App\Services\Search;
 
+use App\Enums\PropertyStatus;
+use App\Enums\UserRole;
+use App\Enums\UserStatus;
 use App\Http\Resources\Public\Localized;
 use App\Models\Area;
 use App\Models\District;
 use App\Models\Property;
+use App\Models\User;
 use App\Services\PropertySearch;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
@@ -53,6 +57,59 @@ final class DiscoveryStats
     public function publicTotal(): int
     {
         return Cache::remember('varatiya:discovery:public-total', self::TTL_SECONDS, fn (): int => Property::query()->publiclyVisible()->count());
+    }
+
+    /**
+     * Totals for the numbers section of the home page. Accounts count only while approved.
+     *
+     * @return array{listings: int, owners: int, renters: int, areas: int, verified: int, rented: int}
+     */
+    public function communityCounts(): array
+    {
+        return Cache::remember('varatiya:discovery:community', self::TTL_SECONDS, function (): array {
+            $accounts = fn (UserRole $role): Builder => User::query()
+                ->where('status', UserStatus::Approved)
+                ->whereHas('roles', fn (Builder $roles): Builder => $roles->where('role', $role->value));
+
+            return [
+                'listings' => $this->publicTotal(),
+                'owners' => $accounts(UserRole::Seller)->count(),
+                'renters' => $accounts(UserRole::Buyer)->count(),
+                'areas' => Property::query()->publiclyVisible()->distinct()->count('properties.area_id'),
+                'verified' => $accounts(UserRole::Seller)->whereNotNull('admin_verified_at')->count(),
+                'rented' => Property::query()->where('status', PropertyStatus::Rented)->count(),
+            ];
+        });
+    }
+
+    /**
+     * Public listings per category id with a rent up to each of the given amounts.
+     *
+     * @param  list<int>  $rents  In rising order.
+     * @return array<int, list<int>>
+     */
+    public function countsUpTo(array $rents): array
+    {
+        return Cache::remember('varatiya:discovery:rents:'.implode('-', $rents), self::TTL_SECONDS, function () use ($rents): array {
+            $rows = $this->grouped('category_id')
+                ->addSelect('properties.monthly_rent')
+                ->groupBy('properties.monthly_rent')
+                ->toBase()
+                ->get();
+            $counts = [];
+
+            foreach ($rows as $row) {
+                $counts[$row->category_id] ??= array_map(static fn (): int => 0, $rents);
+
+                foreach ($rents as $index => $rent) {
+                    if ($row->monthly_rent <= $rent) {
+                        $counts[$row->category_id][$index] += (int) $row->total;
+                    }
+                }
+            }
+
+            return $counts;
+        });
     }
 
     /**

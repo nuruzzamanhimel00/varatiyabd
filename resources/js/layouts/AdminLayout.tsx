@@ -14,6 +14,7 @@ import {
     MailCheck,
     MapPin,
     Menu,
+    PanelTop,
     ScrollText,
     Settings,
     Star,
@@ -89,6 +90,11 @@ const navItems = [
         href: adminNav.homepage,
         labelKey: 'nav.admin.homepage',
         icon: House,
+    },
+    {
+        href: adminNav.pageBanners,
+        labelKey: 'nav.admin.pageBanners',
+        icon: PanelTop,
     },
     { href: adminNav.pages, labelKey: 'nav.admin.pages', icon: FileText },
     {

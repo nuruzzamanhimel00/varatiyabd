@@ -4,7 +4,7 @@ namespace App\Services\Cms;
 
 use App\Enums\HomeSectionKey;
 use App\Models\HomeSection;
-use App\Support\Locale;
+use App\Support\BilingualText;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -16,23 +16,45 @@ use Throwable;
  *
  * @phpstan-type Text array{bn: string, en: string}
  * @phpstan-type Item array{title: Text, body: Text, icon: string|null, group: string|null}
- * @phpstan-type Content array{title: Text, subtitle: Text, button: Text|null, items: list<Item>}
+ * @phpstan-type Content array{title: Text, subtitle: Text, button: Text|null, sign: Text|null, items: list<Item>}
  * @phpstan-type Slide array{image: string, alt: Text}
- * @phpstan-type SectionSettings array{slides: list<Slide>, interval: int, images: array<string, string>, image: string|null, limit: int|null, mode: string, property_ids: list<int>}
+ * @phpstan-type Counter array{source: string, label: Text, visible: bool}
+ * @phpstan-type SectionSettings array{style: string, counters: list<Counter>, minimum: int, slides: list<Slide>, interval: int, images: array<string, string>, image: string|null, limit: int|null, mode: string, property_ids: list<int>, places: list<string>|null, start: int, ceiling: int}
  * @phpstan-type Section array{key: HomeSectionKey, visible: bool, customised: bool, content: Content, settings: SectionSettings}
  */
 final class HomePage
 {
     public const CACHE_KEY = 'cms.home';
 
-    public const LOCALES = ['bn', 'en'];
-
     /** Icons for the "why" list; the browser maps them to lucide icons. */
     public const ICONS = ['map', 'phone', 'shield', 'building', 'home', 'search', 'wallet', 'clock', 'heart', 'users', 'star', 'bell'];
+
+    /** Things in the drawn room of the viewing checklist; each can carry one tip. */
+    public const SPOTS = ['lock', 'power', 'window', 'wall', 'water', 'stove', 'papers'];
+
+    /** Other public pages that can carry a section: four information pages and the listing page. */
+    public const PLACES = ['about', 'how-it-works', 'safety', 'help', 'listing'];
+
+    /** Monthly rents the budget slider stops at. */
+    public const BUDGETS = [3000, 5000, 8000, 10000, 12000, 15000, 20000, 25000, 30000, 40000, 50000, 75000, 100000, 150000, 200000];
+
+    /** The slider needs a few stops below its highest one. */
+    public const MIN_CEILING = 15000;
 
     public const GROUPS = ['seeker', 'owner'];
 
     public const MODES = ['auto', 'manual'];
+
+    /** The hero: the drawn neighbourhood or the photo slider. */
+    public const STYLES = ['scene', 'photos'];
+
+    /** Live totals the numbers section can show (`DiscoveryStats::communityCounts()`). */
+    public const COUNTERS = ['listings', 'owners', 'renters', 'areas', 'verified', 'rented'];
+
+    /** Fewer numbers than this look empty, so the section is left out. */
+    public const MIN_COUNTERS = 3;
+
+    public const MINIMUM = [1, 1000];
 
     public const INTERVAL = [4, 15];
 
@@ -83,7 +105,7 @@ final class HomePage
      */
     public function present(array $sections): array
     {
-        $locale = Locale::current() === 'en' ? 'en' : 'bn';
+        $locale = BilingualText::locale();
         $presented = [];
 
         foreach ($sections as $section) {
@@ -104,6 +126,10 @@ final class HomePage
                 $data['button'] = $content['button'][$locale];
             }
 
+            if ($content['sign'] !== null) {
+                $data['sign'] = $content['sign'][$locale];
+            }
+
             if ($section['key']->itemRange() !== null) {
                 $data['items'] = array_map(static fn (array $item): array => [
                     'title' => $item['title'][$locale],
@@ -115,6 +141,7 @@ final class HomePage
 
             $data += match ($section['key']) {
                 HomeSectionKey::Hero => [
+                    'style' => $settings['style'],
                     'interval' => $settings['interval'],
                     'slides' => array_map(fn (array $slide): array => [
                         'image' => $this->images->urls($slide['image']),
@@ -133,6 +160,30 @@ final class HomePage
     }
 
     /**
+     * The numbers to show, in the admin's order and the current language. One that is hidden, zero
+     * or below the minimum is left out, and with fewer than {@see self::MIN_COUNTERS} there are none.
+     *
+     * @param  SectionSettings  $settings
+     * @param  array<string, int>  $totals
+     * @return list<array{source: string, label: string, count: int}>
+     */
+    public function counters(array $settings, array $totals): array
+    {
+        $locale = BilingualText::locale();
+        $counters = [];
+
+        foreach ($settings['counters'] as $counter) {
+            $count = $totals[$counter['source']] ?? 0;
+
+            if ($counter['visible'] && $count >= $settings['minimum']) {
+                $counters[] = ['source' => $counter['source'], 'label' => $counter['label'][$locale], 'count' => $count];
+            }
+        }
+
+        return count($counters) >= self::MIN_COUNTERS ? $counters : [];
+    }
+
+    /**
      * Names of all pictures a section uses.
      *
      * @param  SectionSettings  $settings
@@ -145,6 +196,20 @@ final class HomePage
             ...array_values($settings['images']),
             $settings['image'],
         ])));
+    }
+
+    /**
+     * What an item of the section can be marked with; empty when its items have no icon.
+     *
+     * @return list<string>
+     */
+    public static function icons(HomeSectionKey $key): array
+    {
+        return match ($key) {
+            HomeSectionKey::Why => self::ICONS,
+            HomeSectionKey::Visit => self::SPOTS,
+            default => [],
+        };
     }
 
     public static function forget(): void
@@ -178,18 +243,19 @@ final class HomePage
         foreach (is_array($saved['items'] ?? null) ? $saved['items'] : [] as $item) {
             if (is_array($item)) {
                 $items[] = [
-                    'title' => $this->text($item['title'] ?? null),
-                    'body' => $this->text($item['body'] ?? null),
-                    'icon' => $this->oneOf($item['icon'] ?? null, self::ICONS),
+                    'title' => BilingualText::merge($item['title'] ?? null),
+                    'body' => BilingualText::merge($item['body'] ?? null),
+                    'icon' => $this->oneOf($item['icon'] ?? null, self::icons($key)),
                     'group' => $this->oneOf($item['group'] ?? null, self::GROUPS),
                 ];
             }
         }
 
         return [
-            'title' => $this->text($saved['title'] ?? null, "home.sections.{$key->value}.title"),
-            'subtitle' => $this->text($saved['subtitle'] ?? null, "home.sections.{$key->value}.subtitle"),
-            'button' => $key->hasButton() ? $this->text($saved['button'] ?? null, "home.sections.{$key->value}.button") : null,
+            'title' => BilingualText::merge($saved['title'] ?? null, "home.sections.{$key->value}.title"),
+            'subtitle' => BilingualText::merge($saved['subtitle'] ?? null, "home.sections.{$key->value}.subtitle"),
+            'button' => $key->hasButton() ? BilingualText::merge($saved['button'] ?? null, "home.sections.{$key->value}.button") : null,
+            'sign' => $key->hasSign() ? BilingualText::merge($saved['sign'] ?? null, "home.sections.{$key->value}.sign") : null,
             'items' => $items === [] && $key->itemRange() !== null ? $this->defaultItems($key) : $items,
         ];
     }
@@ -204,13 +270,13 @@ final class HomePage
 
         foreach (is_array($saved['slides'] ?? null) ? $saved['slides'] : [] as $slide) {
             if (is_array($slide) && is_string($slide['image'] ?? null)) {
-                $slides[] = ['image' => $slide['image'], 'alt' => $this->text($slide['alt'] ?? null)];
+                $slides[] = ['image' => $slide['image'], 'alt' => BilingualText::merge($slide['alt'] ?? null)];
             }
         }
 
         if ($slides === [] && $key === HomeSectionKey::Hero) {
             foreach (self::DEFAULT_SLIDES as $name) {
-                $slides[] = ['image' => "default/{$name}", 'alt' => $this->text(null, "home.slides.{$name}")];
+                $slides[] = ['image' => "default/{$name}", 'alt' => BilingualText::merge(null, "home.slides.{$name}")];
             }
         }
 
@@ -234,7 +300,19 @@ final class HomePage
         $interval = $saved['interval'] ?? 6;
         $ids = is_array($saved['property_ids'] ?? null) ? $saved['property_ids'] : [];
 
+        $minimum = $saved['minimum'] ?? self::MINIMUM[0];
+        $places = $key->defaultPlaces();
+
+        if ($places !== null && is_array($saved['places'] ?? null)) {
+            $places = array_values(array_intersect(self::PLACES, $saved['places']));
+        }
+
+        $ceiling = $this->budget($saved['ceiling'] ?? null, 100000);
+
         return [
+            'style' => $this->oneOf($saved['style'] ?? null, self::STYLES) ?? self::STYLES[0],
+            'counters' => $key === HomeSectionKey::Stats ? $this->savedCounters($saved['counters'] ?? null) : [],
+            'minimum' => max(self::MINIMUM[0], min(self::MINIMUM[1], is_numeric($minimum) ? (int) $minimum : self::MINIMUM[0])),
             'slides' => $slides,
             'interval' => is_numeric($interval) ? (int) $interval : 6,
             'images' => $images,
@@ -242,7 +320,39 @@ final class HomePage
             'limit' => $range === null ? null : max($range[0], min($range[1], is_numeric($limit) ? (int) $limit : 8)),
             'mode' => $this->oneOf($saved['mode'] ?? null, self::MODES) ?? 'auto',
             'property_ids' => array_values(array_map(intval(...), array_filter($ids, is_numeric(...)))),
+            'places' => $places,
+            'start' => min($ceiling, $this->budget($saved['start'] ?? null, 20000)),
+            'ceiling' => $ceiling,
         ];
+    }
+
+    private function budget(mixed $value, int $default): int
+    {
+        return is_numeric($value) && in_array((int) $value, self::BUDGETS, true) ? (int) $value : $default;
+    }
+
+    /**
+     * Every counter once: the saved ones in their order, then any the admin has not seen yet.
+     *
+     * @return list<Counter>
+     */
+    private function savedCounters(mixed $saved): array
+    {
+        $rows = [];
+
+        foreach (is_array($saved) ? $saved : [] as $counter) {
+            $source = is_array($counter) ? $this->oneOf($counter['source'] ?? null, self::COUNTERS) : null;
+
+            if ($source !== null) {
+                $rows[$source] = $counter;
+            }
+        }
+
+        return array_map(static fn (string $source): array => [
+            'source' => $source,
+            'label' => BilingualText::merge($rows[$source]['label'] ?? null, "home.counters.{$source}"),
+            'visible' => (bool) ($rows[$source]['visible'] ?? true),
+        ], array_values(array_unique([...array_keys($rows), ...self::COUNTERS])));
     }
 
     /**
@@ -256,40 +366,14 @@ final class HomePage
 
         foreach (is_array($bangla) ? $bangla : [] as $index => $item) {
             $items[] = [
-                'title' => $this->text(null, "{$path}.{$index}.title"),
-                'body' => $this->text(null, "{$path}.{$index}.body"),
-                'icon' => $this->oneOf($item['icon'] ?? null, self::ICONS),
+                'title' => BilingualText::merge(null, "{$path}.{$index}.title"),
+                'body' => BilingualText::merge(null, "{$path}.{$index}.body"),
+                'icon' => $this->oneOf($item['icon'] ?? null, self::icons($key)),
                 'group' => $this->oneOf($item['group'] ?? null, self::GROUPS),
             ];
         }
 
         return $items;
-    }
-
-    /**
-     * A text in both languages: the saved one, else the built-in one, else the other language.
-     *
-     * @return Text
-     */
-    private function text(mixed $saved, ?string $default = null): array
-    {
-        $text = [];
-
-        foreach (self::LOCALES as $locale) {
-            $value = is_array($saved) && is_string($saved[$locale] ?? null) ? trim($saved[$locale]) : '';
-
-            if ($value === '' && $default !== null) {
-                $builtIn = trans($default, [], $locale);
-                $value = is_string($builtIn) ? $builtIn : '';
-            }
-
-            $text[$locale] = $value;
-        }
-
-        return [
-            'bn' => $text['bn'] !== '' ? $text['bn'] : $text['en'],
-            'en' => $text['en'] !== '' ? $text['en'] : $text['bn'],
-        ];
     }
 
     /**

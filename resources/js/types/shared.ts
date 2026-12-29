@@ -78,6 +78,7 @@ export type PublicSettings = {
 };
 
 /** Props shared with every Inertia page (see HandleInertiaRequests::share). */
+import type { PageBannerData } from './banner';
 import type { CmsFooterPage } from './cms';
 
 export type SharedProps = {
@@ -91,6 +92,8 @@ export type SharedProps = {
     settings: PublicSettings;
     /** Admin-created pages that are live and flagged for the footer, in the current language. */
     cmsFooterPages: CmsFooterPage[];
+    /** The drawn banner of this page; null on pages without one. */
+    banner: PageBannerData | null;
     /** Categories and busiest areas for the public menu and footer, in the current language. */
     siteNav: {
         categories: { slug: string; name: string }[];
