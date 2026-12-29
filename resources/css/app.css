@@ -203,6 +203,17 @@
         padding-top: env(safe-area-inset-top);
     }
 
+    /* Lower edge of the home page photo: a shallow roofline, as in the logo. */
+    .hero-roof {
+        clip-path: polygon(
+            0 0,
+            100% 0,
+            100% 100%,
+            50% calc(100% - 3.5rem),
+            0 100%
+        );
+    }
+
     /* Hide the scrollbar on horizontal chip rows while keeping scroll. */
     .scrollbar-none {
         scrollbar-width: none;

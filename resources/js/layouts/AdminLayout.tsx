@@ -5,6 +5,7 @@ import {
     CalendarCheck,
     FileText,
     Flag,
+    House,
     Landmark,
     LayoutDashboard,
     LayoutGrid,
@@ -83,6 +84,11 @@ const navItems = [
         href: adminNav.contactMessages,
         labelKey: 'nav.admin.contactMessages',
         icon: Mail,
+    },
+    {
+        href: adminNav.homepage,
+        labelKey: 'nav.admin.homepage',
+        icon: House,
     },
     { href: adminNav.pages, labelKey: 'nav.admin.pages', icon: FileText },
     {

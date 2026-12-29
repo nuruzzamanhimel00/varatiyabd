@@ -199,6 +199,30 @@ final class PropertySearch
     }
 
     /**
+     * Listings by id, in that order, without those the public may not see (any more).
+     *
+     * @param  list<int>  $ids
+     * @return Collection<int, Property>
+     */
+    public function featured(array $ids, int $limit): Collection
+    {
+        if ($ids === []) {
+            return new Collection;
+        }
+
+        $order = array_flip(array_values(array_unique($ids)));
+
+        return Property::query()
+            ->publiclyVisible()
+            ->with($this->cardRelations())
+            ->whereKey(array_keys($order))
+            ->get()
+            ->sortBy(static fn (Property $property): int => $order[$property->id])
+            ->take($limit)
+            ->values();
+    }
+
+    /**
      * Other public listings near this one (within 5 km, else the same area / district).
      *
      * @return Collection<int, Property>

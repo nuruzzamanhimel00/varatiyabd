@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\CmsPageController;
+use App\Http\Controllers\Admin\HomePageController;
 use App\Http\Controllers\Public\CustomPageController;
 use Illuminate\Support\Facades\Route;
 
@@ -9,6 +10,7 @@ use Illuminate\Support\Facades\Route;
 | CMS pages: admin-editable information pages
 |--------------------------------------------------------------------------
 | Admin: /admin/pages (overrides of the built-in pages and custom pages).
+| Admin: /admin/homepage (text, pictures and order of the home page sections).
 | Public: /p/{slug} serves published custom pages; built-in pages keep their
 | own URLs (routes/modules/pages.php) and read their text through the same
 | service. Loaded twice by routes/web.php (root = Bangla, /en = English).
@@ -27,6 +29,18 @@ Route::middleware(['auth', 'approved', 'role:admin'])->prefix('admin/pages')->na
         Route::post('{cmsPage}/image', [CmsPageController::class, 'storeImage'])->name('image.store');
         Route::delete('{cmsPage}/image', [CmsPageController::class, 'destroyImage'])->name('image.destroy');
         Route::delete('{cmsPage}', [CmsPageController::class, 'destroy'])->name('destroy');
+    });
+});
+
+Route::middleware(['auth', 'approved', 'role:admin'])->prefix('admin/homepage')->name('admin.homepage.')->group(function (): void {
+    Route::get('/', [HomePageController::class, 'index'])->name('index');
+    Route::get('listings', [HomePageController::class, 'listings'])->middleware('throttle:120,1,admin-home-listings')->name('listings');
+    Route::get('{section}', [HomePageController::class, 'edit'])->name('edit');
+
+    Route::middleware('throttle:60,1,admin-cms')->group(function (): void {
+        Route::put('/', [HomePageController::class, 'layout'])->name('layout');
+        Route::post('{section}', [HomePageController::class, 'update'])->name('update');
+        Route::delete('{section}', [HomePageController::class, 'reset'])->name('reset');
     });
 });
 

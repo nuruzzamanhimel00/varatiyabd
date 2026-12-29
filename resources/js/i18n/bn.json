@@ -54,7 +54,7 @@
     "nav.mapSearch": "ম্যাপে খুঁজুন",
     "nav.menu": "মেনু",
     "nav.openMenu": "মেনু খুলুন",
-    "nav.postProperty": "বিজ্ঞাপন দিন",
+    "nav.postProperty": "প্রপার্টি পোস্ট করুন",
     "nav.privacy": "গোপনীয়তা নীতি",
     "nav.properties": "সম্পত্তি",
     "nav.register": "নিবন্ধন",
@@ -99,5 +99,11 @@
     "status.rejected": "প্রত্যাখ্যাত",
     "status.rented": "ভাড়া হয়েছে",
     "status.suspended": "স্থগিত",
-    "status.unavailable": "পাওয়া যাচ্ছে না"
+    "status.unavailable": "পাওয়া যাচ্ছে না",
+    "nav.propertySearch": "প্রপার্টি খুঁজুন",
+    "nav.categories": "ক্যাটাগরি",
+    "nav.areas": "এলাকা",
+    "nav.more": "আরও",
+    "footer.quickTitle": "দ্রুত লিংক",
+    "footer.categoriesTitle": "ক্যাটাগরি"
 }

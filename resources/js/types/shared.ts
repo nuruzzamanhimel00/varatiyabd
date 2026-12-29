@@ -91,6 +91,11 @@ export type SharedProps = {
     settings: PublicSettings;
     /** Admin-created pages that are live and flagged for the footer, in the current language. */
     cmsFooterPages: CmsFooterPage[];
+    /** Categories and busiest areas for the public menu and footer, in the current language. */
+    siteNav: {
+        categories: { slug: string; name: string }[];
+        areas: { kind: string; slug: string; name: string }[];
+    };
 };
 
 /** Typing helper: `usePage<PageProps<{ properties: Paginated<X> }>>()`. */

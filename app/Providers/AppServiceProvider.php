@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\ActivityLog;
 use App\Models\CmsPage;
 use App\Models\ContactMessage;
+use App\Models\HomeSection;
 use App\Models\Inquiry;
 use App\Models\Place;
 use App\Models\Property;
@@ -73,6 +74,7 @@ class AppServiceProvider extends ServiceProvider
             'contact_message' => ContactMessage::class,
             'support_ticket' => SupportTicket::class,
             'cms_page' => CmsPage::class,
+            'home_section' => HomeSection::class,
             'review' => Review::class,
             'review_report' => ReviewReport::class,
             'place' => Place::class,

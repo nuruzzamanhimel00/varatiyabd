@@ -1,0 +1,126 @@
+<?php
+
+/*
+| Built-in text of the home page. Admins change it from /admin/homepage; what they leave
+| blank comes from here. Items must stay in the same order in both languages.
+*/
+
+return [
+
+    'sections' => [
+        'hero' => [
+            'title' => 'Find a home or property you like, the easy way',
+            'subtitle' => 'Houses, flats, rooms, shops, offices or warehouses: tell us the area and your budget, and see what is available.',
+        ],
+        'categories' => [
+            'title' => 'What kind of place do you need?',
+            'subtitle' => 'From somewhere to live to somewhere to work, pick a type and go straight to the listings.',
+        ],
+        'featured' => [
+            'title' => 'Selected properties',
+            'subtitle' => 'Listings with photos, verified owners first.',
+        ],
+        'map' => [
+            'title' => 'Choose your home on the map',
+            'subtitle' => 'See how close it is to your office, school or bus stop. Share your location to see nearby properties with their distance.',
+            'button' => 'Explore properties on the map',
+        ],
+        'latest' => [
+            'title' => 'Latest listings',
+            'subtitle' => 'Be the first to see them, and the first to call.',
+        ],
+        'areas' => [
+            'title' => 'Browse by area',
+            'subtitle' => 'The areas with the most listings right now.',
+        ],
+        'how' => [
+            'title' => 'How VaratiyaBD works',
+            'subtitle' => 'Looking for a place or renting one out, both take a few steps.',
+            'items' => [
+                ['group' => 'seeker', 'title' => 'Search for a property', 'body' => 'Set the area, the type and your rent limit.'],
+                ['group' => 'seeker', 'title' => 'See where it is on the map', 'body' => 'Check what is nearby and how far away it is.'],
+                ['group' => 'seeker', 'title' => 'Read the details', 'body' => 'Photos, rent, advance and other costs in one place.'],
+                ['group' => 'seeker', 'title' => 'Contact the owner', 'body' => 'Log in to call or send a message.'],
+                ['group' => 'owner', 'title' => 'Create an account', 'body' => 'It opens once an admin approves it.'],
+                ['group' => 'owner', 'title' => 'Post your property', 'body' => 'Add photos, the rent and its place on the map.'],
+                ['group' => 'owner', 'title' => 'Receive inquiries', 'body' => 'Your listing appears in search after approval.'],
+                ['group' => 'owner', 'title' => 'Talk to renters', 'body' => 'Arrange a visit and settle the terms between you.'],
+            ],
+        ],
+        'why' => [
+            'title' => 'Why VaratiyaBD',
+            'subtitle' => 'Our job is to take the trouble out of finding a place.',
+            'items' => [
+                ['icon' => 'map', 'title' => 'Search by location', 'body' => 'From division down to neighbourhood, or by distance on the map.'],
+                ['icon' => 'phone', 'title' => 'Talk to the owner directly', 'body' => 'No commission to anyone in between.'],
+                ['icon' => 'shield', 'title' => 'Approved listings', 'body' => 'An admin looks at every listing before it is published.'],
+                ['icon' => 'building', 'title' => 'Every kind of property', 'body' => 'Messes, sublets, flats, shops, offices and warehouses together.'],
+            ],
+        ],
+        'owner' => [
+            'title' => 'Want to rent out your property?',
+            'subtitle' => 'List your house, flat, room, shop or office and talk to interested renters directly. Posting is free right now.',
+            'button' => 'Post your property',
+        ],
+        'faq' => [
+            'title' => 'Questions people often ask',
+            'subtitle' => 'Did not find your answer? Write to us.',
+            'items' => [
+                ['title' => 'How do I find a property?', 'body' => 'Set an area, a type and the highest rent in the search above, then press "Search". The results page has more filters, such as bedrooms, size and parking.'],
+                ['title' => 'How do I post my own property?', 'body' => 'Create an account and press "Post property", then add photos, the rent and the address. Everyone can see the listing once an admin approves it.'],
+                ['title' => 'How do I contact an owner?', 'body' => 'Log in and open the listing. You can send a message from the contact box, and call if the owner has given a phone number.'],
+                ['title' => 'How does searching by location work?', 'body' => 'Choose a division, district, thana and area. Or, on the map, use your own location or any other point and set how many kilometres around it to search.'],
+                ['title' => 'What kinds of property can I find on VaratiyaBD?', 'body' => 'Flats, full houses, rooms, sublets, messes and hostels, as well as shops, showrooms, offices, warehouses and factory space.'],
+            ],
+        ],
+    ],
+
+    'slides' => [
+        'hero-dhaka' => 'High-rise buildings in Dhaka under a blue sky',
+        'hero-block' => 'A colourful residential block among trees in Savar',
+        'hero-living' => 'An open living room with a view of the city',
+    ],
+
+    'names' => [
+        'hero' => 'Hero and search',
+        'categories' => 'Categories',
+        'featured' => 'Selected properties',
+        'map' => 'Map',
+        'latest' => 'Latest listings',
+        'areas' => 'Areas',
+        'how' => 'How it works',
+        'why' => 'Why VaratiyaBD',
+        'owner' => 'For owners',
+        'faq' => 'FAQ',
+    ],
+
+    'attributes' => [
+        'title' => 'title',
+        'subtitle' => 'subtitle',
+        'button' => 'button text',
+        'items' => 'list',
+        'item_title' => 'title in the list',
+        'item_body' => 'text in the list',
+        'slides' => 'slides',
+        'image' => 'picture',
+        'alt' => 'picture description',
+        'interval' => 'time between slides',
+        'limit' => 'number to show',
+        'properties' => 'selected listings',
+    ],
+
+    'validation' => [
+        'layout' => 'The list of sections is not complete. Refresh the page and try again.',
+        'both_groups' => 'Keep at least one step for renters and one for owners.',
+        'image_unknown' => 'This picture is no longer available. Choose a new one.',
+        'image_size' => 'The picture must be at least :size pixels, and no side longer than 8000 pixels.',
+        'image_missing' => 'Choose a picture.',
+    ],
+
+    'flash' => [
+        'saved' => 'The section is saved and live on the home page.',
+        'layout_saved' => 'The home page layout is saved.',
+        'reset' => 'The section is back to its original text and pictures.',
+    ],
+
+];

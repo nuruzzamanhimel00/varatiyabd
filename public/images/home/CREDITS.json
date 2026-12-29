@@ -1,0 +1,66 @@
+[
+    {
+        "file": "hero-dhaka",
+        "title": "City buildings under blue sky, Dhaka",
+        "author": "Ferdous",
+        "source_url": "https://www.pexels.com/photo/13525370/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "hero-block",
+        "title": "Colorful apartment building in Savar",
+        "author": "Shrabanmonir",
+        "source_url": "https://www.pexels.com/photo/39616235/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "hero-living",
+        "title": "Bright living room with city view",
+        "author": "Naimbic",
+        "source_url": "https://www.pexels.com/photo/2030037/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "category-residential",
+        "title": "Residential buildings in warm sunset light",
+        "author": "Gaurav Nik",
+        "source_url": "https://www.pexels.com/photo/14043284/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "category-commercial",
+        "title": "Interior of a boutique with clothes",
+        "author": "Rachel Claire",
+        "source_url": "https://www.pexels.com/photo/5490970/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "category-office",
+        "title": "Open office interior with desks and chairs",
+        "author": "Myhq Workspaces",
+        "source_url": "https://www.pexels.com/photo/5444186/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "category-industrial",
+        "title": "Warehouse with Concrete Floors",
+        "author": "Tiger Lily",
+        "source_url": "https://www.pexels.com/photo/warehouse-with-concrete-floors-4483610/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "owner",
+        "title": "White apartment buildings with balconies",
+        "author": "Dropshado",
+        "source_url": "https://www.pexels.com/photo/7672061/",
+        "license": "Pexels License",
+        "license_url": "https://www.pexels.com/license/"
+    }
+]

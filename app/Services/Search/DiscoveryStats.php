@@ -4,16 +4,28 @@ namespace App\Services\Search;
 
 use App\Http\Resources\Public\Localized;
 use App\Models\Area;
+use App\Models\District;
 use App\Models\Property;
+use App\Services\PropertySearch;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
 
 /**
- * Cached aggregates for the home page. Counts use the shared visibility scope
+ * Cached aggregates for the home page and the site menu. Counts use the shared visibility scope
  * and a short TTL; they refresh on their own as listings change status.
+ *
+ * @phpstan-type PlaceRow array{kind: string, slug: string, name_bn: string|null, name_en: string|null, parent_bn: string|null, parent_en: string|null, count: int, image: string|null}
+ * @phpstan-type PlaceTile array{kind: string, slug: string, name: string, parent: string|null, count: int, image: string|null}
  */
 final class DiscoveryStats
 {
     private const TTL_SECONDS = 300;
+
+    /** How many places are kept; callers take the first few. */
+    private const PLACES = 12;
+
+    /** Spare candidates for the selected listings, for when some are hidden or picked by hand. */
+    private const FEATURED = 30;
 
     /**
      * Public listing count per category id.
@@ -22,13 +34,17 @@ final class DiscoveryStats
      */
     public function categoryCounts(): array
     {
-        return Cache::remember('varatiya:discovery:category-counts', self::TTL_SECONDS, fn (): array => Property::query()
-            ->publiclyVisible()
-            ->selectRaw('properties.category_id, count(*) as total')
-            ->groupBy('properties.category_id')
-            ->pluck('total', 'category_id')
-            ->map(fn (mixed $total): int => (int) $total)
-            ->all());
+        return $this->counts('category_id', 'category-counts');
+    }
+
+    /**
+     * Public listing count per subcategory id.
+     *
+     * @return array<int, int>
+     */
+    public function subcategoryCounts(): array
+    {
+        return $this->counts('subcategory_id', 'subcategory-counts');
     }
 
     /**
@@ -40,47 +56,151 @@ final class DiscoveryStats
     }
 
     /**
+     * Listings the home page shows when an admin picked none (or too few): with a cover photo,
+     * verified owners first, then the newest. Ids only; {@see PropertySearch::featured()} checks
+     * again that each one is still public.
+     *
+     * @return list<int>
+     */
+    public function featuredIds(): array
+    {
+        return Cache::remember('varatiya:discovery:featured', self::TTL_SECONDS, fn (): array => array_values(Property::query()
+            ->publiclyVisible()
+            ->whereHas('coverImage')
+            ->join('users as owners', 'owners.id', '=', 'properties.user_id')
+            ->orderByRaw('case when owners.admin_verified_at is null then 1 else 0 end')
+            ->orderByDesc('properties.published_at')
+            ->orderByDesc('properties.id')
+            ->limit(self::FEATURED)
+            ->pluck('properties.id')
+            ->map(fn (mixed $id): int => (int) $id)
+            ->all()));
+    }
+
+    /**
      * Areas with the most public listings, ready for landing page links.
      *
-     * @return list<array{kind: string, slug: string, name: string, parent: string|null, count: int}>
+     * @return list<PlaceTile>
      */
     public function popularAreas(int $limit = 8): array
     {
-        $rows = Cache::remember("varatiya:discovery:popular-areas:{$limit}", self::TTL_SECONDS, fn (): array => Property::query()
-            ->publiclyVisible()
-            ->whereNotNull('properties.area_id')
-            ->selectRaw('properties.area_id, count(*) as total')
-            ->groupBy('properties.area_id')
-            ->orderByDesc('total')
-            ->orderBy('properties.area_id')
-            ->limit($limit)
-            ->pluck('total', 'area_id')
+        return $this->tiles(Cache::remember('varatiya:discovery:popular-areas', self::TTL_SECONDS, fn (): array => $this->areaRows(
+            $this->grouped('area_id')->orderByDesc('total')->orderBy('properties.area_id')->limit(self::PLACES)->pluck('total', 'area_id')->all(),
+        )), $limit);
+    }
+
+    /**
+     * Areas that got a public listing most recently.
+     *
+     * @return list<PlaceTile>
+     */
+    public function recentAreas(int $limit = 8): array
+    {
+        return $this->tiles(Cache::remember('varatiya:discovery:recent-areas', self::TTL_SECONDS, fn (): array => $this->areaRows(
+            $this->grouped('area_id')->selectRaw('max(properties.published_at) as latest')->orderByDesc('latest')->orderBy('properties.area_id')->limit(self::PLACES)->pluck('total', 'area_id')->all(),
+        )), $limit);
+    }
+
+    /**
+     * Districts with the most public listings.
+     *
+     * @return list<PlaceTile>
+     */
+    public function popularDistricts(int $limit = 8): array
+    {
+        return $this->tiles(Cache::remember('varatiya:discovery:popular-districts', self::TTL_SECONDS, function (): array {
+            $counts = $this->grouped('district_id')->orderByDesc('total')->orderBy('properties.district_id')->limit(self::PLACES)->pluck('total', 'district_id')->all();
+            $districts = District::query()->active()->whereIn('id', array_keys($counts))->get()->keyBy('id');
+            $rows = [];
+
+            foreach ($counts as $id => $count) {
+                $district = $districts->get($id);
+
+                if ($district !== null) {
+                    $rows[] = [
+                        'kind' => 'district', 'slug' => $district->slug,
+                        'name_bn' => $district->name_bn, 'name_en' => $district->name_en,
+                        'parent_bn' => null, 'parent_en' => null,
+                        'count' => (int) $count, 'image' => null,
+                    ];
+                }
+            }
+
+            return $rows;
+        }), $limit);
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    private function counts(string $column, string $key): array
+    {
+        return Cache::remember("varatiya:discovery:{$key}", self::TTL_SECONDS, fn (): array => $this->grouped($column)
+            ->pluck('total', $column)
             ->map(fn (mixed $total): int => (int) $total)
             ->all());
+    }
 
-        if ($rows === []) {
-            return [];
-        }
+    /**
+     * Public listings counted per value of a column.
+     *
+     * @return Builder<Property>
+     */
+    private function grouped(string $column): Builder
+    {
+        return Property::query()
+            ->publiclyVisible()
+            ->whereNotNull("properties.{$column}")
+            ->select("properties.{$column}")
+            ->selectRaw('count(*) as total')
+            ->groupBy("properties.{$column}");
+    }
 
-        $areas = Area::query()->with('upazila:id,name_bn,name_en')->whereIn('id', array_keys($rows))->get()->keyBy('id');
-        $popular = [];
+    /**
+     * @param  array<int|string, mixed>  $counts  Listings per area id, in display order.
+     * @return list<PlaceRow>
+     */
+    private function areaRows(array $counts): array
+    {
+        $areas = Area::query()->active()->with('upazila:id,name_bn,name_en')->whereIn('id', array_keys($counts))->get()->keyBy('id');
+        $rows = [];
 
-        foreach ($rows as $areaId => $count) {
-            $area = $areas->get($areaId);
+        foreach ($counts as $id => $count) {
+            $area = $areas->get($id);
 
             if ($area === null) {
                 continue;
             }
 
-            $popular[] = [
-                'kind' => 'area',
-                'slug' => $area->slug,
-                'name' => Localized::name($area) ?? $area->slug,
-                'parent' => Localized::name($area->upazila),
-                'count' => $count,
+            // The photo is a real one: the cover of the area's newest listing.
+            $cover = Property::query()->publiclyVisible()->where('properties.area_id', $id)->whereHas('coverImage')
+                ->with('coverImage')->orderByDesc('properties.published_at')->orderByDesc('properties.id')->first(['properties.id']);
+
+            $rows[] = [
+                'kind' => 'area', 'slug' => $area->slug,
+                'name_bn' => $area->name_bn, 'name_en' => $area->name_en,
+                'parent_bn' => $area->upazila?->name_bn, 'parent_en' => $area->upazila?->name_en,
+                'count' => is_numeric($count) ? (int) $count : 0,
+                'image' => $cover?->coverImage?->thumb_path,
             ];
         }
 
-        return $popular;
+        return $rows;
+    }
+
+    /**
+     * @param  list<PlaceRow>  $rows
+     * @return list<PlaceTile>
+     */
+    private function tiles(array $rows, int $limit): array
+    {
+        return array_map(static fn (array $row): array => [
+            'kind' => $row['kind'],
+            'slug' => $row['slug'],
+            'name' => Localized::pick($row['name_bn'], $row['name_en']) ?? $row['slug'],
+            'parent' => Localized::pick($row['parent_bn'], $row['parent_en']),
+            'count' => $row['count'],
+            'image' => Localized::fileUrl($row['image']),
+        ], array_slice($rows, 0, $limit));
     }
 }

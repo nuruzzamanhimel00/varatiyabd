@@ -2,11 +2,14 @@
 
 namespace App\Http\Middleware;
 
+use App\Http\Resources\Public\Localized;
 use App\Models\User;
 use App\Models\UserRoleAssignment;
 use App\Services\Ads;
 use App\Services\Cms\CmsPages;
 use App\Services\Map\MapSettings;
+use App\Services\ReferenceData;
+use App\Services\Search\DiscoveryStats;
 use App\Services\Settings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -64,6 +67,7 @@ class HandleInertiaRequests extends Middleware
             'settings' => fn (): array => app(Settings::class)->publicSettings(),
             'ads' => fn (): ?array => app(Ads::class)->shared(),
             'cmsFooterPages' => fn (): array => app(CmsPages::class)->footerLinks(),
+            'siteNav' => fn (): array => $this->siteNav(),
             'config' => [
                 'currency' => config('varatiya.currency.symbol'),
                 'radiusOptions' => $map->radiusOptions(),
@@ -75,6 +79,31 @@ class HandleInertiaRequests extends Middleware
                     'zoom' => $map->zoom(),
                 ],
             ],
+        ];
+    }
+
+    /**
+     * Categories and areas for the public menu and footer (all from cached lists).
+     *
+     * @return array{categories: list<array{slug: string, name: string}>, areas: list<array{kind: string, slug: string, name: string}>}
+     */
+    private function siteNav(): array
+    {
+        $categories = [];
+
+        foreach (app(ReferenceData::class)->categories() as $category) {
+            $categories[] = [
+                'slug' => (string) $category['slug'],
+                'name' => Localized::pick($category['name_bn'], $category['name_en']) ?? (string) $category['slug'],
+            ];
+        }
+
+        return [
+            'categories' => $categories,
+            'areas' => array_map(
+                fn (array $area): array => ['kind' => $area['kind'], 'slug' => $area['slug'], 'name' => $area['name']],
+                app(DiscoveryStats::class)->popularAreas(),
+            ),
         ];
     }
 

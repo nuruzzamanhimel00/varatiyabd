@@ -277,10 +277,20 @@ Checklist and target rules documented; no hardening applied yet.
 - Evidence: Pest 2129 passed on SQLite (three parts); 316 map, discovery and place tests on MySQL `varatiyabd_test`; 42 JS tests; PHPStan 0; Pint, `types:check`, `npm run check` pass. No migration, no new dependency, no frontend source change.
 - Not verified: many visitors at once, self-hosted OSRM and Photon, and the open points of Stage C.
 
+## New home page, home page CMS, navigation (2026-12-29) — uncommitted in the working tree
+
+- Navigation: "প্রপার্টি খুঁজুন" (`/properties`), map search, and menus for categories, areas and more, on desktop and in the mobile drawer. New footer. Shared prop `siteNav`.
+- Home page: photo slider, wider search (division, district, category, type, highest rent), categories, selected listings, live map, latest, areas, how it works, reasons, owner invitation, FAQ. All listings and numbers are live data. The three ad places are kept.
+- CMS: `/admin/homepage` changes text (Bangla and English), pictures, order and visibility, and picks listings; each section can be restored. New table `home_sections` (migrated on the dev DB, no seed). No new dependency.
+- Docs: new `docs/homepage.md` with picture licences; `CLAUDE.md`, user manual and PDF (29 pages) updated.
+- Evidence: Pest 2151 passed on SQLite (three parts); 316 home, CMS, search and map tests on MySQL `varatiyabd_test`; 46 JS tests; PHPStan 0; Pint, `types:check`, `npm run check`, build pass.
+- Browser (headless Chrome, temporary SQLite copy of the dev data): home at 375 and 1280 px in Bangla and 768 px in English, header at 1280 px in both languages signed in and out, menus, slider, search, near me allowed and denied, map, listing page, login redirect for posting, every admin section saved, upload, wrong files, restore. No console errors. Fixed on the way: a slide with a new picture moved to the end of the list.
+- Not verified: Safari, Firefox and a real phone; the ad places with ads switched on; Bangla copy not reviewed by a native speaker.
+
 ## Next recommended task
 
-The user reviews and commits the map system (Stages A to D), then tries the navigation outdoors with a phone over HTTPS. Before launch: a production tile provider (`MAP_TILE_URL`), and a decision on self-hosting OSRM and Photon (`docs/map.md`).
+The user reviews and commits the new home page. Still open from the map system: try the navigation outdoors with a phone over HTTPS and, before launch, a production tile provider (`MAP_TILE_URL`) and a decision on self-hosting OSRM and Photon (`docs/map.md`).
 
 ## Last updated
 
-2026-12-24 — Map system Stages A to D finished and uncommitted. Nothing committed to `master`, nothing pushed.
+2026-12-29 — Home page, its CMS and the new navigation finished and uncommitted. Nothing committed to `master`, nothing pushed.
