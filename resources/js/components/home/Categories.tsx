@@ -46,6 +46,7 @@ export function Categories({
             ) : (
                 <ul
                     ref={ref}
+                    data-tour="categories"
                     className="mt-6 grid grid-cols-2 gap-3 sm:gap-x-5 sm:gap-y-8 lg:mt-8 lg:grid-cols-4"
                 >
                     {categories.map((category, index) => (

@@ -69,6 +69,7 @@ export function HeroSearch({ options }: HeroSearchProps) {
         <form
             onSubmit={submit}
             role="search"
+            data-tour="search"
             aria-label={t('discovery.home.searchLabel')}
             className="rounded-sheet border border-line bg-surface p-4 shadow-raised sm:p-6"
         >

@@ -71,6 +71,7 @@ export function Areas({
             <SectionHeading id="home-areas" title={title} subtitle={subtitle} />
             <ul
                 ref={ref}
+                data-tour="areas"
                 className="mt-6 grid gap-x-6 gap-y-4 sm:grid-cols-2 lg:mt-8 lg:grid-cols-4"
             >
                 {popular.map((area, index) => (

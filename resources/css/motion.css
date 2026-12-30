@@ -42,6 +42,9 @@
     --animate-wash: wash 1.4s 1.4s ease-in backwards;
     --animate-trickle: trickle 1.2s ease-in backwards;
     --animate-call: call 1.2s 1.2s ease-out 3;
+    --animate-halo: halo 1.1s 0.6s ease-out 3;
+    --animate-float: float 4.2s ease-in-out both;
+    --animate-confetti: confetti 1.8s 0.35s cubic-bezier(0.15, 0.7, 0.4, 1);
 
     @keyframes rise {
         from {
@@ -241,6 +244,50 @@
         }
     }
 
+    @keyframes halo {
+        from {
+            opacity: 0.8;
+        }
+    }
+
+    /* Falls into place like a sheet of paper and sways to rest. */
+    @keyframes float {
+        0% {
+            transform: translateY(-3rem) rotate(-6deg);
+            opacity: 0;
+        }
+        22% {
+            transform: translateY(0.4rem) rotate(2deg);
+            opacity: 1;
+        }
+        50% {
+            transform: translateY(-0.5rem) rotate(-1deg);
+        }
+        75% {
+            transform: translateY(0.25rem) rotate(0.5deg);
+        }
+        100% {
+            transform: none;
+        }
+    }
+
+    @keyframes confetti {
+        0% {
+            transform: scale(0.3);
+            opacity: 1;
+        }
+        55% {
+            transform: translate(var(--x), var(--y))
+                rotate(calc(var(--turn) / 2));
+            opacity: 1;
+        }
+        100% {
+            transform: translate(var(--x), calc(var(--y) + 8rem))
+                rotate(var(--turn));
+            opacity: 0;
+        }
+    }
+
     @keyframes slide-in {
         from {
             transform: translateY(1.25rem);
@@ -249,6 +296,16 @@
 }
 
 @layer components {
+    /* Dusk behind the welcome and the end of the tour. */
+    .tour-sky {
+        background: linear-gradient(
+            var(--color-navy-900) 0%,
+            var(--color-navy-700) 55%,
+            var(--color-paint-sky-deep) 85%,
+            var(--color-paint-rose-deep) 100%
+        );
+    }
+
     /* A building in the street: hops and puts every light on when pointed at. */
     .house {
         transition: transform 0.35s var(--ease-spring);

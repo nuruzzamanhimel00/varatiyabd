@@ -7,6 +7,7 @@ import { Breadcrumbs } from '@/components/discovery/Breadcrumbs';
 import { Seo } from '@/components/discovery/Seo';
 import { ExtraSections } from '@/components/home/ExtraSections';
 import { PageBanner } from '@/components/layout/PageBanner';
+import { TourRestartLink } from '@/components/tour/TourRestartLink';
 import { Alert, ButtonLink } from '@/components/ui';
 import { useT } from '@/hooks/useT';
 import { PublicLayout } from '@/layouts/PublicLayout';
@@ -106,6 +107,9 @@ export default function StaticPage({
 
                 <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-start">
                     <article className="max-w-narrow min-w-0">
+                        {page === 'help' && !preview ? (
+                            <TourRestartLink className="text-base font-semibold text-brand-700" />
+                        ) : null}
                         {draft ? (
                             <Alert
                                 tone="warning"

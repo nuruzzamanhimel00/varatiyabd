@@ -17,6 +17,8 @@ import {
 } from '@/components/layout/SiteContact';
 import { MAIN_CONTENT_ID, SkipLink } from '@/components/layout/SkipLink';
 import { UserMenu } from '@/components/layout/UserMenu';
+import { TourGate } from '@/components/tour/TourGate';
+import { TourRestartLink } from '@/components/tour/TourRestartLink';
 import { Button } from '@/components/ui/Button';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { Dialog } from '@/components/ui/Dialog';
@@ -154,6 +156,7 @@ export function PublicLayout({
 
                     <nav
                         aria-label={t('nav.main')}
+                        data-tour="nav"
                         className="ml-2 hidden items-center xl:flex 2xl:ml-4 2xl:gap-1"
                     >
                         {navEntries.map((entry) => {
@@ -284,6 +287,7 @@ export function PublicLayout({
                         <Button
                             variant="ghost"
                             size="icon"
+                            data-tour="nav"
                             aria-label={t('nav.openMenu')}
                             aria-expanded={drawerOpen}
                             aria-haspopup="dialog"
@@ -378,6 +382,10 @@ export function PublicLayout({
                         </div>
                     )}
                     <LanguageSwitcher />
+                    <TourRestartLink
+                        onOpen={closeDrawer}
+                        className="text-base font-medium text-brand-700"
+                    />
                 </div>
             </Dialog>
 
@@ -456,6 +464,7 @@ export function PublicLayout({
                                     year: new Date().getFullYear(),
                                 })}
                             </p>
+                            <TourRestartLink className="text-sm text-slate-300 hover:text-white focus-visible:outline-white" />
                             <CookieSettingsLink />
                         </div>
                     </div>
@@ -464,6 +473,7 @@ export function PublicLayout({
 
             <FlashToasts />
             <ConsentBanner />
+            <TourGate />
         </div>
     );
 }

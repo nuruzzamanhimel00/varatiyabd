@@ -206,6 +206,7 @@ export default function PropertiesIndex({
                 <div className="mt-5 grid gap-6 lg:grid-cols-[19rem_minmax(0,1fr)] lg:items-start">
                     <aside
                         aria-label={t('discovery.filters.title')}
+                        data-tour="filters"
                         className="hidden rounded-card border border-line bg-surface p-5 shadow-card lg:sticky lg:top-20 lg:block lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto"
                     >
                         <h2 className="mb-4 text-lg font-semibold text-ink">
@@ -223,7 +224,10 @@ export default function PropertiesIndex({
                         className="min-w-0 space-y-4"
                     >
                         <h2 className="sr-only">{t('discovery.results')}</h2>
-                        <div className="flex flex-wrap items-end justify-between gap-3">
+                        <div
+                            data-tour="results"
+                            className="flex flex-wrap items-end justify-between gap-3"
+                        >
                             <p
                                 role="status"
                                 aria-live="polite"
@@ -240,6 +244,7 @@ export default function PropertiesIndex({
                             <div className="flex flex-wrap items-end gap-2">
                                 <Button
                                     variant="outline"
+                                    data-tour="filters"
                                     className="lg:hidden"
                                     aria-haspopup="dialog"
                                     leadingIcon={
