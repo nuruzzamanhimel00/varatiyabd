@@ -17,6 +17,7 @@ The keys are in `App\Enums\HomeSectionKey`, in the default order. The hero is al
 | `hero`       | Drawn street (or photo slider) and search                   | Drawing or photos, text on the "to let" board, 1 to 5 slides with alt text, seconds between slides (4 to 15) |
 | `categories` | Main categories with a photo, and types that have listings  | One picture per category                                                                                     |
 | `featured`   | Selected listings                                           | Automatic or hand-picked, how many                                                                           |
+| `story`      | The brand film                                              | YouTube link, button text, picture before the video starts, other pages                                      |
 | `stats`      | Live totals as a pop-up map                                 | Order, wording and visibility of the six numbers (at least three visible), smallest number worth showing     |
 | `map`        | Small live map                                              | Button text. Left out while the map search is switched off                                                   |
 | `budget`     | Rent slider over a street; windows light up per category    | Where the slider starts, highest budget, other pages                                                         |
@@ -33,9 +34,11 @@ The numbers are public listings, approved owners, approved renters, areas with l
 
 The budget slider stops at the rents in `HomePage::BUDGETS`. Each category has its live count per stop (`DiscoveryStats::countsUpTo()`), and the links open the same listings through `max_rent`. The section is left out when no public listing is within the highest budget.
 
+The story plays our own film, `public/videos/story.mp4`, until an admin gives a YouTube link; clearing the link brings the film back. Only the video id is stored (`App\Support\YouTube`), and other sites are refused. Visitors get a picture first, and nothing is loaded before they press play. The YouTube player comes from `youtube-nocookie.com`, which is the one host `SecurityHeaders` lets pages frame besides the ad hosts. The five people below it (`StoryCast.tsx`) say what they are looking for; with our own film they also jump to their part, and the one the film is about turns by themselves. Their names, lines and seconds are in the code (`lib/story.ts`, `home.story.*`), so change them together with the film. The film's source is in `demo/brand-video/`; the site has a smaller copy (1280×720) of `out/full.mp4`.
+
 ### Sections on other pages
 
-`stats`, `budget`, `approval` and `visit` can also be on about, how it works, safety, help and every listing page (`HomePage::PLACES`, ticked under "Other pages to show it on"). Until an admin saves: `stats` on about, `approval` on how it works, `visit` on safety and listings (`HomeSectionKey::defaultPlaces()`). Hiding a section on the home page does not change the other pages.
+`story`, `stats`, `budget`, `approval` and `visit` can also be on about, how it works, safety, help and every listing page (`HomePage::PLACES`, ticked under "Other pages to show it on"). Until an admin saves: `story` and `stats` on about, `approval` on how it works, `visit` on safety and listings (`HomeSectionKey::defaultPlaces()`). Hiding a section on the home page does not change the other pages.
 
 `App\Services\Cms\SectionFigures` adds the live numbers and builds the `extra` prop; `ExtraSections.tsx` draws it.
 
@@ -51,12 +54,12 @@ The budget slider stops at the rents in `HomePage::BUDGETS`. Each category has i
 ## Pictures
 
 - Built-in: `public/images/home/`, WebP at 640, 1024 and 1600 px.
-- Uploads: checked and re-encoded by `App\Services\Cms\HomeImages` into the same three widths, on the uploads disk under `home/`. Smallest size is 1200×675 for the hero and 800×600 elsewhere. A replaced upload is deleted; built-in pictures never are.
+- Uploads: checked and re-encoded by `App\Services\Cms\HomeImages` into the same three widths, on the uploads disk under `home/`. Smallest size is 1200×675 for the hero and the story and 800×600 elsewhere. A replaced upload is deleted; built-in pictures never are.
 - `HomeImage.tsx` shows plain green when a picture is missing.
 
 ### Licences
 
-All built-in pictures are under the [Pexels License](https://www.pexels.com/license/): free for commercial use, changes allowed, credit not required. The same list is in `public/images/home/CREDITS.json`.
+`story` and the people in `story/` are our own drawings (`node render.mjs full poster` and `full cast` in `demo/brand-video/`). All other built-in pictures are under the [Pexels License](https://www.pexels.com/license/): free for commercial use, changes allowed, credit not required. The same list is in `public/images/home/CREDITS.json`.
 
 | File                   | Title                                      | Author          | Source                                                                 |
 | ---------------------- | ------------------------------------------ | --------------- | ---------------------------------------------------------------------- |
@@ -89,7 +92,7 @@ All built-in pictures are under the [Pexels License](https://www.pexels.com/lice
 
 ## Rules to keep
 
-- Everything an admin types is plain text. No field takes HTML or a link; button targets are fixed in the code.
+- Everything an admin types is plain text. No field takes HTML, and the only link is the YouTube address of the story; button targets are fixed in the code.
 - A saved picture name must be one the section already uses, so a request cannot point the page at another file.
 - All admin routes need `auth`, `approved` and `role:admin`, and changes go to the activity log.
 - The home page looks up the viewer's favourites in one query for both lists (`CardFavouritesTest`).

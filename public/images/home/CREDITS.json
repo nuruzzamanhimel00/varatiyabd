@@ -62,5 +62,13 @@
         "source_url": "https://www.pexels.com/photo/7672061/",
         "license": "Pexels License",
         "license_url": "https://www.pexels.com/license/"
+    },
+    {
+        "file": "story",
+        "title": "A man with an umbrella reading a washed-out to-let notice",
+        "author": "VaratiyaBD",
+        "source_url": null,
+        "license": "Own drawing",
+        "license_url": null
     }
 ]

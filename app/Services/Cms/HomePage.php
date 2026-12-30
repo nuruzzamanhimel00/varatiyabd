@@ -5,6 +5,7 @@ namespace App\Services\Cms;
 use App\Enums\HomeSectionKey;
 use App\Models\HomeSection;
 use App\Support\BilingualText;
+use App\Support\YouTube;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -19,7 +20,7 @@ use Throwable;
  * @phpstan-type Content array{title: Text, subtitle: Text, button: Text|null, sign: Text|null, items: list<Item>}
  * @phpstan-type Slide array{image: string, alt: Text}
  * @phpstan-type Counter array{source: string, label: Text, visible: bool}
- * @phpstan-type SectionSettings array{style: string, counters: list<Counter>, minimum: int, slides: list<Slide>, interval: int, images: array<string, string>, image: string|null, limit: int|null, mode: string, property_ids: list<int>, places: list<string>|null, start: int, ceiling: int}
+ * @phpstan-type SectionSettings array{style: string, counters: list<Counter>, minimum: int, slides: list<Slide>, interval: int, images: array<string, string>, image: string|null, video: string|null, limit: int|null, mode: string, property_ids: list<int>, places: list<string>|null, start: int, ceiling: int}
  * @phpstan-type Section array{key: HomeSectionKey, visible: bool, customised: bool, content: Content, settings: SectionSettings}
  */
 final class HomePage
@@ -149,6 +150,7 @@ final class HomePage
                     ], $settings['slides']),
                 ],
                 HomeSectionKey::Categories => ['images' => array_map($this->images->urls(...), $settings['images'])],
+                HomeSectionKey::Story => ['image' => $this->images->urls($settings['image']), 'video' => $settings['video']],
                 HomeSectionKey::Owner => ['image' => $this->images->urls($settings['image'])],
                 default => [],
             };
@@ -294,7 +296,11 @@ final class HomePage
             }
         }
 
-        $image = is_string($saved['image'] ?? null) ? $saved['image'] : 'default/owner';
+        $image = match ($key) {
+            HomeSectionKey::Owner, HomeSectionKey::Story => is_string($saved['image'] ?? null) ? $saved['image'] : "default/{$key->value}",
+            default => null,
+        };
+        $video = $saved['video'] ?? null;
         $range = $key->limitRange();
         $limit = $saved['limit'] ?? 8;
         $interval = $saved['interval'] ?? 6;
@@ -316,7 +322,8 @@ final class HomePage
             'slides' => $slides,
             'interval' => is_numeric($interval) ? (int) $interval : 6,
             'images' => $images,
-            'image' => $key === HomeSectionKey::Owner ? $image : null,
+            'image' => $image,
+            'video' => $key === HomeSectionKey::Story && YouTube::isId($video) ? $video : null,
             'limit' => $range === null ? null : max($range[0], min($range[1], is_numeric($limit) ? (int) $limit : 8)),
             'mode' => $this->oneOf($saved['mode'] ?? null, self::MODES) ?? 'auto',
             'property_ids' => array_values(array_map(intval(...), array_filter($ids, is_numeric(...)))),

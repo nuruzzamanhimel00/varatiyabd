@@ -10,6 +10,7 @@ enum HomeSectionKey: string
     case Hero = 'hero';
     case Categories = 'categories';
     case Featured = 'featured';
+    case Story = 'story';
     case Stats = 'stats';
     case Map = 'map';
     case Budget = 'budget';
@@ -27,7 +28,7 @@ enum HomeSectionKey: string
      */
     public function hasButton(): bool
     {
-        return in_array($this, [self::Map, self::Budget, self::Visit, self::Owner], true);
+        return in_array($this, [self::Story, self::Map, self::Budget, self::Visit, self::Owner], true);
     }
 
     /**
@@ -46,7 +47,7 @@ enum HomeSectionKey: string
     public function defaultPlaces(): ?array
     {
         return match ($this) {
-            self::Stats => ['about'],
+            self::Story, self::Stats => ['about'],
             self::Approval => ['how-it-works'],
             self::Visit => ['safety', 'listing'],
             self::Budget => [],

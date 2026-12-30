@@ -18,15 +18,15 @@ beforeEach(function (): void {
 it('shows every section with text and existing pictures before an admin changes anything', function (string $url): void {
     $sections = $this->get($url)->assertOk()->inertiaProps('sections');
 
-    expect(array_column($sections, 'key'))->toBe(['hero', 'categories', 'featured', 'map', 'latest', 'areas', 'how', 'approval', 'why', 'visit', 'owner', 'faq']);
+    expect(array_column($sections, 'key'))->toBe(['hero', 'categories', 'featured', 'story', 'map', 'latest', 'areas', 'how', 'approval', 'why', 'visit', 'owner', 'faq']);
 
     foreach ($sections as $section) {
         expect($section['title'])->not->toBeEmpty()->not->toStartWith('home.')
             ->and($section['subtitle'])->not->toStartWith('home.');
     }
 
-    $pictures = [...array_column($sections[0]['slides'], 'image'), ...array_values($sections[1]['images']), collect($sections)->firstWhere('key', 'owner')['image']];
-    expect($pictures)->toHaveCount(8);
+    $pictures = [...array_column($sections[0]['slides'], 'image'), ...array_values($sections[1]['images']), ...array_filter(array_column($sections, 'image'))];
+    expect($pictures)->toHaveCount(9);
 
     foreach ($pictures as $picture) {
         foreach (explode(', ', $picture['srcset']) as $entry) {
@@ -38,7 +38,7 @@ it('shows every section with text and existing pictures before an admin changes 
 it('still renders before the table exists', function (): void {
     Schema::drop('home_sections');
 
-    expect($this->get('/')->assertOk()->inertiaProps('sections'))->toHaveCount(12);
+    expect($this->get('/')->assertOk()->inertiaProps('sections'))->toHaveCount(13);
 });
 
 it('features listings with a photo, verified owners first, and never a hidden one', function (): void {
@@ -167,5 +167,5 @@ it('puts the built-in sections on the other public pages', function (): void {
         ->and($keys('/en/safety'))->toBe(['visit'])
         ->and($keys(PropertyUrl::url($listing, false)))->toBe(['visit'])
         ->and($keys('/terms'))->toBe([])
-        ->and($keys('/about'))->toBe(['stats']);
+        ->and($keys('/about'))->toBe(['story', 'stats']);
 });

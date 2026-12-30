@@ -357,3 +357,69 @@ it('puts a section on the pages an admin ticks, whether or not the home page sho
     $this->delete('/admin/homepage/visit');
     expect($on('/safety'))->toBe(['visit']);
 });
+
+/**
+ * @param  array<string, mixed>  $overrides
+ * @return array<string, mixed>
+ */
+function storyPayload(array $overrides = []): array
+{
+    return array_replace([
+        'title' => homeText('আমাদের গল্প', 'Our story'),
+        'subtitle' => homeText('এক গলির গল্প'),
+        'button' => homeText('দেখুন', 'Watch'),
+        'video' => 'https://youtu.be/dQw4w9WgXcQ?si=abc',
+        'image' => 'default/story',
+        'places' => ['about'],
+    ], $overrides);
+}
+
+it('plays the built-in film until an admin gives a YouTube link, and again once the link is removed', function (): void {
+    $this->actingAs($this->admin);
+    $about = fn (): mixed => collect($this->get('/about')->assertOk()->inertiaProps('extra.sections'))->firstWhere('key', 'story');
+
+    expect(public_path('videos/story.mp4'))->toBeFile()
+        ->and(homeSection('story'))->toHaveKey('video', null)
+        ->and($about())->toHaveKey('video', null);
+
+    $this->post('/admin/homepage/story', storyPayload())->assertSessionHasNoErrors();
+
+    expect(homeSection('story', '/en'))->video->toBe('dQw4w9WgXcQ')->title->toBe('Our story')->button->toBe('Watch')
+        ->and(homeSection('story')['image']['src'])->toBe('/images/home/story-1024.webp')
+        ->and($about()['video'])->toBe('dQw4w9WgXcQ');
+
+    $this->post('/admin/homepage/story', storyPayload(['video' => '']))->assertSessionHasNoErrors();
+    expect(homeSection('story'))->toHaveKey('video', null)->title->toBe('আমাদের গল্প');
+});
+
+it('keeps only the id of a YouTube link and refuses every other address', function (): void {
+    $this->actingAs($this->admin);
+
+    foreach ([
+        'https://www.youtube.com/watch?feature=share&v=dQw4w9WgXcQ&t=5s', 'youtube.com/watch?v=dQw4w9WgXcQ', 'https://m.youtube.com/watch?v=dQw4w9WgXcQ',
+        'https://www.youtube.com/embed/dQw4w9WgXcQ', 'https://youtube.com/shorts/dQw4w9WgXcQ?x=1', 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ',
+    ] as $link) {
+        $this->post('/admin/homepage/story', storyPayload(['video' => $link]))->assertSessionHasNoErrors();
+        expect(HomeSection::query()->where('key', 'story')->sole()->settings['video'])->toBe('dQw4w9WgXcQ');
+    }
+
+    foreach ([
+        'https://vimeo.com/123456789', 'https://youtube.com.evil.test/watch?v=dQw4w9WgXcQ', 'https://evil.test/watch?v=dQw4w9WgXcQ', 'https://youtube.com@evil.test/watch?v=dQw4w9WgXcQ',
+        'javascript:alert(1)', 'https://youtu.be/short', 'https://www.youtube.com/watch?v[]=dQw4w9WgXcQ', 'https://www.youtube.com/@channel', '<iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ">',
+    ] as $link) {
+        $this->post('/admin/homepage/story', storyPayload(['video' => $link]))->assertSessionHasErrors('video');
+    }
+
+    expect(HomeSection::query()->where('key', 'story')->sole()->settings['video'])->toBe('dQw4w9WgXcQ');
+});
+
+it('stores a new story picture as 16:9 and rejects one that is too small', function (): void {
+    $this->actingAs($this->admin);
+    $with = fn (int $width, int $height): array => array_diff_key(storyPayload(['file' => UploadedFile::fake()->image('a.jpg', $width, $height)]), ['image' => 1]);
+
+    $this->post('/admin/homepage/story', $with(800, 600))->assertSessionHasErrors('file');
+    $this->post('/admin/homepage/story', $with(1920, 1080))->assertSessionHasNoErrors();
+
+    $file = collect($this->disk->allFiles('home'))->first(fn (string $name): bool => str_ends_with($name, '-1600.webp'));
+    expect(array_slice((array) getimagesizefromstring((string) $this->disk->get($file)), 0, 2))->toBe([1600, 900]);
+});

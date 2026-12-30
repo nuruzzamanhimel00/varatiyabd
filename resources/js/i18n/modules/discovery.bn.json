@@ -172,6 +172,7 @@
     "discovery.cost.first": "শুরুতে, প্রথম মাসসহ",
     "discovery.cost.stay": "কত দিনের জন্য নেবেন:",
     "discovery.cost.months": ":count মাস",
+    "discovery.cost.months_one": ":count মাস",
     "discovery.cost.total": ":stay-এ মোট",
     "discovery.cost.once": "(একবার)",
     "discovery.cost.monthly": "(প্রতি মাসে)",

@@ -2,6 +2,7 @@ import type { ExtraSectionsData } from '@/types/home';
 import { Approval } from './Approval';
 import { Budget } from './Budget';
 import { Counters } from './Counters';
+import { Story } from './Story';
 import { Visit } from './Visit';
 
 /** The home page sections an admin also put on this page, below its own content. */
@@ -14,6 +15,8 @@ export function ExtraSections({
 }) {
     return extra?.sections.map((section) => {
         switch (section.key) {
+            case 'story':
+                return <Story key={section.key} section={section} />;
             case 'stats':
                 return (
                     <Counters

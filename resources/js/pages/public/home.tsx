@@ -14,6 +14,7 @@ import { Listings } from '@/components/home/Listings';
 import { MapSection } from '@/components/home/MapSection';
 import { OwnerCta } from '@/components/home/OwnerCta';
 import { Reasons } from '@/components/home/Reasons';
+import { Story } from '@/components/home/Story';
 import { Visit } from '@/components/home/Visit';
 import { PublicLayout } from '@/layouts/PublicLayout';
 import { withoutFeatured } from '@/lib/home';
@@ -41,6 +42,8 @@ export default function Home({ sections, seo, ...data }: HomePageProps) {
                         publicTotal={data.publicTotal}
                     />
                 );
+            case 'story':
+                return <Story section={section} />;
             case 'stats':
                 return <Counters section={section} counters={data.counters} />;
             case 'budget':

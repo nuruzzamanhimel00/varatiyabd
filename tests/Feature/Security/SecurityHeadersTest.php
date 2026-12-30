@@ -73,3 +73,10 @@ it('rejects an unknown Host header in production but accepts APP_URL and TRUSTED
     $this->get('https://www.varatiyabd.example/login')->assertOk();
     $this->get('http://lb.internal/login')->assertOk();
 });
+
+it('lets pages frame only the YouTube player', function (): void {
+    $policy = (string) $this->get('/login')->headers->get('Content-Security-Policy-Report-Only');
+
+    expect($policy)->toContain("; frame-src 'self' https://www.youtube-nocookie.com;")
+        ->and((string) $this->get('/robots.txt')->headers->get('Content-Security-Policy-Report-Only'))->not->toContain('frame-src');
+});

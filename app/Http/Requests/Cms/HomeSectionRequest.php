@@ -7,6 +7,7 @@ use App\Http\Requests\Cms\Concerns\ValidatesBilingualContent;
 use App\Services\Cms\HomeImages;
 use App\Services\Cms\HomePage;
 use App\Support\BilingualText;
+use App\Support\YouTube;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
@@ -14,7 +15,8 @@ use Illuminate\Validation\Validator;
 
 /**
  * Save one home page section (multipart: new pictures travel with the text). Every text is
- * plain text in Bangla and English; no field takes HTML or a link.
+ * plain text in Bangla and English; no field takes HTML. The one link is the YouTube address of
+ * the story, of which only the video id is kept.
  *
  * A picture is either the name the section already uses or a new file, so a request can
  * never point the page at some other stored file.
@@ -116,6 +118,11 @@ class HomeSectionRequest extends FormRequest
                 'property_ids' => ['nullable', 'array', 'max:12'],
                 'property_ids.*' => ['integer', 'distinct', Rule::exists('properties', 'id')],
             ],
+            HomeSectionKey::Story => [
+                'video' => ['nullable', 'string', 'max:300'],
+                'image' => ['nullable', 'string', 'max:80'],
+                'file' => $this->fileRules(1200, 675),
+            ],
             HomeSectionKey::Owner => [
                 'image' => ['nullable', 'string', 'max:80'],
                 'file' => $this->fileRules(800, 600),
@@ -147,6 +154,10 @@ class HomeSectionRequest extends FormRequest
                     $validator->errors()->add('counters', __('home.validation.counters', ['min' => HomePage::MIN_COUNTERS]));
                 }
 
+                if ($this->section() === HomeSectionKey::Story && $this->filled('video') && YouTube::id($this->string('video')->toString()) === null) {
+                    $validator->errors()->add('video', __('home.validation.video'));
+                }
+
                 $this->checkPictures($validator);
             },
         ];
@@ -162,7 +173,7 @@ class HomeSectionRequest extends FormRequest
             'images.*.file.dimensions' => __('home.validation.image_size', ['size' => '800×600']),
             'start.lte' => __('home.validation.start'),
             'items.*.icon.distinct' => __('home.validation.spot'),
-            'file.dimensions' => __('home.validation.image_size', ['size' => '800×600']),
+            'file.dimensions' => __('home.validation.image_size', ['size' => $this->section() === HomeSectionKey::Story ? '1200×675' : '800×600']),
         ];
     }
 
@@ -182,7 +193,7 @@ class HomeSectionRequest extends FormRequest
             }
         }
 
-        foreach (['items' => 'items', 'slides' => 'slides', 'interval' => 'interval', 'style' => 'style', 'minimum' => 'minimum', 'counters' => 'counters', 'limit' => 'limit', 'property_ids' => 'properties', 'property_ids.*' => 'properties', 'places' => 'places', 'places.*' => 'places', 'start' => 'start', 'ceiling' => 'ceiling', 'items.*.icon' => 'icon'] as $field => $label) {
+        foreach (['items' => 'items', 'slides' => 'slides', 'interval' => 'interval', 'style' => 'style', 'minimum' => 'minimum', 'counters' => 'counters', 'limit' => 'limit', 'property_ids' => 'properties', 'property_ids.*' => 'properties', 'places' => 'places', 'places.*' => 'places', 'start' => 'start', 'ceiling' => 'ceiling', 'items.*.icon' => 'icon', 'video' => 'video'] as $field => $label) {
             $names[$field] = __("home.attributes.{$label}");
         }
 
@@ -267,6 +278,10 @@ class HomeSectionRequest extends FormRequest
                 'property_ids' => array_values(array_map(intval(...), (array) $this->validated('property_ids'))),
             ],
             HomeSectionKey::Latest, HomeSectionKey::Areas => ['limit' => (int) $this->validated('limit')],
+            HomeSectionKey::Story => [
+                'video' => YouTube::id($this->string('video')->toString()),
+                'image' => $this->picture('', HomeImages::WIDE, $store),
+            ],
             HomeSectionKey::Owner => ['image' => $this->picture('', HomeImages::CARD, $store)],
             default => [],
         } + $places;
@@ -330,7 +345,7 @@ class HomeSectionRequest extends FormRequest
         $prefixes = match ($this->section()) {
             HomeSectionKey::Hero => array_map(static fn (int|string $i): string => "slides.{$i}.", array_keys((array) $this->input('slides'))),
             HomeSectionKey::Categories => array_map(static fn (int|string $i): string => "images.{$i}.", array_keys((array) $this->input('images'))),
-            HomeSectionKey::Owner => [''],
+            HomeSectionKey::Owner, HomeSectionKey::Story => [''],
             default => [],
         };
 

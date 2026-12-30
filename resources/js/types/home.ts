@@ -66,6 +66,13 @@ export type ExtraSectionsData = {
     budget: BudgetFigures | null;
 } | null;
 
+/** The film; `video` is the YouTube id an admin chose, or null for the film that ships with the site. */
+export type StorySectionData = ButtonSectionData & {
+    key: 'story';
+    image: HomeImageData;
+    video: string | null;
+};
+
 /** One visible section, in page order and in the page language (`HomePage::present()`). */
 export type HomeSection =
     | HeroSectionData
@@ -74,6 +81,7 @@ export type HomeSection =
     | (ItemsSectionData & { key: 'approval'; sign: string })
     | (ButtonSectionData & { key: 'map' | 'budget' })
     | VisitSectionData
+    | StorySectionData
     | (ButtonSectionData & { key: 'owner'; image: HomeImageData; sign: string })
     | (ItemsSectionData & { key: 'how' | 'why' | 'faq' });
 
@@ -153,6 +161,7 @@ export type HomeSectionForm = HomeSectionSummary & {
         interval: number;
         images: Record<string, string>;
         image: string | null;
+        video: string | null;
         limit: number | null;
         mode: 'auto' | 'manual';
         property_ids: number[];

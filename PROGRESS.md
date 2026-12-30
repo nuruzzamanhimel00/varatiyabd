@@ -287,7 +287,7 @@ Checklist and target rules documented; no hardening applied yet.
 - Browser (headless Chrome, temporary SQLite copy of the dev data): home at 375 and 1280 px in Bangla and 768 px in English, header at 1280 px in both languages signed in and out, menus, slider, search, near me allowed and denied, map, listing page, login redirect for posting, every admin section saved, upload, wrong files, restore. No console errors. Fixed on the way: a slide with a new picture moved to the end of the list.
 - Not verified: Safari, Firefox and a real phone; the ad places with ads switched on; Bangla copy not reviewed by a native speaker.
 
-## Animated home page sections and page banners (2026-12-29) — uncommitted in the working tree
+## Animated home page sections and page banners (2026-12-29) — committed as `ea58f26`
 
 - Home page: drawn street hero (the photo slider stays as a choice), two new sections (`stats`, live totals on a pop-up map; `approval`, how a listing is approved), and motion in categories, areas, how it works, reasons and owner invitation.
 - Other pages: drawn banner on listings, category, area, about, how it works, safety, help, FAQ, contact, sign in, registration and password recovery; drawing on 404 and empty search results; numbers count up on the seller page.
@@ -296,19 +296,30 @@ Checklist and target rules documented; no hardening applied yet.
 - Browser (headless Chrome, temporary SQLite copy of the dev data): 13 public pages and the home page at 375, 768 and 1280 px, hover, tap, keyboard, reduced motion, search, seller sign-in to the post form, admin edits, wrong picture, own picture, hide and restore. Layout shift 0.0016, no console errors. Fixed on the way: the category door did not open on hover after its entrance, and the approval stamp could land early.
 - Not verified: Safari, Firefox and a real phone; Bangla copy not reviewed by a native speaker.
 
-## Interactive sections across the site (2026-12-29) — uncommitted in the working tree
+## Interactive sections across the site (2026-12-29) — committed as `ea58f26`
 
 - Home page: `budget` (rent slider, live counts per category, windows light up) and `visit` (viewing checklist on a drawn room). Text and settings in `/admin/homepage`; no new table or dependency.
 - `stats`, `budget`, `approval` and `visit` can be put on about, how it works, safety, help and the listing page from the CMS.
 - Listing page: total cost for a chosen number of months; the card photo grows into the gallery. The list no longer turns into skeletons while a listing opens.
 - Elsewhere: a house grows with the steps of the listing form, dashboard numbers count up, the heart beats when a listing is saved, the bell rings for new notifications, FAQ answers open smoothly.
-- Evidence: EVIDENCE
+- Evidence: Pest 2190 of 2191 passed on SQLite. The one failure was `JsDictionaryTest`: two Bangla keys were missing; fixed with the story section below.
 - Not verified: Safari, Firefox and a real phone; Bangla copy not reviewed by a native speaker. The text of the cost section is in the code, not the CMS.
+
+## Brand film and story section (2026-12-30) — uncommitted in the working tree
+
+- Film: "a to-let notice in the rain", 3:25, drawn in code, with sources, voice script and YouTube text in `demo/brand-video/`. Rendered files (`out/`) are not in git.
+- Home page and about: new section `story`. It plays `public/videos/story.mp4` (720p, 20 MB); a YouTube link in `/admin/homepage` replaces it and clearing the link brings it back. Nothing is loaded before play is pressed. The people of the film stand below: pressing one shows their line and jumps to their part.
+- `SecurityHeaders`: pages may frame `youtube-nocookie.com`, and media may come from the site or a blob (needed for jumping under `php artisan serve`). No new table or dependency.
+- Font: Hind Siliguri draws the digit "১" with its loop cut off at 500 and filled in at 600, so prices could be misread. That one character now comes from the 400 file at 500 and the 700 file at 600 (`app.css`).
+- Evidence (2026-12-30, final state): Pest 2195 passed on SQLite in three parallel parts (826, 789, 580); JS tests, PHPStan 0, Pint, `types:check`, `npm run check` and build pass. 268 CMS and discovery tests passed on MySQL `varatiyabd_test` with the first version of the section, not repeated since.
+- Known, not changed: in development `/properties` logs a hydration warning, because the pagination links are absolute on the server and relative in the browser.
+- Browser (headless Chrome): 375, 768 and 1280 px, both languages, keyboard start, reduced motion, admin link saved, refused and removed, jumping to a person.
+- Not verified: Safari, Firefox and a real phone; the sound was measured, not listened to; whether the edge-tts voices may be published.
 
 ## Next recommended task
 
-The user reviews and commits the animated and interactive sections. Still open from the map system: try the navigation outdoors with a phone over HTTPS and, before launch, a production tile provider (`MAP_TILE_URL`) and a decision on self-hosting OSRM and Photon (`docs/map.md`).
+The user reviews and commits the story section (with `public/videos/` and `public/images/home/story/`). Before launch, settle the rights to the film's AI voices or record people (`demo/brand-video/voice-script.md`). Still open from the map system: try the navigation outdoors with a phone over HTTPS and, before launch, a production tile provider (`MAP_TILE_URL`) and a decision on self-hosting OSRM and Photon (`docs/map.md`).
 
 ## Last updated
 
-2026-12-29 — Interactive sections finished; they and the animated sections and banners are uncommitted. Nothing pushed.
+2026-12-30 — Brand film and story section finished, uncommitted. Nothing pushed.

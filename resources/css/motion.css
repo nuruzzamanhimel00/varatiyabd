@@ -37,6 +37,11 @@
     --animate-drip: drip 0.7s ease-in 3 both;
     --animate-flicker: flicker 0.5s ease-in-out 3;
     --animate-slide-in: slide-in 0.45s var(--ease-standard) both;
+    --animate-hop: hop 0.5s var(--ease-standard);
+    --animate-rain: rain 0.8s linear 5;
+    --animate-wash: wash 1.4s 1.4s ease-in backwards;
+    --animate-trickle: trickle 1.2s ease-in backwards;
+    --animate-call: call 1.2s 1.2s ease-out 3;
 
     @keyframes rise {
         from {
@@ -190,6 +195,49 @@
     @keyframes flicker {
         50% {
             transform: scaleY(0.8);
+        }
+    }
+
+    @keyframes hop {
+        40% {
+            transform: translateY(-0.9rem) scaleY(1.03);
+        }
+        75% {
+            transform: scaleY(0.96);
+        }
+    }
+
+    /* Each drop is as tall as the section, so 100% is the whole way down. */
+    @keyframes rain {
+        from {
+            transform: translateY(-15%);
+            opacity: 1;
+        }
+        to {
+            transform: translateY(100%);
+            opacity: 1;
+        }
+    }
+
+    @keyframes wash {
+        from {
+            opacity: 1;
+        }
+    }
+
+    @keyframes trickle {
+        from {
+            transform: scaleY(0);
+        }
+    }
+
+    @keyframes call {
+        from {
+            opacity: 0.6;
+        }
+        to {
+            transform: scale(1.25, 1.7);
+            opacity: 0;
         }
     }
 

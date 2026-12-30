@@ -34,6 +34,7 @@ import { useT } from '@/hooks/useT';
 import { AdminLayout } from '@/layouts';
 import { moveItem } from '@/lib/cms';
 import { publicNav } from '@/lib/nav';
+import { youTubeLink } from '@/lib/youtube';
 import { index, reset, update } from '@/routes/admin/homepage';
 import type {
     Bilingual,
@@ -79,7 +80,9 @@ type FormData = {
     images: (Picture & { slug: string; name: string })[];
     mode: 'auto' | 'manual';
     listings: PickedListing[];
-    owner: Picture;
+    /** The one picture of the owner and the story section. */
+    picture: Picture;
+    video: string;
     places: string[];
     start: number;
     ceiling: number;
@@ -160,7 +163,8 @@ function HomeSectionEditor({ onSaved }: { onSaved: () => void }) {
         })),
         mode: settings.mode,
         listings,
-        owner: picture(settings.image),
+        picture: picture(settings.image),
+        video: settings.video ? youTubeLink(settings.video) : '',
         places: settings.places ?? [],
         start: settings.start,
         ceiling: settings.ceiling,
@@ -220,7 +224,8 @@ function HomeSectionEditor({ onSaved }: { onSaved: () => void }) {
                       ),
                   }
                 : {}),
-            ...(section.key === 'owner' ? pictureData(values.owner) : {}),
+            ...(section.key === 'story' ? { video: values.video.trim() } : {}),
+            ...(settings.image ? pictureData(values.picture) : {}),
         }));
         form.post(localize(update.url(section.key)), {
             preserveScroll: true,
@@ -773,6 +778,39 @@ function HomeSectionEditor({ onSaved }: { onSaved: () => void }) {
                         </Card>
                     ) : null}
 
+                    {section.key === 'story' ? (
+                        <Card>
+                            <CardBody className="space-y-5">
+                                <FormField
+                                    id={homeFieldId('video')}
+                                    label={t('home.admin.video')}
+                                    helper={t('home.admin.videoHint')}
+                                    error={errors.video}
+                                >
+                                    <Input
+                                        type="url"
+                                        inputMode="url"
+                                        dir="ltr"
+                                        maxLength={300}
+                                        placeholder="https://youtu.be/..."
+                                        value={data.video}
+                                        onChange={(event) =>
+                                            set('video', event.target.value)
+                                        }
+                                    />
+                                </FormField>
+                                <PictureField
+                                    name="file"
+                                    label={t('home.admin.poster')}
+                                    size="1200×675"
+                                    value={data.picture}
+                                    error={errors.file}
+                                    onChange={(value) => set('picture', value)}
+                                />
+                            </CardBody>
+                        </Card>
+                    ) : null}
+
                     {section.key === 'owner' ? (
                         <Card>
                             <CardBody>
@@ -780,9 +818,9 @@ function HomeSectionEditor({ onSaved }: { onSaved: () => void }) {
                                     name="file"
                                     label={t('home.admin.picture')}
                                     size="800×600"
-                                    value={data.owner}
+                                    value={data.picture}
                                     error={errors.file}
-                                    onChange={(value) => set('owner', value)}
+                                    onChange={(value) => set('picture', value)}
                                 />
                             </CardBody>
                         </Card>

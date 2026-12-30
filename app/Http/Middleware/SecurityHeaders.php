@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Services\Ads;
 use App\Services\Map\MapSettings;
+use App\Support\YouTube;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -49,6 +50,7 @@ class SecurityHeaders
     /**
      * Inertia's page payload is an inert JSON script and the SEO JSON-LD is a data block, so neither
      * needs `script-src` allowances. Leaflet writes inline styles, hence `'unsafe-inline'` for styles.
+     * HTML documents may frame the YouTube player of the story section.
      * While AdSense is active, HTML documents additionally allow the Google ad hosts.
      */
     private function policy(bool $document): string
@@ -74,7 +76,7 @@ class SecurityHeaders
             $connect = [...$connect, ...$dev, 'ws://localhost:*', 'ws://127.0.0.1:*'];
         }
 
-        $frames = null;
+        $frames = $document ? ["'self'", YouTube::PLAYER_ORIGIN] : null;
 
         $ads = app(Ads::class);
 
@@ -83,7 +85,7 @@ class SecurityHeaders
             $scripts = [...$scripts, ...$sources['script']];
             $images = [...$images, ...$sources['img']];
             $connect = [...$connect, ...$sources['connect']];
-            $frames = ["'self'", ...$sources['frame']];
+            $frames = [...$frames, ...$sources['frame']];
         }
 
         return implode('; ', array_filter([
@@ -92,6 +94,8 @@ class SecurityHeaders
             'style-src '.implode(' ', $styles),
             "font-src 'self' data: https://fonts.bunny.net",
             'img-src '.implode(' ', $images),
+            // The story film is kept as a blob where the server cannot send parts of a file.
+            "media-src 'self' blob:",
             'connect-src '.implode(' ', $connect),
             'worker-src '.implode(' ', $workers),
             $frames === null ? null : 'frame-src '.implode(' ', $frames),

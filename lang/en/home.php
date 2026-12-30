@@ -21,6 +21,11 @@ return [
             'title' => 'Selected properties',
             'subtitle' => 'Listings with photos, verified owners first.',
         ],
+        'story' => [
+            'title' => 'Our story: a rental notice in the rain',
+            'subtitle' => 'Three people on one lane need a home, one needs a shop, and an uncle\'s flat has been empty for two months. Once the rain washes the number away, how will they find each other?',
+            'button' => 'Watch the story',
+        ],
         'stats' => [
             'title' => 'How big is our neighbourhood now?',
             'subtitle' => 'Everyone who rents out and everyone who is looking, together on VaratiyaBD.',
@@ -131,6 +136,7 @@ return [
         'hero' => 'Hero and search',
         'categories' => 'Categories',
         'featured' => 'Selected properties',
+        'story' => 'Our story (video)',
         'stats' => 'Our neighbourhood in numbers',
         'map' => 'Map',
         'budget' => 'Budget slider',
@@ -166,6 +172,7 @@ return [
         'start' => 'starting budget',
         'ceiling' => 'highest budget',
         'icon' => 'thing in the room',
+        'video' => 'YouTube link',
     ],
 
     'validation' => [
@@ -177,6 +184,7 @@ return [
         'image_missing' => 'Choose a picture.',
         'start' => 'The starting budget cannot be above the highest one.',
         'spot' => 'The same thing in the room is chosen twice. Choose a different one for each tip.',
+        'video' => 'This is not a link to a YouTube video. Open the video on YouTube and copy the link under "Share".',
     ],
 
     'flash' => [
